@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.compass.Arrow;
 import de.datenente.cyberente.space.moon.station.Runway;
 import org.bukkit.Location;
 
@@ -37,17 +38,12 @@ record RunwayView(char arrow, int distance) {
     /** From further away the pilot follows the compass. */
     static final int VISIBLE = 300;
 
-    /** Straight ahead first, then clockwise. */
-    private static final String ARROWS = "\u2191\u2197\u2192\u2198\u2193\u2199\u2190\u2196";
-
     /** @param plane with the yaw it flies to */
     static RunwayView of(Location plane, Runway runway) {
         Location end = squared(plane, runway.start()) <= squared(plane, runway.end()) ? runway.start() : runway.end();
         double x = end.getX() - plane.getX();
         double z = end.getZ() - plane.getZ();
-        double turn = Math.toDegrees(Math.atan2(-x, z)) - plane.getYaw();
-        int arrow = Math.floorMod(Math.round(turn / 360 * ARROWS.length()), ARROWS.length());
-        return new RunwayView(ARROWS.charAt(arrow), (int) Math.round(Math.hypot(x, z)));
+        return new RunwayView(Arrow.to(plane, x, z), (int) Math.round(Math.hypot(x, z)));
     }
 
     boolean isVisible() {

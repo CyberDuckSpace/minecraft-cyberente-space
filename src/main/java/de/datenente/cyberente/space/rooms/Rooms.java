@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 /** All games of one kind on this server that wait for their start. Everybody is in one at most. From any thread. */
@@ -77,11 +78,17 @@ public final class Rooms<S extends RoomSettings> {
         return Optional.ofNullable(this.rooms.get(room));
     }
 
+    /** Oldest first. */
+    public synchronized List<Room<S>> all() {
+        return this.rooms.values().stream()
+                .sorted(Comparator.comparing(Room::opened))
+                .toList();
+    }
+
     /** Those somebody may join, oldest first. */
     public synchronized List<Room<S>> openFor(UUID player) {
-        return this.rooms.values().stream()
+        return all().stream()
                 .filter(room -> room.admits(player) && !room.isFull())
-                .sorted(Comparator.comparing(Room::opened))
                 .toList();
     }
     // endregion
@@ -151,17 +158,17 @@ public final class Rooms<S extends RoomSettings> {
 
     /** Closes those that wait for too long. */
     public synchronized List<Room<S>> expire(Instant now, Duration limit) {
-        List<Room<S>> old = this.rooms.values().stream()
-                .filter(room -> room.opened().plus(limit).isBefore(now))
-                .toList();
-        old.forEach(room -> this.rooms.remove(room.id()));
-        return old;
+        return closeIf(room -> room.opened().plus(limit).isBefore(now));
     }
 
     public synchronized List<Room<S>> closeAll() {
-        List<Room<S>> all = List.copyOf(this.rooms.values());
-        this.rooms.clear();
-        return all;
+        return closeIf(room -> true);
+    }
+
+    public synchronized List<Room<S>> closeIf(Predicate<Room<S>> isOver) {
+        List<Room<S>> closed = this.rooms.values().stream().filter(isOver).toList();
+        closed.forEach(room -> this.rooms.remove(room.id()));
+        return closed;
     }
     // endregion
 }

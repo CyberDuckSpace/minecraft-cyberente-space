@@ -63,7 +63,7 @@ class SpaceConfigUpgradeTest {
     static final Map<String, String> MOVES = moves();
 
     /** Switches that came after the live file: they are off. */
-    private static final Set<String> YOUNGER = Set.of("duck_town", "battery", "lucky_islands", "snacks");
+    private static final Set<String> YOUNGER = Set.of("duck_town", "battery", "lucky_islands", "rounds", "snacks");
 
     private static Map<String, String> moves() {
         Map<String, String> moves = new LinkedHashMap<>();
@@ -77,6 +77,7 @@ class SpaceConfigUpgradeTest {
         moves.put("end", "worlds.end");
         moves.put("verdania", "worlds.verdania");
         moves.put("lucky_islands", "worlds.luckyIslands");
+        moves.put("rounds", "worlds.rounds");
         moves.put("world_warps", "worlds.warps");
         moves.put("worlds", "worlds.command");
         moves.put("station", "stations.moon");

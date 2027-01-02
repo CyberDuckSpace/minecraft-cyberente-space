@@ -31,6 +31,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -46,14 +47,19 @@ final class GameCommand extends Command implements TreeCommand {
     private final Messages messages;
     private final List<Game> games;
     private final GameMenu menu;
+    private final Predicate<Player> waiting;
 
-    /** @param games more can be added until the commands are registered */
-    GameCommand(Messages messages, List<Game> games, GameMenu menu) {
+    /**
+     * @param games more can be added until the commands are registered
+     * @param waiting takes a player out of a round he waits for; false if he does not
+     */
+    GameCommand(Messages messages, List<Game> games, GameMenu menu, Predicate<Player> waiting) {
         super("game", messages.raw("command.game.description"), messages.raw("command.game.usage"), List.of());
         this.setPermission(PERMISSION);
         this.messages = messages;
         this.games = games;
         this.menu = menu;
+        this.waiting = waiting;
     }
 
     /** Nobody sees it while all games are switched off. */
@@ -79,6 +85,7 @@ final class GameCommand extends Command implements TreeCommand {
     }
 
     private void leave(Player player) {
+        if (this.waiting.test(player)) return;
         if (this.games.stream().noneMatch(game -> game.exit().test(player))) {
             this.messages.send(player, "game.not-in-one");
         }

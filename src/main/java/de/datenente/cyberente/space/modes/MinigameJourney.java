@@ -86,10 +86,37 @@ public final class MinigameJourney {
         this.destination
                 .world()
                 .ifPresentOrElse(
-                        world -> this.destination
-                                .arrival(player, world)
-                                .thenAccept(place -> this.scheduler.runOn(player, () -> depart(player, place), null)),
+                        world -> bring(player, world),
                         () -> this.messages.send(player, "game.closed", this.destination.name()));
+    }
+
+    /**
+     * To where everybody arrives, also if he is in the minigame already. On the player's thread.
+     *
+     * @return whether he is there, always completes; on any thread
+     */
+    public CompletableFuture<Boolean> bring(Player player) {
+        return this.destination
+                .world()
+                .map(world -> bring(player, world))
+                .orElseGet(() -> CompletableFuture.completedFuture(false));
+    }
+
+    private CompletableFuture<Boolean> bring(Player player, World world) {
+        CompletableFuture<Boolean> arrived = new CompletableFuture<>();
+        Runnable gone = () -> arrived.complete(false);
+        this.destination.arrival(player, world).whenComplete((place, error) -> {
+            if (error != null) {
+                arrived.completeExceptionally(error);
+                return;
+            }
+            Runnable go = () -> depart(player, place).whenComplete((isThere, problem) -> {
+                if (problem == null) arrived.complete(isThere);
+                else arrived.completeExceptionally(problem);
+            });
+            if (this.scheduler.runOn(player, go, gone) == null) gone.run();
+        });
+        return arrived;
     }
 
     /**
@@ -106,8 +133,8 @@ public final class MinigameJourney {
         return true;
     }
 
-    private void depart(Player player, Location target) {
-        this.fade.depart(player, target, () -> {
+    private CompletableFuture<Boolean> depart(Player player, Location target) {
+        return this.fade.depart(player, target, () -> {
             // What it drops belongs to this world
             player.closeInventory();
             // Folia moves nobody who rides something

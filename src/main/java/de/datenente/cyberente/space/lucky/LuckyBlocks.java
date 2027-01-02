@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -66,6 +67,7 @@ final class LuckyBlocks implements Listener {
     private final MinigameMode mode;
     private final LuckyRefill refill;
     private final LuckyItem item;
+    private final Consumer<Player> onOpened;
     private final LuckyDraw draw = new LuckyDraw(LuckyOutcomes.all());
 
     LuckyBlocks(
@@ -75,7 +77,8 @@ final class LuckyBlocks implements Listener {
             BooleanSupplier enabled,
             MinigameMode mode,
             LuckyRefill refill,
-            LuckyItem item) {
+            LuckyItem item,
+            Consumer<Player> onOpened) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.buildMode = buildMode;
@@ -83,6 +86,7 @@ final class LuckyBlocks implements Listener {
         this.mode = mode;
         this.refill = refill;
         this.item = item;
+        this.onOpened = onOpened;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -104,6 +108,7 @@ final class LuckyBlocks implements Listener {
 
     private void open(Player player, Block block) {
         if (player.isDead() || !player.getWorld().equals(block.getWorld())) return;
+        this.onOpened.accept(player);
         Random random = ThreadLocalRandom.current();
         Opening opening = new Opening(player, block, random, this.item, this.scheduler);
         show(opening, this.draw.draw(random, StartIsland.isNear(block)));

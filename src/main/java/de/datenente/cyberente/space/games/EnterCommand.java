@@ -23,7 +23,12 @@
  */
 package de.datenente.cyberente.space.games;
 
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import de.datenente.cyberente.commands.brigadier.Nodes;
+import de.datenente.cyberente.commands.brigadier.TreeCommand;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.rounds.RoundsEntrance;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.function.Consumer;
 import org.bukkit.command.Command;
@@ -31,17 +36,20 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /game <word>} of a game that can do nothing else but let players in. */
-public final class EnterCommand extends Command {
+/** {@code /game <word>} of a game that lets players in, and {@code /game <word> round}. */
+public final class EnterCommand extends Command implements TreeCommand {
 
     private final Messages messages;
     private final Consumer<Player> entrance;
+    private final RoundsEntrance rounds;
 
-    public EnterCommand(String word, String permission, Messages messages, Consumer<Player> entrance) {
-        super(word, "", "/game " + word, List.of());
+    public EnterCommand(
+            String word, String permission, Messages messages, Consumer<Player> entrance, RoundsEntrance rounds) {
+        super(word, "", "/game " + word + " [round]", List.of());
         this.setPermission(permission);
         this.messages = messages;
         this.entrance = entrance;
+        this.rounds = rounds;
     }
 
     @Override
@@ -50,7 +58,12 @@ public final class EnterCommand extends Command {
         if (!this.testPermission(sender)) return true;
         if (!(sender instanceof Player player)) this.messages.send(sender, "common.player-only");
         else if (args.length == 0) this.entrance.accept(player);
-        else this.messages.send(player, "common.usage", this.getUsage());
+        else if (!this.rounds.open(player, args)) this.messages.send(player, "common.usage", this.getUsage());
         return true;
+    }
+
+    @Override
+    public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
+        this.rounds.addTo(root, nodes);
     }
 }
