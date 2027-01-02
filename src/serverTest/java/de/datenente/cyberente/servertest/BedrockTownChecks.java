@@ -158,9 +158,11 @@ final class BedrockTownChecks {
         eventually(
                 () -> guest.client().act(() -> {
                     Chicken duck = figures(guest, place).stream()
-                            .filter(figure -> PlainTextComponentSerializer.plainText()
-                                    .serialize(figure.customName())
-                                    .contains(name))
+                            // One that has just come may have no name yet
+                            .filter(figure -> figure.customName() != null
+                                    && PlainTextComponentSerializer.plainText()
+                                            .serialize(figure.customName())
+                                            .contains(name))
                             .findFirst()
                             .orElse(null);
                     if (duck == null) return false;

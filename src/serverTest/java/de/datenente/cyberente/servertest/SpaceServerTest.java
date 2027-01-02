@@ -505,7 +505,6 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("stations", this::checkStations);
         // Mars is on from here
         // Switches it on as well, so not before the checks without it
-        group("tutorial", () -> new TutorialChecks(this).run());
         group("life", () -> life.worlds("test_moon", "test_mars"));
         group("station-air", () -> new AirChecks(this).stations("test_moon", "test_mars"));
         group("station-suit", () -> new SuitChecks(this).stations("test_moon", "test_mars"));
@@ -548,6 +547,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("planets", () -> new PlanetChecks(this, bases).run());
         group("planet-benches", () -> new SuitChecks(this).planets());
         group("planet-pads", () -> new PadChecks(this).planets());
+        // It makes some of the new worlds as well
+        group("tutorial", () -> new TutorialChecks(this).run());
         group("town", () -> new TownChecks(this, bases).run());
         group("life-verdania", () -> life.verdania("test_mars"));
     }
