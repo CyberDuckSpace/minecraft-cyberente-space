@@ -1,10 +1,10 @@
 {
-  "leastChecks": {"paper": 610, "folia": 576},
+  "leastChecks": {"paper": 624, "folia": 589},
   "shards": {
     "main-world": [],
     "town": ["town"],
     "bases": [
-      "border", "worlds", "terrain", "stations", "station-air", "station-pads", "bases", "planets", "planet-benches", "planet-pads",
+      "border", "worlds", "tutorial", "terrain", "stations", "station-air", "station-pads", "bases", "planets", "planet-benches", "planet-pads",
       "life-verdania"
     ],
     "stations": ["world-change", "life", "station-suit", "station-missions", "station-compass", "station-storage", "bedrock"],
