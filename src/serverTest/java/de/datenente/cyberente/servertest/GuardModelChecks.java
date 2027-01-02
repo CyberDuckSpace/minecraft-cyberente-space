@@ -32,8 +32,10 @@ import de.datenente.cyberente.space.guards.GuardBodies;
 import de.datenente.cyberente.space.guards.GuardHits;
 import de.datenente.cyberente.space.guards.GuardModel;
 import de.datenente.cyberente.space.npc.NpcViewers;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
@@ -48,6 +50,7 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.HandlerList;
+import org.bukkit.inventory.ItemStack;
 
 /** Who sees the 3D guards of the pack, and that those of missions can still be hit. */
 final class GuardModelChecks {
@@ -58,8 +61,6 @@ final class GuardModelChecks {
 
     /** Body, head, arms and two legs. */
     private static final int PARTS = 5;
-
-    private static final String WORN = "ClientboundSetEquipmentPacket";
 
     private final SpaceServerTest server;
 
@@ -165,8 +166,7 @@ final class GuardModelChecks {
             isTrue(bedrock.player().canSee(guard), "Bedrock does not see the zombie");
             return true;
         });
-        eventually(
-                () -> bedrock.act(() -> bedrock.content(WORN).contains("guard_mars")), "Bedrock does not see a guard");
+        eventually(() -> bedrock.act(() -> wearsModel(bedrock, guard)), "Bedrock does not see a guard");
         isHit(java, guard);
         follows(java, guard);
         // Whoever unloads the pack sees the zombie again
@@ -180,6 +180,12 @@ final class GuardModelChecks {
             return true;
         });
         eventually(() -> this.server.at(this.middle, () -> all().isEmpty()), "the model stays");
+    }
+
+    private static boolean wearsModel(TestPlayer viewer, Entity guard) throws ReflectiveOperationException {
+        List<ItemStack> heads = viewer.wornBy(guard, "HEAD");
+        return !heads.isEmpty()
+                && Key.key("cyberente", "guard_mars").equals(heads.getLast().getData(DataComponentTypes.ITEM_MODEL));
     }
 
     private Entity box(TestPlayer java) {

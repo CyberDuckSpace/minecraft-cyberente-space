@@ -65,6 +65,9 @@ final class GuardBody implements Consumer<TaskHandle> {
     /** The pack may be loaded long after the join. */
     private static final int LOOK_EVERY_RUNS = 5;
 
+    /** The game has told what the mob wears by then. */
+    private static final int DRESS_AT_RUN = 2;
+
     /** Further away nobody sees a mob (blocks). */
     private static final double SEEN = 128;
 
@@ -117,7 +120,10 @@ final class GuardBody implements Consumer<TaskHandle> {
             task.cancel();
             return;
         }
-        if (this.runs++ % LOOK_EVERY_RUNS == 0) look();
+        if (this.runs % LOOK_EVERY_RUNS == 0) look();
+        // Who was near when it came got to know it before it had a model
+        if (this.runs == DRESS_AT_RUN) this.mob.getTrackedBy().forEach(this::dress);
+        this.runs++;
         move();
     }
 
