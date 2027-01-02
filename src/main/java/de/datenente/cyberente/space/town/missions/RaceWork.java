@@ -57,6 +57,9 @@ final class RaceWork implements FieldWork, Listener {
     /** This close to the jetty a boat appears (blocks). */
     private static final double APPEARING = 12;
 
+    /** From the bottom of the highest water block to its surface. Any lower, and the boat counts as sunk and goes down. */
+    private static final double SURFACE = 0.9;
+
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final Missions missions;
@@ -88,7 +91,8 @@ final class RaceWork implements FieldWork, Listener {
     private void appear(UUID owner, RaceTask.Start start) {
         Location water = start.water();
         if (!water.isChunkLoaded() || this.boats.containsKey(owner)) return;
-        Boat boat = water.getWorld().spawn(water, OakBoat.class, made -> made.setPersistent(false));
+        Boat boat = water.getWorld()
+                .spawn(water.clone().add(0, SURFACE, 0), OakBoat.class, made -> made.setPersistent(false));
         RaceBoat raced = new RaceBoat(this.messages, this.missions, this.times, owner, boat, start);
         this.boats.put(owner, raced);
         Player player = Bukkit.getPlayer(owner);

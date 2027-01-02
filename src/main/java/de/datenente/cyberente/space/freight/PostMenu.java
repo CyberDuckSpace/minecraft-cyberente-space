@@ -120,7 +120,7 @@ final class PostMenu {
                 Component label = this.messages.text(
                         "freight.post.time",
                         this.texts.hours(time.duration()),
-                        visit.service().format(draft.wage()));
+                        visit.service().text(draft.wage()));
                 buttons.add(
                         this.windows.button(label, Material.CLOCK, clicker -> confirm(clicker, draft, draft.wage())));
             }
@@ -162,7 +162,7 @@ final class PostMenu {
                                     "freight.order.time",
                                     this.texts.hours(draft.time().duration())),
                             this.messages.text(
-                                    "freight.order.wage", visit.service().format(draft.wage())),
+                                    "freight.order.wage", visit.service().text(draft.wage())),
                             this.messages.text("auction.menu.balance", visit.money()),
                             this.messages.text("freight.post.paid-now")),
                     buttons,
@@ -173,15 +173,16 @@ final class PostMenu {
     private void askForWage(Player player, Draft draft, long lowest) {
         this.access.visit(player, visit -> {
             MoneyService service = visit.service();
-            Component range = this.messages.text(
-                    "auction.sell.range", service.format(lowest), service.format(this.limits.maxWage()));
+            Component range =
+                    this.messages.text("auction.sell.range", service.text(lowest), service.text(this.limits.maxWage()));
             this.windows.askForMoney(
                     player,
                     this.messages.text("freight.post.more"),
                     List.of(range),
                     this.messages.text("freight.post.wage"),
                     wage -> {
-                        if (wage < lowest || wage > this.limits.maxWage()) player.sendMessage(range);
+                        if (wage < lowest || wage > this.limits.maxWage())
+                            player.sendMessage(this.messages.shownTo(player, range));
                         else confirm(player, draft.with(wage), lowest);
                     });
         });
@@ -201,7 +202,8 @@ final class PostMenu {
             this.windows.load(
                     player,
                     this.desk.post(posting),
-                    posted -> player.sendMessage(result(visit.service(), draft.wage(), posted)));
+                    posted -> player.sendMessage(
+                            this.messages.shownTo(player, result(visit.service(), draft.wage(), posted))));
         });
     }
 
@@ -212,13 +214,13 @@ final class PostMenu {
             case PAID ->
                 this.messages.text(
                         "freight.posted",
-                        service.format(wage),
-                        service.formatShort(posted.receipt().balance()));
+                        service.text(wage),
+                        service.textShort(posted.receipt().balance()));
             case NOT_ENOUGH ->
                 this.messages.text(
                         "auction.not-enough",
-                        service.format(wage),
-                        service.formatBoth(posted.receipt().balance()));
+                        service.text(wage),
+                        service.textBoth(posted.receipt().balance()));
             case GONE -> this.messages.text("freight.gone");
             case LATER -> this.messages.text("auction.later");
         };

@@ -35,6 +35,7 @@ import de.datenente.cyberente.space.games.Game;
 import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.modes.MinigameJourney;
 import de.datenente.cyberente.space.modes.MinigameMode;
+import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.worlds.FoliaRespawns;
@@ -130,6 +131,7 @@ public final class LuckyModule {
                 journey::leave);
         NpcPerson felix = new NpcPerson(
                 NpcSkin.FELIX,
+                NpcMarker.LUCKY,
                 messages.text("lucky.npc.name"),
                 messages.text("lucky.npc.description"),
                 player -> messages.text("lucky.npc.greeting", player.getName()),

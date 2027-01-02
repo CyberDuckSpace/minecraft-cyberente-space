@@ -43,6 +43,18 @@ final class ShipAutopilot {
     /** Without an answer where to fly after this many ticks, the start is called off. */
     static final int ROUTE_TIMEOUT_TICKS = 2 * ShipTrip.WARMUP_TICKS;
 
+    /** To the side on the way to a free place nearby: fast at first, slow above it (blocks per tick). */
+    private static final double PARKING_SPEED = 0.6;
+
+    private static final double PARKING_SLOW = 0.15;
+    private static final double PARKING_RATIO = 0.08;
+
+    /** It flies there at least this far above the ground of the place (blocks). */
+    private static final double PARKING_HEIGHT = 6;
+
+    /** After this time something is in the way, a roof for example. */
+    static final int PARKING_TIMEOUT_TICKS = 400;
+
     private final ShipFlight flight;
     private final ShipGround ground;
     private final ShipEffects effects;
@@ -50,6 +62,7 @@ final class ShipAutopilot {
     private final ShipTexts texts;
     private final ShipApproach approach;
     private final ShipRest rest;
+    private final ShipGlide glide;
 
     private Phase phase = Phase.MANUAL;
     private int phaseTicks;
@@ -68,6 +81,9 @@ final class ShipAutopilot {
     /** The ship has waited above its landing place. */
     private boolean hasWaited;
 
+    /** The pilot has asked for this landing, see {@link #park}. */
+    private boolean isParking;
+
     ShipAutopilot(Ship ship, ShipFlight flight, ShipGround ground, ShipEffects effects) {
         this.flight = flight;
         this.ground = ground;
@@ -76,6 +92,7 @@ final class ShipAutopilot {
         this.texts = ship.fleet().shipTexts();
         this.approach = new ShipApproach(ship, ground);
         this.rest = new ShipRest(ship, flight, ground, this.approach);
+        this.glide = new ShipGlide(ship, flight);
     }
 
     // region State
@@ -94,7 +111,16 @@ final class ShipAutopilot {
 
     /** Whether any key of the pilot ends what the autopilot does. */
     boolean yieldsToKeys() {
-        return this.phase == Phase.WAITING || this.phase == Phase.DESCENT && this.hasWaited;
+        return switch (this.phase) {
+            case PARKING, WAITING -> true;
+            case DESCENT -> this.hasWaited || this.isParking;
+            case MANUAL, WARMUP, ASCENT -> false;
+        };
+    }
+
+    /** Whether it goes on without a pilot. */
+    boolean isOnItsWayDown() {
+        return this.phase == Phase.PARKING || this.phase == Phase.DESCENT;
     }
 
     int phaseTicks() {
@@ -163,9 +189,18 @@ final class ShipAutopilot {
         enter(Phase.DESCENT);
     }
 
+    /** The pilot has confirmed the landing at a place nearby. */
+    void park(Berth berth) {
+        this.approach.take(berth);
+        this.glide.reset();
+        this.isParking = true;
+        enter(Phase.PARKING);
+    }
+
     /** The pilot flies by hand from now on. */
     void takeOver() {
         enter(Phase.MANUAL);
+        this.isParking = false;
         this.approach.release();
         this.rest.end();
     }
@@ -197,6 +232,7 @@ final class ShipAutopilot {
             case ASCENT -> {
                 if (pilot != null) ascend(pilot, height);
             }
+            case PARKING -> glideAbove(pilot, height);
             case DESCENT, WAITING -> descend(pilot, height);
         }
     }
@@ -225,6 +261,28 @@ final class ShipAutopilot {
         else this.flight.autopilot(ShipTrip.ascent(this.flight.climb()));
     }
 
+    private void glideAbove(@Nullable Player pilot, double height) {
+        Location target = this.approach.goal();
+        if (target == null || this.phaseTicks > PARKING_TIMEOUT_TICKS) {
+            if (pilot == null) takeOver();
+            else callOff(pilot, "ship.parking.blocked");
+            return;
+        }
+        showParking(pilot);
+        Location place = this.ground.place();
+        double aside = Math.hypot(target.getX() - place.getX(), target.getZ() - place.getZ());
+        double speed = Math.clamp(aside * PARKING_RATIO, PARKING_SLOW, PARKING_SPEED);
+        double climb = Math.clamp(target.getY() + PARKING_HEIGHT - height, 0, ShipGlide.CLIMB);
+        if (this.glide.fly(target, speed, climb)) return;
+        if (height < target.getY()) this.flight.autopilot(ShipGlide.CLIMB);
+        else land(this.approach.handOver());
+    }
+
+    private void showParking(@Nullable Player pilot) {
+        if (pilot == null || !this.isParking || this.phaseTicks % COUNTDOWN_INTERVAL_TICKS != 1) return;
+        pilot.sendActionBar(this.messages.text("ship.parking.flying"));
+    }
+
     private void descend(@Nullable Player pilot, double height) {
         OptionalDouble stop = this.approach.stop();
         if (stop.isPresent()) {
@@ -234,11 +292,13 @@ final class ShipAutopilot {
             return;
         }
         if (this.phase == Phase.WAITING) enter(Phase.DESCENT);
+        showParking(pilot);
         if (!this.ground.isLanded()) {
             this.flight.autopilot(ShipTrip.descent(this.ground.gap()));
             return;
         }
         enter(Phase.MANUAL);
+        this.isParking = false;
         this.approach.landed();
         this.flight.stop();
         this.effects.landed();
@@ -269,7 +329,7 @@ final class ShipAutopilot {
     /** Degrees the underside turns in this tick. */
     float spin() {
         return switch (this.phase) {
-            case MANUAL, WAITING -> this.flight.spin();
+            case MANUAL, PARKING, WAITING -> this.flight.spin();
             case WARMUP -> ShipTrip.warmupSpin(this.phaseTicks);
             case ASCENT, DESCENT -> ShipTrip.TRIP_SPIN;
         };

@@ -42,6 +42,8 @@ enum VehicleAction {
     /** Where to go without leaving this world, for vehicles that cannot {@link #FLY}. {@code /bases} does it as a command. */
     WAY("way", "vehicle.tool.trip", "controls.action.fly", Material.COMPASS, true),
     MENU("menu", "vehicle.tool.menu", "controls.action.menu", Material.WRITABLE_BOOK, true),
+    /** Only as long as there is somewhere to land. With the menu closed again, the pilot can press a key to break it off. */
+    PARK("park", "vehicle.tool.park", "vehicle.tool.park", Material.HEAVY_WEIGHTED_PRESSURE_PLATE, true),
     /** The next tool in the bar, for a key instead of the mouse wheel. Only Java has a tool in the hand. */
     NEXT("next", "controls.action.next", "controls.action.next", Material.REPEATER, false);
 
@@ -62,7 +64,7 @@ enum VehicleAction {
     /** The words for {@code /vehicle}. */
     static List<String> words() {
         return Stream.of(values())
-                .filter(action -> action != NEXT && action != WAY)
+                .filter(action -> action != NEXT && action != WAY && action != PARK)
                 .map(VehicleAction::word)
                 .distinct()
                 .toList();
@@ -97,7 +99,7 @@ enum VehicleAction {
         return this.icon;
     }
 
-    /** Something else is open afterwards, so the menu does not come back. */
+    /** The menu does not come back afterwards, mostly as something else is open. */
     boolean opensWindow() {
         return this.opensWindow;
     }

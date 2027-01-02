@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.moon.station;
 
+import de.datenente.cyberente.space.missions.Planet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -63,17 +64,21 @@ record RunwayPlace(
     }
 
     /** @param station the side of the pad on which the station stands: there is no room */
-    static List<RunwayPlace> besides(boolean isMars, BlockFace station) {
-        return all(isMars).filter(place -> place.side() != station).toList();
+    static List<RunwayPlace> besides(Planet planet, BlockFace station) {
+        return all(planet).filter(place -> place.side() != station).toList();
     }
 
-    private static Stream<RunwayPlace> all(boolean isMars) {
-        return (isMars ? ON_MARS : ON_MOON).stream();
+    private static Stream<RunwayPlace> all(Planet planet) {
+        return switch (planet) {
+            case MOON -> ON_MOON.stream();
+            case MARS -> ON_MARS.stream();
+            case EARTH, NETHER, END, VERDANIA -> throw new IllegalArgumentException("No runway on " + planet.id());
+        };
     }
 
     /** The place with this middle. */
-    static Optional<RunwayPlace> at(boolean isMars, BlockPos middle) {
-        return all(isMars).filter(place -> place.middle().equals(middle)).findFirst();
+    static Optional<RunwayPlace> at(Planet planet, BlockPos middle) {
+        return all(planet).filter(place -> place.middle().equals(middle)).findFirst();
     }
 
     /** The flat ground, relative to the middle of the runway. */

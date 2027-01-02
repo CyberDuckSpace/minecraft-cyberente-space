@@ -30,7 +30,6 @@ import static de.datenente.cyberente.servertest.SpaceServerTest.nearby;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.flags.FlagItem;
-import de.datenente.cyberente.space.flags.FlagModule;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
@@ -61,7 +60,6 @@ final class FlagShopChecks {
     }
 
     void switched() {
-        if (FlagModule.isInCyberEnte()) return;
         this.server.check("the flag shop is off until it is switched on", () -> {
             this.server.space("enable flags");
             eventually(() -> this.server.isUsable("flag designs"), "no flags");
@@ -98,7 +96,6 @@ final class FlagShopChecks {
 
     /** See LobbyBlueprint: beside the first free pillar, and at the next place if somebody has built there. */
     void keeper(String lobby) {
-        if (FlagModule.isInCyberEnte()) return;
         this.server.check("Iris stands in the lobby while the flag shop is on, never in a block", () -> {
             World world = Objects.requireNonNull(this.server.onServer(() -> SpaceServerTest.world(lobby)));
             Location first = new Location(world, -6.5, 101, -4.5);

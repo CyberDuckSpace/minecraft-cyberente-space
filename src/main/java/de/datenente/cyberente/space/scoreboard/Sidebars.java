@@ -30,6 +30,8 @@ import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.scoreboard.ObjectiveCopy;
+import de.datenente.cyberente.scoreboard.TeamCopy;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import java.util.Arrays;
@@ -42,6 +44,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -71,6 +74,7 @@ public final class Sidebars {
     private final ServerPlatform platform;
     private final BedrockPlayers bedrockPlayers;
     private final SidebarTexts texts;
+    private final Messages messages;
     private final Balances balances;
     private final MissionBoard missions;
 
@@ -99,6 +103,7 @@ public final class Sidebars {
         this.scheduler = scheduler;
         this.platform = platform;
         this.bedrockPlayers = bedrockPlayers;
+        this.messages = messages;
         this.texts = new SidebarTexts(messages, server, versions.getFirst(), versions.getLast());
         this.balances = new Balances(money);
         this.missions = missions;
@@ -229,9 +234,10 @@ public final class Sidebars {
 
     private SidebarContent content(Player player) {
         Location place = player.getLocation();
+        Component money = this.balances.shown(player.getUniqueId());
         return new SidebarContent(
                 player.getWorld().getName(),
-                this.balances.text(player.getUniqueId()),
+                money == null ? null : this.messages.shownTo(player, money),
                 this.missions.shown(player),
                 new SidebarContent.Position(place.getBlockX(), place.getBlockZ()));
     }

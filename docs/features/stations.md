@@ -101,6 +101,35 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 - **Mehr für eine Basis** meldet ein `BaseExtra` an: eigene Knöpfe und Wörter hinter dem Namen. Quakenburg hat so Fridolins Führung, Bestzeiten und Begrüßung.
 - **Nicht entdeckte Nebenbasen** bleiben geheim: keine Vorschläge, dieselbe Antwort wie bei einem erfundenen Namen.
 
+## Zeichen über dem Kopf
+
+Über jeder Figur der Stationen schwebt, was sie tut, wie bei den [Enten von Quakenburg](duck-town.md#rollen):
+
+| Zeichen (`town/marker/<name>`) | Wer | Ab Pack |
+|---|---|---|
+| Aushang `missions` | Luna, Ares, Gaia, Silva, Orion und Anführer anderer Plugins | 6.7.0 |
+| Marktstand `shop` | Nova | 6.7.0 |
+| Geldsack `sell` | Vega | 7.1.0 |
+| zwei Flaggen `flags` | Iris | 7.1.0 |
+| Lucky Block `lucky` | Felix | 7.1.0 |
+| bunte Werkbank `recipes` | Tilda | 7.1.0 |
+| Zielflagge `races` | Turbo | 7.1.0 |
+| Münze `bank` | Bank-NPC von Core (`/npc create bank`), solange die Bank an ist | 6.7.0 |
+| Hammer `auction` | Auktionator (`/npc create auction`), solange Auktionshaus oder Abholaufträge an sind | 7.1.0 |
+| Wimpel `guide` | „Basen“ in der Space Station (`/npc create bases`) | 6.7.0 |
+
+- **Auch aufgestellte** (`/npc create shop`, `sell`, `flags`, `lucky`, `recipes`, `race`) haben es, aber nur, solange ihre Funktion an ist. Gefangene der Missionen haben keins.
+- **Java** mit Pack sieht ein `ItemDisplay`, das zum Spieler schaut. **Bedrock** mit Pack sieht einen unsichtbaren Rüstungsständer mit dem Zeichen; es dreht sich langsam, denn das Pack weiß
+  nicht, wo der Spieler ist.
+- **Ohne Pack** oder mit einem älteren, das ein Zeichen nicht kennt, ist über dem Kopf nichts. Auf Java zählt die Version, die Core beim Start kennt: Ein neues Pack zeigt seine Zeichen nach dem
+  nächsten Neustart.
+- **Platz:** Die Mitte ist 2,8 Blöcke über den Füßen, über Name und Beschreibung. Ein Raum muss dafür 3 Blöcke hoch sein.
+- **Nichts bleibt übrig:** Es gibt ein Zeichen nur, solange jemand in der Welt es sieht, und es geht mit der Figur. Gespeichert wird keins; was die Kennung eines anderen Starts trägt
+  (`cyberente:npc_marker`), verschwindet beim Laden.
+
+Code: `npc/NpcMarker` (welche es gibt), `MarkerEntities` (auch für die Enten), `NpcMarkers` und `MarkerPost`. Eine neue Figur nennt ihr Zeichen in `NpcPerson`. Für NPCs ohne eigene Figur im Pack,
+auch die von Core, reicht ein `KindMarker` mit ihrer Art (`/npc create <art>`).
+
 ## Ziel und Kompass
 
 Es gilt immer das zuletzt gewählte Ziel (`compass/WayCompass`), im Fahrzeug an der Nadel, zu Fuß am Kompass. Der Kompass im Menü der Basis und `/bases <base> compass` führen zur Basis, `/mission` zum Ziel oder zur Abgabe der verfolgten Mission, auch

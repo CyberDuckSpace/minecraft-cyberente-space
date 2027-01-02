@@ -30,15 +30,21 @@ import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.TownLayout.Kind;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
+import de.datenente.cyberente.space.town.cable.CableStation;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Entity;
+import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A real player meets the ducks of the finished town: he has no pack, so he sees chickens.
@@ -67,6 +73,7 @@ final class TownVisitChecks {
         try (TestPlayer guest = TestPlayer.joined(this.server, "DuckFriend");
                 TestPlayer other = TestPlayer.joined(this.server, "DuckWatcher")) {
             greets(guest);
+            readsSign(guest);
             opens(guest, "hall", "Teekränzchen");
             for (TownLayout.Spot stall : this.layout.spots(Kind.STALL).subList(0, 4)) {
                 opens(guest, stall.id(), "Entenmarkt");
@@ -89,6 +96,40 @@ final class TownVisitChecks {
         forget(guest);
         Thread.sleep(3000);
         isTrue(!guest.act(() -> guest.chat()).contains("willkommen"), "he greets twice");
+    }
+
+    /** Only who wants to change a sign hears that everything is protected. */
+    private void readsSign(TestPlayer guest) throws Exception {
+        BlockPos pos = TownBlueprint.create().blocks().entrySet().stream()
+                .filter(block -> block.getValue().contains("_wall_sign"))
+                .map(Map.Entry::getKey)
+                // Those call the gondola
+                .filter(sign -> Stream.of(CableStation.values())
+                        .noneMatch(station -> station.signs().contains(sign)))
+                .findFirst()
+                .orElseThrow();
+        Location place =
+                new Location(this.earth, this.middle[0] + pos.x(), this.middle[1] + pos.y(), this.middle[2] + pos.z());
+        guest.teleport(place.clone().add(0.5, 0, 0.5));
+        isTrue(Tag.ALL_SIGNS.isTagged(guest.act(() -> place.getBlock().getType())), "no sign");
+        isTrue(!clicksSign(guest, place, null).contains("geschützt"), "a word about building");
+        isTrue(clicksSign(guest, place, ItemStack.of(Material.RED_DYE)).contains("geschützt"), "nothing with a dye");
+    }
+
+    /** @return what is over his hotbar then */
+    private static String clicksSign(TestPlayer guest, Location place, @Nullable ItemStack item) throws Exception {
+        guest.act(() -> {
+            guest.player().getInventory().setItemInMainHand(item);
+            guest.forgetPackets();
+            guest.rightClick(place.getBlock());
+            return true;
+        });
+        // Paper sends it at the end of the tick
+        Thread.sleep(300);
+        return guest.act(() -> {
+            guest.player().getInventory().setItemInMainHand(null);
+            return guest.actionBar();
+        });
     }
 
     /** What the duck at this spot offers. */
@@ -137,9 +178,37 @@ final class TownVisitChecks {
         forget(guest);
         // He tells about the pond at once, then walks to the harbour and waits on the way
         eventually(() -> guest.act(() -> guest.chat()).contains("Ich warte auf dich"), "he does not wait");
+        asksBefore(guest, other, pond);
         guest.quit();
         eventually(() -> carriers(pond).size() == before, "his Fridolin stays");
         isTrue(other.act(() -> resident.isValid() && other.player().canSee(resident)), "the other one is gone, too");
+    }
+
+    /** A right click wants to skip a stop, a hit to end the tour. Without the answer nothing happens. */
+    private void asksBefore(TestPlayer guest, TestPlayer other, Location pond) throws Exception {
+        Chicken guide = guest.act(() -> carriers(pond, 2 * TownBlueprint.RADIUS).stream()
+                .filter(chicken ->
+                        guest.player().canSee(chicken) && !other.player().canSee(chicken))
+                .findAny()
+                .orElseThrow());
+        guest.teleport(guide.getLocation());
+        forget(guest);
+        guest.act(() -> {
+            guest.rightClick(figure(guest, guide));
+            return true;
+        });
+        eventually(() -> guest.act(() -> guest.content(DIALOG)).contains("Halt überspringen"), "no question to skip");
+        forget(guest);
+        guest.act(() -> {
+            guest.hit(figure(guest, guide));
+            return true;
+        });
+        eventually(() -> guest.act(() -> guest.content(DIALOG)).contains("wirklich abbrechen"), "no question to stop");
+        isTrue(guest.act(guide::isValid), "he goes without an answer");
+    }
+
+    private static Chicken figure(TestPlayer guest, Chicken carrier) {
+        return figures(guest, carrier.getLocation()).findAny().orElse(carrier);
     }
 
     /** How many a player sees close to the pond; the other ducks are elsewhere. */

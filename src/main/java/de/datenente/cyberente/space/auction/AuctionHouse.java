@@ -120,7 +120,7 @@ public final class AuctionHouse {
                 + offer.item().getType().getKey().getKey() + " of " + offer.sellerName() + " for " + offer.price());
         this.cashier
                 .money()
-                .map(service -> service.format(offer.price() - offer.fee()))
+                .map(service -> service.text(offer.price() - offer.fee()))
                 .ifPresent(income -> tell(
                         offer.seller(), "auction.sold", this.facts.label(offer.item()), purchase.buyerName(), income));
     }

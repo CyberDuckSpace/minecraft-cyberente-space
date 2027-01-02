@@ -49,6 +49,7 @@ import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.StationRooms;
+import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.ores.OreItem;
@@ -111,7 +112,6 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable CableCars cableCars;
     private @Nullable ShopModule shop;
 
-    /** Null as long as CyberEnte has them itself (up to 3.11.6). */
     private @Nullable FlagModule flags;
 
     // region Lifecycle
@@ -126,6 +126,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             return;
         }
         CyberEnteCore shared = JavaPlugin.getPlugin(CyberEnteCore.class);
+        OldCoreWarning.warn(this, shared);
         CyberEnteServices services = cyberEnte.getServices();
         getLogger()
                 .info("Using CyberEnte " + version + " on "
@@ -185,6 +186,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         compass,
                         bases,
                         bases.directory()::runway,
+                        bases.directory()::pads,
                         services.getTravelFade(),
                         config),
                 moon.station(),
@@ -198,12 +200,16 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.suits = suitSetup;
         gear.ores();
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());
-        StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers);
+        NpcMarkers markers =
+                new NpcMarkers(this, taskScheduler, viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
+        context.listen(markers);
+        StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers, markers);
         npcs.start();
-        GamesModule games = worlds.games(npcs, gear.pack()::hasGames);
+        GamesModule games = worlds.games(lobby, npcs, gear.pack()::hasGames);
         Command recipesCommand = worlds.recipes(games, gear.pack()::hasGames);
-        TradeSetup tradeSetup = new TradeSetup(context, moon);
+        TradeSetup tradeSetup = new TradeSetup(context, moon, markers);
         this.trade = tradeSetup;
+        tradeSetup.bank();
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
         this.shop = shopModule;
         MissionSetup missionSetup = new MissionSetup(context, moon, gear, batteries.power());
@@ -216,7 +222,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 combat,
                 upgrades,
                 vehicleModule,
-                townSetup.goods());
+                townSetup.goods(),
+                markers);
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(
@@ -248,12 +255,12 @@ public final class CyberEnteSpace extends JavaPlugin {
         missionSetup.life(missionModule.board());
         FlagModule flagModule = extraSetup.flags();
         this.flags = flagModule;
-        if (flagModule != null) FlagShop.open(this, shared, taskScheduler, messages, features, npcs, flagModule);
-        Command worldsCommand = worlds.management(
-                flagModule == null ? services.getFlagRegistry()::removeWorld : flagModule::removeWorld);
+        FlagShop.open(this, shared, taskScheduler, messages, features, npcs, flagModule);
+        Command worldsCommand = worlds.management(flagModule::removeWorld);
         Command sidebarCommand = extraSetup.sidebars(missionModule.board());
         BaseActions baseActions =
                 bases.actions(new BaseOffers(shopModule::goodsIn, missionModule::leadersIn, games::waiting), fridolin);
+        bases.clerk(baseActions, markers);
         commands.register(List.of(
                 vehicleModule.command(),
                 missionModule.command(),
@@ -272,7 +279,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 missionModule.oldCommand(),
                 townSetup.command(baseActions, fridolin)));
         commands.root();
-        commands.help(flagModule != null);
+        commands.help();
     }
 
     @Override

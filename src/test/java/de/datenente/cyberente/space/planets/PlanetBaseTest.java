@@ -129,6 +129,15 @@ class PlanetBaseTest {
 
     @ParameterizedTest
     @EnumSource(Base.class)
+    void thereIsRoomForTheMarkersOverTheHeads(Base base) {
+        Stream.of(base.plan.leader(), base.plan.shop(), base.plan.buyer())
+                .filter(Objects::nonNull)
+                .map(Spot::feet)
+                .forEach(feet -> assertTrue(base.isFree(feet.up(2)), feet.toString()));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Base.class)
     void nobodyStandsInTheWayOfAnother(Base base) {
         List<BlockPos> places = base.spots().map(Spot::feet).distinct().toList();
         for (BlockPos one : places) {

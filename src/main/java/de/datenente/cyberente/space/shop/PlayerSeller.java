@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.shop;
 
+import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.waiting.GroupItems;
 import de.datenente.cyberente.space.waiting.WaitingItems;
@@ -49,8 +50,10 @@ final class PlayerSeller implements Seller {
 
     private final Player player;
     private final WaitingItems waiting;
+    private final Messages messages;
 
-    PlayerSeller(Player player, WaitingItems waiting) {
+    PlayerSeller(Player player, WaitingItems waiting, Messages messages) {
+        this.messages = messages;
         this.player = player;
         this.waiting = waiting;
     }
@@ -130,6 +133,6 @@ final class PlayerSeller implements Seller {
 
     @Override
     public void tell(Component text) {
-        this.player.sendMessage(text);
+        this.player.sendMessage(this.messages.shownTo(this.player, text));
     }
 }

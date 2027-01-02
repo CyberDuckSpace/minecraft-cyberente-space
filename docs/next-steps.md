@@ -1,6 +1,6 @@
 # Offene Prüfungen
 
-**Stand:** Space 2.9.0 ist veröffentlicht. Der Space-Server wurde am 2026-12-31 zurückgesetzt, dort ist alles eingeschaltet. Hier steht nur, was offen ist; was wie geprüft wurde, steht im
+**Stand:** Space 3.1.0 ist fertig. Der Space-Server wurde am 2026-12-31 zurückgesetzt, dort ist alles eingeschaltet. Hier steht nur, was offen ist; was wie geprüft wurde, steht im
 [Archiv](../archive/2026-12-29/notes/next-steps.md), Reihenfolge und Entscheidungen im Hauptrepo unter
 [concepts/space.md](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/concepts/space.md).
 
@@ -59,6 +59,7 @@
   (Platz, Skin), jedes Ergebnis einmal auf seine Stärke, ob man mit dem Material wirklich zur nächsten Insel kommt, Fallen mit echtem Client, Bett, Endertruhe und Portal, mehrere
   Spieler auf einer Insel. Folia: Tod und Rückkehr.
 - **Space Station:** als Hauptwelt auf dem Live-Server, Schutz und Zurückschleudern mit echten Clients, Folia, Welt aus der `bukkit.yml`.
+- **Hallen und äußerer Ring:** Aussehen, Licht und Schilder auf Java und Bedrock, Wege zu Fuß mit echten Clients, Ruckeln beim Bauen auf dem Live-Server, Anflug auf die äußeren Landeplätze, wenn innen alles besetzt ist.
 - **Luft:** Craften des Lufterzeugers; auf Folia ist nur ohne Spieler geprüft.
 - **Basen:** Betten, Welten der Live-Server, viele neue Chunks auf einmal, zwei Spieler an einer Kiste, Nadel des Kompasses auf Mond und Mars.
 - **Menü der Basen** (`/bases <base>`, Java als Dialog, Kiste und Chat, Bedrock als Formular): ob die Texte umbrechen und passen, Knopf für Kompass, Warp und Angebot, Zurück zur Liste, Vorschläge beim Tippen von `/bases quakenburg …` und `/base`.
@@ -97,6 +98,7 @@
 - **Seitenleiste:** Bedrock.
 - **Schalter:** Menüknopf beim Umschalten.
 - **Brote und Cola** (`snacks`): alte Items aus der Zeit von CyberEnte stapeln mit neuen und lassen sich weiter verarbeiten.
+- **Zeichen über den NPCs** (Pack 7.1.0): auch über Bank und Auktionator: Höhe über Name und Beschreibung, Helligkeit und Größe auf Java und Bedrock, Abstand zum Dach der Pavillons auf der Erde.
 - **Spielecke:** Aussehen, Abstand der drei Figuren und Schild auf Java und Bedrock, Skins von Tilda und Turbo (Pack 7.0.0), `/game` als Fenster auf Bedrock, Nachrüsten in der Station des Live-Servers.
 - **Zufallsrezepte:** Anzeige im Rezeptbuch und im Ergebnisfeld auf Bedrock, Craften daraus, Shift-Klick mit hohem Ping; ein offenes Fenster am Montag um 4 Uhr; Bett von Hand setzen und darin schlafen, auch auf
   Folia; erster Spawn in neuem Gelände. Alles andere spielt der Servertest mit Spielern ohne Client durch.

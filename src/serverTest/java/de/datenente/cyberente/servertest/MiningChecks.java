@@ -109,7 +109,9 @@ final class MiningChecks {
         World world =
                 this.server.onServer(() -> this.server.getServer().getWorlds().getFirst());
         Location eye = new Location(world, 98.5, HEIGHT, 104.5, -90, 0);
+        // The beam ends where nothing is loaded
         await(world.getChunkAtAsync(eye));
+        await(world.getChunkAtAsync(eye.clone().add(24, 0, 0)));
         this.server.at(eye, () -> {
             Block stone = eye.clone().add(10, 0, 0).getBlock();
             stone.setType(Material.STONE);

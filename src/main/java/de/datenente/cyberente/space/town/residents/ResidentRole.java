@@ -23,7 +23,7 @@
  */
 package de.datenente.cyberente.space.town.residents;
 
-import java.util.Locale;
+import de.datenente.cyberente.space.npc.NpcMarker;
 import java.util.Optional;
 
 /** What a duck of the town does for players. Those with a role have a marker over their head. */
@@ -31,19 +31,29 @@ public enum ResidentRole {
     /** Only lives there. */
     CITIZEN,
     /** Sells at the market. */
-    SHOP,
+    SHOP(NpcMarker.SHOP),
     /** The mayor, who hands out the missions. */
-    MISSIONS,
+    MISSIONS(NpcMarker.MISSIONS),
     /** The inventor. */
-    WORKSHOP,
+    WORKSHOP(NpcMarker.WORKSHOP),
     /** Opens the bank. */
-    BANK,
-    HARBOUR,
+    BANK(NpcMarker.BANK),
+    HARBOUR(NpcMarker.HARBOUR),
     /** Shows the town. */
-    GUIDE;
+    GUIDE(NpcMarker.GUIDE);
 
-    /** The marker over the head: {@code cyberente:town/marker/<name>} in the resource pack; empty without one. */
-    public Optional<String> marker() {
-        return this == CITIZEN ? Optional.empty() : Optional.of(name().toLowerCase(Locale.ROOT));
+    private final Optional<NpcMarker> marker;
+
+    ResidentRole() {
+        this.marker = Optional.empty();
+    }
+
+    ResidentRole(NpcMarker marker) {
+        this.marker = Optional.of(marker);
+    }
+
+    /** What floats over the head; empty without anything. */
+    public Optional<NpcMarker> marker() {
+        return this.marker;
     }
 }

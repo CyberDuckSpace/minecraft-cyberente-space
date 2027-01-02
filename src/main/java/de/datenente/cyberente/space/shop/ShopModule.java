@@ -41,6 +41,7 @@ import de.datenente.cyberente.space.missions.gear.ToolShop;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.npc.StationNpcs;
@@ -191,6 +192,7 @@ public final class ShopModule {
         Messages messages = this.services.messages();
         NpcPerson person = new NpcPerson(
                 NpcSkin.NOVA,
+                NpcMarker.SHOP,
                 messages.text("shop.npc.name"),
                 messages.text("shop.npc.description"),
                 player -> messages.text("shop.npc.greeting", player.getName()));
@@ -206,6 +208,7 @@ public final class ShopModule {
         Messages messages = this.services.messages();
         NpcPerson person = new NpcPerson(
                 NpcSkin.VEGA,
+                NpcMarker.SELL,
                 messages.text("sell.npc.name", name),
                 messages.text("sell.npc.description"),
                 player -> messages.text("sell.npc.greeting", name, player.getName()));

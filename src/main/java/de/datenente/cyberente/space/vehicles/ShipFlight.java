@@ -66,6 +66,17 @@ final class ShipFlight {
 
         static final Controls NONE = new Controls(false, false, false, false, false, false);
 
+        /** What is down both here and there. */
+        Controls and(Controls other) {
+            return new Controls(
+                    this.forward && other.forward,
+                    this.backward && other.backward,
+                    this.left && other.left,
+                    this.right && other.right,
+                    this.up && other.up,
+                    this.down && other.down);
+        }
+
         /** 1 to the right, -1 to the left. */
         int turn() {
             return direction(this.right, this.left);

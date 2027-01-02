@@ -47,6 +47,7 @@
         "Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: im Bordmenü, von außen mit <white>Schleichen</white> und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.",
         "<white>Springen</white> steigt, <white>Sprinten</white> sinkt: So kommst du wieder herunter. <white>Schleichen</white> steigt aus. Hoch oben fällst du dann schnell und wirst kurz vor dem Boden abgefangen, das leere UFO auch. Über dem Leeren kommt das leere UFO nach kurzer Zeit an den Spawn zurück.",
         "Mit <white>Reiseziel</white> in der Leiste wählst du, wohin es geht: Erde, Space Station, Mond oder Mars. Die Auswahl kommt auch, wenn du über den Himmel hinausfliegst. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal <white>Reiseziel</white> bricht den Start ab. Ist der Landeplatz belegt, wartet das UFO 5 Blöcke darüber und landet, sobald er frei ist. Jede Flugtaste gibt dir vorher die Steuerung. Die Nadel von <white>Reiseziel</white> zeigt zu deinem Ziel, zum Beispiel einer Basis oder Mission, sonst dorthin, wohin du fliegst.",
+        "<white>Parkhilfe:</white> Ist ein Landeplatz in der Nähe frei, steht es unten neben dem Tempo. <white>Taste 8</white> (Bedrock: Bild 8 antippen) landet dort von selbst, sonst auf ebenem Boden unter dir.",
         "<white>Linksklick</white> schießt einen Blitz nach unten: Wer direkt unter dem UFO steht, verliert drei Herzen.",
         "Beim Fahren zeigt deine Leiste Bilder von allem, was dein Fahrzeug kann. <white>Mausrad</white> oder Zahlentaste wählt, <white>Rechtsklick</white> benutzt es. Auf Platz <white>9</white> bleibt dein eigenes Item, zum Beispiel Essen. <white>F</white> öffnet das Bordmenü. Deine Items sind nur verdeckt und beim Aussteigen wieder da.",
         "<white>Strahl:</white> Rechtsklick halten zieht alle unter dem UFO hoch, bis 32 Blöcke tief. Lange genug gehalten, sitzen Spieler auf einem freien Platz und Tiere sind an Bord (sechs passen hinein, zahme nur deine eigenen). Ist kein Platz mehr, bleiben sie unter dem UFO hängen.",
@@ -63,6 +64,7 @@
       "title": "Raumschiffe",
       "lines": [
         "Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: <white>Springen</white> steigt, <white>Sprinten</white> sinkt, <white>Mausrad</white> oder Zahlentaste wählt in der Leiste, <white>Rechtsklick</white> benutzt es, <white>F</white> öffnet das Bordmenü. Bedrock: Tippe auf das Bild in der Leiste.",
+        "<white>Parkhilfe:</white> Ist ein Landeplatz in der Nähe frei, steht es unten neben dem Tempo. <white>Taste 8</white> (Bedrock: Bild 8 antippen) landet dort von selbst. Ohne Landeplatz geht es auf ebenem Boden, wenn du langsam und tief fliegst. Jede Flugtaste gibt dir die Steuerung zurück.",
         "<aqua>Späher</aqua>: ein Platz, mit 117 km/h das schnellste.",
         "<aqua>Rettungsschiff</aqua>: sechs Plätze, dazu vier für Tiere. <white>Rechtsklick</white> nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, im Bordmenü auch einzeln. Sie bleiben an Bord, auch wenn du das Schiff einpackst. <white>Linksklick</white> schießt mit einem schwachen Laser.",
         "<aqua>Frachter</aqua>: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit <white>Rechtsklick</white>, auf jedem Platz geht <yellow>/vehicle cargo</yellow>, von außen <white>Schleichen</white> und Rechtsklick. Einpacken geht im selben Menü, die Ladung bleibt drin. <white>Linksklick</white> schießt mit einem schwachen Laser.",
@@ -241,7 +243,8 @@
       "permission": null,
       "title": "Space Station",
       "lines": [
-        "Die Space Station schwebt im Nichts: eine Kuppel in der Mitte, vier Wege zu den Landeplätzen und ein Ring außen herum.",
+        "Die Space Station schwebt im Nichts: eine Kuppel in der Mitte, vier Wege zu den Landeplätzen und zwei Ringe außen herum.",
+        "Dazwischen liegen die Handelshalle (gelb), die Halle der Basen (blau), in der du alle Basen siehst, und die Ausbildungshalle (türkis). Auf dem äußeren Ring gibt es Aussichtsplätze und weitere Landeplätze.",
         "Was es hier gerade gibt, zeigt <yellow>/bases space_station</yellow>.",
         "Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst oder fliegst du hinaus, wirst du zurückgeschleudert, beim dritten Mal in Folge stehst du wieder in der Mitte.",
         "Kommst du von einem anderen Server, landest du hier. <yellow>/return</yellow> bringt dich zurück an deine letzte Position.",

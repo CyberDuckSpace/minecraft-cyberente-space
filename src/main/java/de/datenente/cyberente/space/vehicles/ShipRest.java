@@ -25,8 +25,6 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.vehicles.LandingQueue.Berth;
 import java.util.OptionalDouble;
-import org.bukkit.Location;
-import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -50,15 +48,13 @@ final class ShipRest {
     private static final int NEVER = -1;
 
     /** Blocks per tick to the side. */
-    static final double GLIDE_SPEED = 0.3;
-
-    /** Slower than this it has flown against something. */
-    private static final double STUCK_SPEED = 0.05;
+    private static final double GLIDE_SPEED = 0.3;
 
     private final Ship ship;
     private final ShipFlight flight;
     private final ShipGround ground;
     private final ShipApproach approach;
+    private final ShipGlide glide;
 
     /** The free ground it flies to. */
     private @Nullable Berth goal;
@@ -72,13 +68,12 @@ final class ShipRest {
     /** Since when the ship hovers empty over the void. */
     private int overVoidSince = NEVER;
 
-    private @Nullable Location before;
-
     ShipRest(Ship ship, ShipFlight flight, ShipGround ground, ShipApproach approach) {
         this.ship = ship;
         this.flight = flight;
         this.ground = ground;
         this.approach = approach;
+        this.glide = new ShipGlide(ship, flight);
     }
 
     void tick() {
@@ -86,7 +81,7 @@ final class ShipRest {
             stand();
             return;
         }
-        if (this.goal != null && glide(this.goal.place())) return;
+        if (this.goal != null && this.glide.fly(this.goal.place(), GLIDE_SPEED, 0)) return;
         // Over the void the ship hovers, or it would be out of reach; empty it soon lands at the spawn
         if (this.ground.isOverVoid()) {
             this.flight.stop();
@@ -130,7 +125,7 @@ final class ShipRest {
     void end() {
         if (this.goal != null) this.goal.release();
         this.goal = null;
-        this.before = null;
+        this.glide.reset();
         this.blockedSince = NEVER;
     }
 
@@ -158,21 +153,5 @@ final class ShipRest {
         }
         end();
         this.goal = refuge;
-    }
-
-    /** @return false if it is above the goal */
-    private boolean glide(Location target) {
-        Location place = this.ship.place();
-        Vector way = target.toVector().subtract(place.toVector()).setY(0);
-        double distance = way.length();
-        if (distance < GLIDE_SPEED) {
-            this.before = null;
-            return false;
-        }
-        // Against a wall: over it
-        boolean isStuck = this.before != null && this.before.distance(place) < STUCK_SPEED;
-        this.before = place;
-        this.flight.glide(way.multiply(GLIDE_SPEED / distance), isStuck ? GLIDE_SPEED : 0);
-        return true;
     }
 }

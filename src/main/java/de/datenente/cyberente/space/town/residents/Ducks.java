@@ -28,11 +28,11 @@ import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import de.datenente.cyberente.platform.BedrockPacks;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.StartMark;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.updater.Version;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
@@ -51,7 +51,6 @@ import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 /** All ducks that are there right now: brings clicks to them, protects them and removes what an earlier start left behind. */
@@ -59,9 +58,6 @@ public final class Ducks implements Listener {
 
     /** On every entity of a duck. */
     public static final NamespacedKey MARK = SpaceKeys.of("town_resident");
-
-    /** What the mark says; another one is from before the restart. */
-    private static final String THIS_START = UUID.randomUUID().toString();
 
     /** The first resource pack with ducks for Bedrock; with an older one they would be invisible. */
     static final Version FIRST_BEDROCK_PACK = Version.of(6, 7, 0);
@@ -71,6 +67,7 @@ public final class Ducks implements Listener {
     private final NpcViewers viewers;
     private final Predicate<Player> hasBedrockModels;
     private final DuckVoice voice;
+    private final StartMark mark;
 
     /** By the entities one can click. */
     private final Map<UUID, DuckBody> bodies = new ConcurrentHashMap<>();
@@ -92,6 +89,7 @@ public final class Ducks implements Listener {
         this.viewers = viewers;
         this.hasBedrockModels = hasBedrockModels;
         this.voice = new DuckVoice(viewers);
+        this.mark = new StartMark(MARK, scheduler);
     }
 
     static boolean isIn(Version pack) {
@@ -121,8 +119,7 @@ public final class Ducks implements Listener {
     // region Entities
     /** Before the entity is in the world: it is protected and never saved. */
     public void mark(Entity entity) {
-        entity.setPersistent(false);
-        entity.getPersistentDataContainer().set(MARK, PersistentDataType.STRING, THIS_START);
+        this.mark.put(entity);
     }
 
     /** Clicks on this entity count for the duck. */
@@ -139,16 +136,10 @@ public final class Ducks implements Listener {
         this.scheduler.runOn(entity, entity::remove, null);
     }
 
-    private static Optional<String> markOf(Entity entity) {
-        return Optional.ofNullable(entity.getPersistentDataContainer().get(MARK, PersistentDataType.STRING));
-    }
-
     /** They are never saved, but a copy of a world or another plugin may bring one back. */
     @EventHandler
     public void onAdd(EntityAddToWorldEvent event) {
-        Entity entity = event.getEntity();
-        if (markOf(entity).filter(mark -> !mark.equals(THIS_START)).isEmpty()) return;
-        remove(entity);
+        this.mark.sweep(event.getEntity());
     }
 
     /** Folia does not end the tasks of an entity whose chunk is unloaded, so its duck would never be gone. */
@@ -163,7 +154,7 @@ public final class Ducks implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onInteract(PlayerInteractEntityEvent event) {
         if (!protect(event.getRightClicked(), event)) return;
-        if (event.getHand() == EquipmentSlot.HAND) click(event.getPlayer(), event.getRightClicked());
+        if (event.getHand() == EquipmentSlot.HAND) click(event.getPlayer(), event.getRightClicked(), false);
     }
 
     /** The same click again, with the position. */
@@ -175,12 +166,12 @@ public final class Ducks implements Listener {
     /** Tapping on a phone is an attack. */
     @EventHandler(priority = EventPriority.LOW)
     public void onAttack(PrePlayerAttackEntityEvent event) {
-        if (protect(event.getAttacked(), event)) click(event.getPlayer(), event.getAttacked());
+        if (protect(event.getAttacked(), event)) click(event.getPlayer(), event.getAttacked(), true);
     }
 
-    private void click(Player player, Entity entity) {
+    private void click(Player player, Entity entity, boolean isHit) {
         DuckBody body = this.bodies.get(entity.getUniqueId());
-        if (body != null) body.click(player);
+        if (body != null) body.click(player, isHit);
     }
     // endregion
 
@@ -194,7 +185,7 @@ public final class Ducks implements Listener {
     /** Boats take animals along. What a duck carries itself is marked, too. */
     @EventHandler(priority = EventPriority.LOW)
     public void onMount(EntityMountEvent event) {
-        if (markOf(event.getMount()).isEmpty()) protect(event.getEntity(), event);
+        if (!this.mark.isOn(event.getMount())) protect(event.getEntity(), event);
     }
 
     /** No pressure plate, no trampled field. */
@@ -213,8 +204,8 @@ public final class Ducks implements Listener {
         protect(event.getEntity(), event);
     }
 
-    private static boolean protect(Entity entity, Cancellable event) {
-        if (markOf(entity).isEmpty()) return false;
+    private boolean protect(Entity entity, Cancellable event) {
+        if (!this.mark.isOn(entity)) return false;
         event.setCancelled(true);
         return true;
     }

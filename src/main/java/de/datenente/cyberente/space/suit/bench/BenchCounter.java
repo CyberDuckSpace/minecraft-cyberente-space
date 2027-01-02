@@ -91,7 +91,7 @@ final class BenchCounter {
                 .get()
                 .filter(service -> price.coins() > 0)
                 .ifPresent(service ->
-                        parts.add(this.messages.text("suit.bench.price-coins", service.format(price.coins()))));
+                        parts.add(this.messages.text("suit.bench.price-coins", service.text(price.coins()))));
         materials(price).forEach((ore, amount) -> parts.add(amount(ore, amount)));
         return parts.isEmpty()
                 ? this.messages.text("suit.bench.free")

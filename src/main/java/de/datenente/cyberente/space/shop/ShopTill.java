@@ -251,8 +251,12 @@ public final class ShopTill implements Listener {
             giveBack(player, order.handedIn());
             answer.accept(
                     player,
-                    this.messages.text(
-                            texts.notEnough(), service.format(order.price()), service.formatBoth(booking.balance())),
+                    this.messages.shownTo(
+                            player,
+                            this.messages.text(
+                                    texts.notEnough(),
+                                    service.text(order.price()),
+                                    service.textBoth(booking.balance()))),
                     false);
         } else if (!player.isDead() && this.mode.hasTrade(player)) {
             handOut(player, service, order, booking, answer);
@@ -280,12 +284,14 @@ public final class ShopTill implements Listener {
                 + order.item().getType().getKey().getKey() + " for " + order.price());
         answer.accept(
                 player,
-                this.messages.text(
-                        this.counter.texts().bought(),
-                        order.amount(),
-                        order.item().effectiveName(),
-                        service.format(order.price()),
-                        service.formatShort(booking.balance())),
+                this.messages.shownTo(
+                        player,
+                        this.messages.text(
+                                this.counter.texts().bought(),
+                                order.amount(),
+                                order.item().effectiveName(),
+                                service.text(order.price()),
+                                service.textShort(booking.balance()))),
                 true);
     }
 

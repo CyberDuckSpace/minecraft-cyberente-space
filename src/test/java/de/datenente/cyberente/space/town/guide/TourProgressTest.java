@@ -91,6 +91,24 @@ class TourProgressTest {
     }
 
     @Test
+    void aStopCanBeSkippedOnTheWayAndWhileHeTells() {
+        assertEquals(Action.WALK, this.progress.next(false, 3));
+        assertEquals(Action.GO_ON, this.progress.skip());
+        assertEquals(1, this.progress.stop());
+        assertEquals(Action.TELL, this.progress.next(true, 3));
+        assertEquals(Action.FINISH, this.progress.skip());
+    }
+
+    /** He tells about the stop after a skipped one as usual. */
+    @Test
+    void nothingIsLeftOfASkippedStop() {
+        assertEquals(Action.TELL, this.progress.next(true, 3));
+        assertEquals(Action.GO_ON, this.progress.skip());
+        assertEquals(Action.WALK, this.progress.next(false, 3));
+        assertEquals(Action.TELL, this.progress.next(true, 3));
+    }
+
+    @Test
     void aVisitLastsUntilSomebodyIsAwayForAWhile() {
         Visits visits = new Visits();
         UUID player = UUID.randomUUID();

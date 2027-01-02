@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.worlds;
 
+import de.datenente.cyberente.commands.Replies;
 import de.datenente.cyberente.configuration.WorldsConfig;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
@@ -113,7 +114,7 @@ final class WorldManagement {
         this.fade.depart(player, spawn, journey).whenComplete((success, error) -> {
             if (error == null && Boolean.TRUE.equals(success)) return;
             if (error != null) this.logger.log(Level.WARNING, "Teleport to world " + world + " failed", error);
-            this.reply(player, () -> this.messages.send(player, "worlds.teleport-failed"));
+            Replies.run(this.scheduler, player, () -> this.messages.send(player, "worlds.teleport-failed"));
         });
     }
 
@@ -140,10 +141,10 @@ final class WorldManagement {
             try (work) {
                 CustomWorldCreator.createWorld(world, environment, type.generator());
                 this.worldsConfig.setWorld(world, environment, type.id());
-                this.reply(sender, () -> this.messages.send(sender, "worlds.created", world));
+                Replies.run(this.scheduler, sender, () -> this.messages.send(sender, "worlds.created", world));
             } catch (RuntimeException ex) {
                 this.logger.log(Level.WARNING, "World " + world + " could not be generated", ex);
-                this.reply(sender, () -> this.messages.send(sender, "worlds.create-failed", world));
+                Replies.run(this.scheduler, sender, () -> this.messages.send(sender, "worlds.create-failed", world));
             }
         });
     }
@@ -164,11 +165,14 @@ final class WorldManagement {
                     if (error != null || !unloaded) {
                         if (error != null)
                             this.logger.log(Level.WARNING, "World " + world + " could not be unloaded", error);
-                        this.reply(sender, () -> this.messages.send(sender, "worlds.unload-failed", world));
+                        Replies.run(
+                                this.scheduler,
+                                sender,
+                                () -> this.messages.send(sender, "worlds.unload-failed", world));
                         return;
                     }
                     this.worldsConfig.removeWorld(world);
-                    this.reply(sender, () -> this.messages.send(sender, "worlds.removed", world));
+                    Replies.run(this.scheduler, sender, () -> this.messages.send(sender, "worlds.removed", world));
                 }));
     }
 
@@ -224,11 +228,14 @@ final class WorldManagement {
                     if (error != null || !deleted) {
                         if (error != null)
                             this.logger.log(Level.WARNING, "World " + world + " could not be deleted", error);
-                        this.reply(sender, () -> this.messages.send(sender, "worlds.delete-failed", world));
+                        Replies.run(
+                                this.scheduler,
+                                sender,
+                                () -> this.messages.send(sender, "worlds.delete-failed", world));
                         return;
                     }
                     forget(world);
-                    this.reply(sender, () -> this.messages.send(sender, "worlds.deleted", world));
+                    Replies.run(this.scheduler, sender, () -> this.messages.send(sender, "worlds.deleted", world));
                 }));
     }
 
@@ -247,15 +254,6 @@ final class WorldManagement {
     /** Only call after {@link #denyWorldManagement(CommandSender)} returned {@code false}. */
     WorldUnloader worldUnloader() {
         return this.platform.getWorldUnloader().orElseThrow();
-    }
-
-    /** Runs {@code task} on the sender's thread: the player's entity scheduler or the global region. */
-    void reply(CommandSender sender, Runnable task) {
-        if (sender instanceof Player player) {
-            this.scheduler.runOn(player, task, null);
-        } else {
-            this.scheduler.runGlobal(task);
-        }
     }
 
     /** Players that could not be moved out of a world before unloading; answered on their own thread. */

@@ -68,6 +68,11 @@ final class ShipApproach {
         this.places = next.all();
     }
 
+    /** Where it is going to land. */
+    @Nullable Location goal() {
+        return this.berth == null ? null : this.berth.place();
+    }
+
     /** The ship is above its landing place now. */
     void arrive(Berth next) {
         take(next);

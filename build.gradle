@@ -12,9 +12,10 @@ version = project.property("version")
 
 // Versions shared by compileOnly and the test server (runServer/runFolia)
 def serverVersion = "26.2"
-// Releases of the plugins this one needs; CyberEnte is also the library it is compiled against
-def cyberEnteVersion = "6.0.0"
-def coreVersion = "7.0.0"
+// Releases of the plugins this one needs, also the oldest ones that work: older ones get a warning at the start.
+// CyberEnte is also the library it is compiled against
+def cyberEnteVersion = "6.1.0"
+def coreVersion = "7.1.0"
 // -PcyberEnteJar=<path> -PcoreJar=<path>: local jars instead of the releases, for changes that are not released yet
 def localCyberEnte = providers.gradleProperty("cyberEnteJar").orNull
 def localCore = providers.gradleProperty("coreJar").orNull
@@ -294,7 +295,7 @@ def prepareServer = { File folder, Boolean folia, Boolean station, String seed, 
             '{"configVersion": 14, "enabled": true, "notify": false, "checkOnStart": false, "checkIntervalMinutes": 0}'
     new File(coreData, "updater-lock.json").text = groovy.json.JsonOutput.toJson(
             [resourcePack: [url: "https://localhost/pack.zip", sha1: "0" * 40, version: "99.0.0"]])
-    new File(coreData, "config.json").text = '{"configVersion": 1, "coins": {"enabled": true}, "money": {"enabled": true, "bank": true}}'
+    new File(coreData, "config.json").text = '{"configVersion": 1, "npc": true, "coins": {"enabled": true}, "money": {"enabled": true, "bank": true}}'
     // Written before missions could fail; the new ones are added to it
     def space = new File(folder, "plugins/CyberEnte-Space")
     space.mkdirs()
@@ -617,10 +618,13 @@ compileJava {
 }
 
 processResources {
-    def props = [version: version]
+    def props = [version: version, coreVersion: coreVersion, cyberEnteVersion: cyberEnteVersion]
     inputs.properties props
     filteringCharset = "UTF-8"
-    filesMatching("paper-plugin.yml") {
+    filesMatching([
+        "paper-plugin.yml",
+        "cyberente-versions.properties"
+    ]) {
         expand props
     }
 }

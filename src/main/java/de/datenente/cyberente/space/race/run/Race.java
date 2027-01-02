@@ -382,7 +382,7 @@ final class Race {
                         gains.keySet(),
                         player -> this.services
                                 .messages()
-                                .send(player, "race.gain", money.format(gains.get(player.getUniqueId())))));
+                                .send(player, "race.gain", money.text(gains.get(player.getUniqueId())))));
     }
 
     private void tellAll(String key, Object... values) {

@@ -38,6 +38,7 @@ import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.moon.station.Turn;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -96,6 +97,15 @@ class BaseDirectoryTest {
         assertEquals(door.getBlockZ(), pad.getBlockZ());
         assertEquals(81, pad.getBlockY());
         assertTrue(pad.getX() > door.getX() + SmallPad.RADIUS, pad.toString());
+    }
+
+    /** For the parking help: a base that is still built has no pad yet. */
+    @Test
+    void aWorldKnowsThePadsOfItsFinishedBases() {
+        when(this.world.getUID()).thenReturn(new UUID(0, 1));
+        List<Location> pads = this.directory.pads(this.world);
+        assertEquals(1, pads.size());
+        assertEquals(81, pads.getFirst().getBlockY());
     }
 
     @Test

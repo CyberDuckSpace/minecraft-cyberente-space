@@ -121,7 +121,7 @@ final class OrderMenu {
         for (Order order : listing.page().orders()) {
             Component label = this.messages.text(
                     "freight.list.entry-time",
-                    visit.service().format(order.wage()),
+                    visit.service().text(order.wage()),
                     order.stacks(),
                     this.texts.time(order),
                     this.texts.place(order.crate()));

@@ -79,6 +79,18 @@ class GamesCornerBlueprintTest {
         }
     }
 
+    /** Nobody sees the sign otherwise: the marker hides it from five blocks away. */
+    @Test
+    void theMarkersHaveRoomAndHideNoSign() {
+        Map<BlockPos, String> lobby = lobby();
+        for (BlockPos host : GamesCornerBlueprint.HOSTS) {
+            assertFalse(lobby.containsKey(host.up(2)), host.toString());
+        }
+        BlockPos sign = GamesCornerBlueprint.SIGN;
+        assertTrue(sign.y() > GamesCornerBlueprint.HOSTS.getFirst().y() + 3);
+        assertTrue(lobby.containsKey(new BlockPos(sign.x(), sign.y(), GamesCornerBlueprint.WALL_Z)), "it falls off");
+    }
+
     /** Only rails make room, so the check for changes by admins says what it should. */
     @Test
     void nothingOfTheLobbyIsReplacedButTheRails() {

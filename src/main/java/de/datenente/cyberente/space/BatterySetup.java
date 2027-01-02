@@ -44,9 +44,11 @@ import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.PadBuilder;
 import de.datenente.cyberente.space.moon.station.StationPads;
 import de.datenente.cyberente.space.ores.PlanetOre;
+import de.datenente.cyberente.space.tools.CraftingGuard;
 import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.TownPad;
 import de.datenente.cyberente.space.town.Towns;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 
 /** Battery and wear of weapons, mining tools and jetpack, and what charges and repairs them. */
@@ -100,6 +102,9 @@ final class BatterySetup {
                 this.context.core().getBedrockPlayers(),
                 this.enabled,
                 this.config.cellPercent()));
+        // The game has recipes for what cells and paid repairs are made of
+        this.context.listen(new CraftingGuard(
+                List.of(EnergyCell::is, item -> Repairs.paid(item).isPresent())));
         EnergyCell.registerRecipes(
                 this.context.plugin(),
                 messages,

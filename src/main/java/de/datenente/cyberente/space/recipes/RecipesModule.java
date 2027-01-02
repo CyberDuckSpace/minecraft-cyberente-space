@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.games.Game;
 import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.modes.MinigameJourney;
 import de.datenente.cyberente.space.modes.MinigameMode;
+import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.worlds.FoliaRespawns;
@@ -130,6 +131,7 @@ public final class RecipesModule {
                 journey::leave);
         NpcPerson tilda = new NpcPerson(
                 NpcSkin.TILDA,
+                NpcMarker.RECIPES,
                 messages.text("recipes.npc.name"),
                 messages.text("recipes.npc.description"),
                 player -> messages.text("recipes.npc.greeting", player.getName()),

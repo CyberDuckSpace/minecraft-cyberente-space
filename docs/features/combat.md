@@ -41,7 +41,7 @@ Mit `combatGear`, aus dem Shop oder von der [Werkbank](../recipes.md). Ohne Reso
 | Energieklinge | Eisenschwert | 7 Schaden statt 6 und stößt weit weg, wen sie trifft |
 | Energieschild | Schild | hält auch Laser auf und hält fast doppelt so lange |
 | Weltraum-Ration | Steak | 10 Hunger statt 8 und mehr Sättigung |
-| Med-Kit | goldener Apfel | Rechtsklick heilt sofort 5 Herzen, dann 30 Sekunden Pause; wer nicht verletzt ist, verbraucht keins |
+| Med-Kit | goldener Apfel | Rechtsklick (auf Bedrock auch Tippen in die Luft) heilt sofort 5 Herzen, dann 30 Sekunden Pause; wer nicht verletzt ist, verbraucht keins |
 
 Laser (Laser Gun, Fahrzeuge, Monster) gehen dann durch normale Schilde. Für Kampfmissionen leiht der Leiter Laser Gun, Klinge und Schild, mit `ownGear` kauft man sie.
 Werte: [`combat.json`](../configuration/equipment.md#kampf-sachen).

@@ -87,12 +87,12 @@ public final class MissionWallet implements Listener {
         this.money
                 .get()
                 .ifPresent(service -> this.scheduler.runOn(
-                        player, () -> this.messages.send(player, key, service.format(amount)), () -> {}));
+                        player, () -> this.messages.send(player, key, service.text(amount)), () -> {}));
     }
 
     /** The amount as text; empty while there is no money. */
     Optional<Component> text(int points) {
-        return this.money.get().map(service -> Component.text(service.format(points)));
+        return this.money.get().map(service -> service.text(points));
     }
 
     /** Pays everything that is due; the answer is the amount, 0 if there was nothing or it did not work. */

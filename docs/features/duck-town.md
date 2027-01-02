@@ -81,7 +81,7 @@ Namen von Orten haben `_` und keinen Punkt, sonst hält `MessagesTest` sie für 
 
 ## Rollen
 
-`town/residents/ResidentRole`. `RoleActions` führt aus, was ein Klick bewirkt: Jeder Teil trägt mit `set` seine Aktion ein. Mit `before` kommt etwas davor, das nur manche Spieler betrifft: Gibt es `false` zurück, ist das Nächste dran. Hat niemand etwas zu tun, sagt die Ente nur einen Satz.
+`town/residents/ResidentRole`, das Zeichen dazu ist ein `NpcMarker` wie bei den [Figuren der Stationen](stations.md#zeichen-über-dem-kopf). `RoleActions` führt aus, was ein Klick bewirkt: Jeder Teil trägt mit `set` seine Aktion ein. Mit `before` kommt etwas davor, das nur manche Spieler betrifft: Gibt es `false` zurück, ist das Nächste dran. Hat niemand etwas zu tun, sagt die Ente nur einen Satz.
 
 | Rolle | Wer | Zeichen über dem Kopf |
 |---|---|---|
@@ -130,7 +130,9 @@ Er grüßt einmal je Besuch, wer zu Fuß in die Stadt kommt; ein neuer Besuch be
 `/bases quakenburg guide off` (`Setting` `town-guide`). Bedrock bekommt den Befehl geschrieben statt eines Knopfs im Chat.
 
 Für eine Führung läuft eine eigene Kopie los, die nur dieser Spieler sieht; den am Teich sieht er so lange nicht. Die Halte sind die Orte der Art `TOUR` in ihrer Reihenfolge, die Texte
-stehen in `TourStop`. Ab 6 Blöcken Abstand wartet er, ruft alle 8 Sekunden und gibt nach einer Minute auf. Höchstens acht Führungen laufen gleichzeitig.
+stehen in `TourStop`. Ab 6 Blöcken Abstand wartet er, ruft alle 8 Sekunden und gibt nach einer Minute auf.
+Ein Rechtsklick auf ihn überspringt den Halt, ein Schlag bricht ab (Bedrock: Tippen zeigt beides zur Auswahl). Vor beidem fragt er nach. Den nächsten Halt merkt sich `TourMemory` am Spieler (`town_tour`): Ab der zweiten Führung wählt man, ob es dort weitergeht, von vorn oder bei einem
+anderen Halt. Höchstens acht Führungen laufen gleichzeitig.
 
 ## Teichbahn
 
@@ -231,7 +233,7 @@ Alle im Namensraum `cyberente`, zu setzen mit `setItemModel`; nur die Erfindunge
 | `duck/chick` | Küken; `colors[0]` der Flaum, `colors[1]` der Bauch (`Down`). Mit `shawl` ab Pack 7.0.0 |
 | `duck/fridolin`, `duck/zahnrad` | ganze eigene Modelle |
 | `duck/bedrock/<aussehen>` | nur für Bedrock, die ganze Ente in ihren Farben: `fridolin`, `zahnrad` oder `<kleidung>_<gefieder>`, mit eigenem Stoff dahinter `_<farbe>` (`rrggbb`, klein); Küken `chick_<farbe>` mit `lemon`, `cocoa`, `apricot`. Was die Ente tut, steht im linken Bein des Ständers: 0 steht, 1 läuft, 2 schwimmt, 3 quakt, 4 sitzt; ab 1 mal 10 plus 5 Grad um Z. Ein neues Aussehen in `Townsfolk` braucht ein neues Modell im Pack |
-| `town/marker/<zeichen>` | Zeichen über dem Kopf, siehe [Rollen](#rollen) |
+| `town/marker/<zeichen>` | Zeichen über dem Kopf, siehe [Rollen](#rollen) und [Stationen](stations.md#zeichen-über-dem-kopf) |
 | `town/gear_small`, `town/gear_large`, `town/apparatus_boiler`, `town/apparatus_telescope`, `town/apparatus_coil` | Schmuck der Werkstatt |
 | `town/<ware>` | Waren: `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` |
 | `feather_umbrella`, `pond_boots`, `wind_up_duckling`, `quackophone` | Erfindungen: als `strings[0]` in `custom_model_data` auf Phantomhaut, Lederstiefeln, Feder und Bockshorn. Beim Entchen ist `floats[0]` `bild / 16`: 0 steht, 1–8 läuft |

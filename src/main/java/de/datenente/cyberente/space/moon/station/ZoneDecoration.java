@@ -23,7 +23,9 @@
  */
 package de.datenente.cyberente.space.moon.station;
 
+import com.destroystokyo.paper.MaterialTags;
 import io.papermc.paper.event.player.PlayerFlowerPotManipulateEvent;
+import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
@@ -44,6 +46,7 @@ import org.bukkit.event.hanging.HangingPlaceEvent;
 import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /** What hangs and stands in a {@link StationZone} besides its blocks: pictures, item frames, armor stands and signs. */
@@ -105,7 +108,19 @@ public final class ZoneDecoration implements Listener {
     public void onSign(PlayerInteractEvent event) {
         Block block = event.getClickedBlock();
         if (block == null || !event.getAction().isRightClick() || !Tag.ALL_SIGNS.isTagged(block.getType())) return;
-        if (event.useInteractedBlock() != Event.Result.DENY) this.zone.protect(event, block, event.getPlayer());
+        if (event.useInteractedBlock() == Event.Result.DENY) return;
+        if (changesSigns(event.getItem())) this.zone.protect(event, block, event.getPlayer());
+        else this.zone.protectQuietly(event, block, event.getPlayer());
+    }
+
+    /** With anything else a click only opens the text, and whoever does that mostly wants to read it. */
+    static boolean changesSigns(@Nullable ItemStack item) {
+        if (item == null) return false;
+        Material type = item.getType();
+        return MaterialTags.DYES.isTagged(type)
+                || type == Material.INK_SAC
+                || type == Material.GLOW_INK_SAC
+                || type == Material.HONEYCOMB;
     }
 
     private static boolean isDecoration(Entity entity) {

@@ -106,8 +106,8 @@ final class ShopMenu {
     /** What the windows show at the top, and where the player is. */
     private record Visit(MoneyService service, long balance, Counter counter) {
 
-        String money() {
-            return this.service.formatBoth(this.balance);
+        Component money() {
+            return this.service.textBoth(this.balance);
         }
     }
 
@@ -289,7 +289,7 @@ final class ShopMenu {
         if (result != null) menu.text(result);
         menu.text(this.messages.text("shop.menu.balance", visit.money()));
         for (int packs : offer.packs(item.get().getMaxStackSize())) {
-            String price = visit.service().format(offer.price(packs));
+            Component price = visit.service().text(offer.price(packs));
             int amount = offer.amount(packs);
             Component label = amount == 1
                     ? this.messages.text("shop.menu.buy-one", price)

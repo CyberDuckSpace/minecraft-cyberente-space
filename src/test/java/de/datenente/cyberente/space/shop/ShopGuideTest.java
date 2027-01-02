@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -66,7 +67,7 @@ class ShopGuideTest {
     void prepare() {
         when(this.player.hasPermission(anyString())).thenReturn(true);
         when(this.player.getWorld()).thenReturn(this.world);
-        when(this.money.format(anyLong())).thenAnswer(call -> call.getArgument(0) + " Coins");
+        when(this.money.text(anyLong())).thenAnswer(call -> Component.text(call.getArgument(0) + " Coins"));
         when(this.items.create(any())).thenReturn(Optional.of(mock(ItemStack.class)));
     }
 

@@ -78,6 +78,11 @@ public final class StationNpc {
         return this.person.look().name();
     }
 
+    /** Whether it does something for players at the moment. From any thread. */
+    boolean isOpen() {
+        return this.enabled.getAsBoolean();
+    }
+
     void click(Player player) {
         this.onClick.accept(player);
     }
@@ -115,7 +120,7 @@ public final class StationNpc {
         UUID world = place.getWorld().getUID();
         Mannequin present = this.standing.get(world);
         boolean isThere = present != null && present.isValid();
-        if (this.enabled.getAsBoolean()) {
+        if (isOpen()) {
             if (!isThere && isTicking(place)) this.standing.put(world, this.npcs.spawn(this, place));
         } else if (isThere) {
             present.remove();

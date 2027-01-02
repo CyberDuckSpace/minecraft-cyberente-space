@@ -36,6 +36,8 @@ final class ShipTrip {
         /** Spinning up before the start; the pilot can still call it off. */
         WARMUP,
         ASCENT,
+        /** To the free place nearby that the pilot has confirmed, until the ship is above it. */
+        PARKING,
         DESCENT,
         /** The landing place is in use: the ship hovers above it until it is free or the pilot flies. */
         WAITING

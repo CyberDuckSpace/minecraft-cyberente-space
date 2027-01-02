@@ -49,10 +49,12 @@ public final class LobbySetup {
     private final LobbyFrames frames;
     private final LobbyBay bay;
     private final LobbyPad pad;
+    private final LobbyExpansion expansion;
     private final LobbyRevival revival;
     private final Command returnCommand;
 
     /**
+     * @param clerks those at the desks in the halls
      * @param warps whether there is a {@code /warp} at the moment
      * @param fade makes players blind before a journey
      */
@@ -62,6 +64,7 @@ public final class LobbySetup {
             Messages messages,
             Features features,
             BuildMode buildMode,
+            LobbyClerks clerks,
             SpaceMode mode,
             BooleanSupplier warps,
             TravelFade fade) {
@@ -74,9 +77,16 @@ public final class LobbySetup {
         this.home = new LobbyHome(plugin, scheduler, isHome);
         this.bay = new LobbyBay(logger, scheduler, messages, isHome);
         this.pad = new LobbyPad(logger, scheduler, features.when(Feature.BATTERY));
+        this.expansion = new LobbyExpansion(logger, scheduler, messages, enabled, clerks::moveIn);
         this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, mode, warps);
         this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home, fade);
-        for (Feature feature : List.of(Feature.SPACE_STATION, Feature.SPACE_STATION_HOME, Feature.BATTERY)) {
+        for (Feature feature : List.of(
+                Feature.SPACE_STATION,
+                Feature.SPACE_STATION_HOME,
+                Feature.BATTERY,
+                // Their NPC is missing in the trade hall until then
+                Feature.AUCTION,
+                Feature.PICKUP_ORDERS)) {
             features.onChange(feature, on -> renovate());
         }
         this.returnCommand = new ReturnCommand(this.arrival, messages);
@@ -91,6 +101,7 @@ public final class LobbySetup {
                 this.frames,
                 this.bay.listener(),
                 this.pad.listener(),
+                this.expansion.listener(),
                 this.revival);
     }
 
@@ -106,11 +117,17 @@ public final class LobbySetup {
         this.frames.removeLeft();
         this.bay.buildMissing();
         this.pad.buildMissing();
+        this.expansion.buildMissing();
     }
 
     /** Tells other ways to travel which world is hidden. */
     public LobbyHome home() {
         return this.home;
+    }
+
+    /** What the lobby has beyond its first ring. */
+    public LobbyExpansion expansion() {
+        return this.expansion;
     }
 
     /** For {@code FoliaRespawns}. */

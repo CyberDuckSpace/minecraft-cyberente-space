@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.npc;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
+import com.google.common.collect.MapMaker;
 import de.datenente.cyberente.npc.ClickNpcListener;
 import de.datenente.cyberente.npc.ClickNpcs;
 import de.datenente.cyberente.npc.NpcLook;
@@ -31,15 +32,18 @@ import de.datenente.cyberente.npc.NpcRole;
 import de.datenente.cyberente.npc.Npcs;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -78,13 +82,16 @@ public final class StationNpcs implements Listener, NpcRole {
     private final Plugin plugin;
     private final TaskScheduler scheduler;
     private final NpcViewers viewers;
+    private final NpcMarkers markers;
 
     private final Map<String, StationNpc> npcs = new ConcurrentHashMap<>();
+    private final Set<Entity> lookedAfter = figures();
 
-    public StationNpcs(Plugin plugin, TaskScheduler scheduler, NpcViewers viewers) {
+    public StationNpcs(Plugin plugin, TaskScheduler scheduler, NpcViewers viewers, NpcMarkers markers) {
         this.plugin = plugin;
         this.scheduler = scheduler;
         this.viewers = viewers;
+        this.markers = markers;
     }
 
     /** Once, before the first world is loaded. */
@@ -143,13 +150,32 @@ public final class StationNpcs implements Listener, NpcRole {
         String job = figure.getPersistentDataContainer().get(MARK_KEY, PersistentDataType.STRING);
         if (job == null || job.endsWith(PACK_FIGURE)) return;
         StationNpc npc = this.npcs.get(idOf(job));
-        if (npc != null) addPackFigure(figure, npc.person(), new Standing(npc));
+        if (npc == null || !this.lookedAfter.add(figure)) return;
+        addPackFigure(figure, npc.person(), new Standing(npc));
+        addMarker(figure, npc, () -> true);
+    }
+
+    /**
+     * For those somebody looks after already. A figure comes into the world a second time if its chunk is loaded again before the server
+     * has forgotten it: everything around it would be there twice. Forgets those that are gone for good.
+     */
+    static Set<Entity> figures() {
+        return Collections.newSetFromMap(new MapMaker().weakKeys().makeMap());
     }
 
     /** @param role what the second figure is */
     void addPackFigure(Mannequin figure, NpcPerson person, PackFigure.Role role) {
         PackFigure second = new PackFigure(this.plugin, this.scheduler, this.viewers, figure, person, role);
         this.scheduler.runOnTimer(figure, second, null, 1, PackFigure.PERIOD_TICKS);
+    }
+
+    /**
+     * What it does floats over the head while it does it.
+     *
+     * @param isOne whether the figure is this NPC right now
+     */
+    void addMarker(Mannequin figure, StationNpc npc, BooleanSupplier isOne) {
+        this.markers.above(figure, npc.person().marker(), () -> npc.isOpen() && isOne.getAsBoolean());
     }
 
     /** One that stands somewhere by itself: a click on either figure is the same. */

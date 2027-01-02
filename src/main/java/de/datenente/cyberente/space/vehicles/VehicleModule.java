@@ -35,7 +35,6 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RocketItem;
-import de.datenente.cyberente.space.combat.RocketListener;
 import de.datenente.cyberente.space.combat.Rockets;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.compass.PlaceList;
@@ -52,6 +51,7 @@ import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.Runway;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.tools.CraftingGuard;
 import de.datenente.cyberente.space.upgrades.BeamBoost;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
@@ -93,6 +93,7 @@ public final class VehicleModule {
             WayCompass compass,
             PlaceList bases,
             Function<World, Optional<Runway>> runways,
+            Function<World, List<Location>> pads,
             TravelFade fade,
             SpaceConfig config) {}
 
@@ -405,6 +406,7 @@ public final class VehicleModule {
                 car.parking(),
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,
+                new ParkingPlaces(this.services.pads(), car.guns().hits()::isProtected),
                 car.vehicle(),
                 car.guns(),
                 this.cargo,
@@ -449,7 +451,8 @@ public final class VehicleModule {
         RocketItem item = new RocketItem(this.services.messages());
         item.registerRecipe(this.services.plugin());
         listen(new SwitchedRecipe(recipe -> RocketItem.isRocket(recipe.getResult()), enabled));
-        listen(new RocketListener());
+        // They are paper: no book and no map
+        listen(new CraftingGuard(List.of(RocketItem::isRocket)));
         core.getExtraItems().add(RocketItem.ID, enabled, item::create);
         return new Rockets(
                 this.services.plugin(),

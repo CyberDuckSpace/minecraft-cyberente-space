@@ -38,6 +38,7 @@ import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.gear.ToolShop;
 import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.planets.PlanetStation;
@@ -80,7 +81,8 @@ final class MissionSetup {
             CombatConfig combat,
             GearUpgrades upgrades,
             VehicleModule vehicles,
-            TownGoods goods) {
+            TownGoods goods,
+            NpcMarkers markers) {
         Predicate<Block> isProtected = block -> this.moon.isProtected(block);
         HitRules rules = this.gear.hitRules();
         GravityModule gravity = new GravityModule(
@@ -121,7 +123,8 @@ final class MissionSetup {
                         this.context.features(),
                         compass,
                         items(goods),
-                        rules),
+                        rules,
+                        markers),
                 new MissionModule.Planets(
                         this.moon.station(),
                         pads,

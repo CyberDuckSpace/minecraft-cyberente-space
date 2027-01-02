@@ -68,6 +68,7 @@ class MessagesTest {
         // Permissions and file names look the same
         return !literal.startsWith("cyberente.")
                 && !literal.endsWith(".json")
+                && !literal.endsWith(".properties")
                 && !literal.endsWith(".txt")
                 && !literal.endsWith(".mcmeta");
     }

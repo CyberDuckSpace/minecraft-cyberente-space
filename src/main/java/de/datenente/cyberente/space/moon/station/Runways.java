@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.moon.station;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import java.util.List;
@@ -117,12 +118,17 @@ public final class Runways {
         return this.marker.read(world);
     }
 
+    /** The moon as well if the server gives a world no generator any more: what stands there stays protected. */
+    private static Planet planet(World world) {
+        return Planet.of(world).orElse(Planet.MOON);
+    }
+
     private Optional<RunwayPlace> place(World world, Entry entry) {
         return pad(world).flatMap(pad -> {
             BlockPos padMiddle = LandingPads.padMiddle(world, pad);
             StationSite site = entry.site();
             BlockPos middle = new BlockPos(site.x() - padMiddle.x(), 0, site.z() - padMiddle.z());
-            return RunwayPlace.at(LandingPads.isMars(world), middle);
+            return RunwayPlace.at(planet(world), middle);
         });
     }
 
@@ -154,7 +160,7 @@ public final class Runways {
         if (pad == null || known != null && known.done() || !this.working.add(world.getUID())) return;
         BlockPos padMiddle = LandingPads.padMiddle(world, pad);
         if (known == null) {
-            List<Job> jobs = RunwayPlace.besides(LandingPads.isMars(world), stationSide(world, pad)).stream()
+            List<Job> jobs = RunwayPlace.besides(planet(world), stationSide(world, pad)).stream()
                     .map(place -> new Job(world, pad, padMiddle, place))
                     .toList();
             choose(world, jobs);

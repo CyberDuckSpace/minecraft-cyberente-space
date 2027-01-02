@@ -29,22 +29,18 @@ import de.datenente.cyberente.space.freight.BoxSize;
 import de.datenente.cyberente.space.freight.FreightModule;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
 import de.datenente.cyberente.space.storage.StationBases;
-import java.util.Arrays;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
-import org.bukkit.block.Container;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.block.CrafterCraftEvent;
-import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -139,23 +135,6 @@ final class BoxListener implements Listener {
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
         this.trades.goOn(this.traders.apply(event.getPlayer()));
-    }
-    // endregion
-
-    // region It is paper
-    @EventHandler
-    public void onCraft(PrepareItemCraftEvent event) {
-        if (holdsBox(event.getInventory().getMatrix())) event.getInventory().setResult(null);
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onCrafter(CrafterCraftEvent event) {
-        if (!(event.getBlock().getState(false) instanceof Container crafter)) return;
-        if (holdsBox(crafter.getInventory().getContents())) event.setCancelled(true);
-    }
-
-    private static boolean holdsBox(ItemStack[] items) {
-        return Arrays.stream(items).anyMatch(item -> BoxItem.size(item).isPresent());
     }
     // endregion
 }

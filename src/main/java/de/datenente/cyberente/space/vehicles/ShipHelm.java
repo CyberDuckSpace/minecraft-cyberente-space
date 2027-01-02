@@ -49,6 +49,7 @@ final class ShipHelm {
     /** The pilot was asked above the sky; again only after the ship was below. */
     private boolean askedUpThere;
 
+    private final HeldKeys heldKeys = new HeldKeys();
     private final RunUp runUp = new RunUp();
     private Airspace.Way way = Airspace.Way.FREE;
     /** Where the ship was in the last tick. */
@@ -71,27 +72,31 @@ final class ShipHelm {
         this.askedUpThere = true;
     }
 
-    /** Whether the pilot presses a key that flies the ship. */
-    static boolean isSteering(Player pilot) {
+    /** The pilot wants the autopilot to fly, whatever keys are down. */
+    void handOver(Player pilot) {
+        this.heldKeys.hold(keys(pilot, true));
+    }
+
+    /** Whether the pilot presses a key that flies the ship, to get it back from the autopilot. */
+    boolean isTakingOver(Player pilot) {
+        return this.heldKeys.isPressed(keys(pilot, true));
+    }
+
+    /** @param sideways whether left and right count */
+    private static Controls keys(Player pilot, boolean sideways) {
         Input input = pilot.getCurrentInput();
-        return input.isForward()
-                || input.isBackward()
-                || input.isLeft()
-                || input.isRight()
-                || input.isJump()
-                || input.isSprint();
+        return new Controls(
+                input.isForward(),
+                input.isBackward(),
+                sideways && input.isLeft(),
+                sideways && input.isRight(),
+                input.isJump(),
+                input.isSprint());
     }
 
     void steer(Player pilot) {
-        Input input = pilot.getCurrentInput();
-        boolean byKeys = !this.steerByView;
-        Controls controls = new Controls(
-                input.isForward(),
-                input.isBackward(),
-                byKeys && input.isLeft(),
-                byKeys && input.isRight(),
-                input.isJump(),
-                input.isSprint());
+        this.heldKeys.forget();
+        Controls controls = keys(pilot, !this.steerByView);
         if (needsRunUp(pilot)) runUp(controls);
         else this.flight.steer(controls, -ShipTrip.descent(this.ground.gap()));
         if (this.steerByView) this.flight.steerTowards(pilot.getYaw());
@@ -177,6 +182,11 @@ final class ShipHelm {
         }
         long kmh = Math.round(Math.abs(this.flight.speed()) * Car.BLOCKS_PER_TICK_TO_KMH);
         long height = Math.max(0, Math.round(this.ground.gap()));
-        pilot.sendActionBar(flightStatus(pilot, kmh, height));
+        Component flight = flightStatus(pilot, kmh, height);
+        pilot.sendActionBar(this.ship
+                .parking()
+                .hint(pilot)
+                .map(hint -> this.ship.services().messages().text("ship.parking.status", flight, hint))
+                .orElse(flight));
     }
 }

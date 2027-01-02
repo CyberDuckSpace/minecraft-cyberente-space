@@ -25,11 +25,12 @@ package de.datenente.cyberente.space.moon.station;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.datenente.cyberente.space.missions.Planet;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import org.bukkit.block.BlockFace;
 import org.junit.jupiter.api.Test;
 
@@ -44,7 +45,7 @@ class RunwayPlaceTest {
     }
 
     static List<RunwayPlace> onMoon(BlockFace pad) {
-        return RunwayPlace.besides(false, pad.getOppositeFace());
+        return RunwayPlace.besides(Planet.MOON, pad.getOppositeFace());
     }
 
     @Test
@@ -62,7 +63,7 @@ class RunwayPlaceTest {
 
     @Test
     void onMarsItLiesNorthOfThePad() {
-        List<RunwayPlace> places = RunwayPlace.besides(true, BlockFace.SOUTH);
+        List<RunwayPlace> places = RunwayPlace.besides(Planet.MARS, BlockFace.SOUTH);
         assertEquals(BlockFace.NORTH, places.getFirst().side());
         assertEquals(new BlockPos(0, 0, -28), places.getFirst().middle());
         assertTrue(places.stream().noneMatch(place -> place.side() == BlockFace.SOUTH), "there is the dome");
@@ -89,7 +90,7 @@ class RunwayPlaceTest {
         }
         BlockPos onMars = new BlockPos(0, 0, PadBlueprint.STATION_PAD_Z);
         Map<BlockPos, String> station = PadBlueprint.station().blocks();
-        RunwayPlace first = RunwayPlace.besides(true, BlockFace.SOUTH).getFirst();
+        RunwayPlace first = RunwayPlace.besides(Planet.MARS, BlockFace.SOUTH).getFirst();
         for (BlockPos pos : blocks(first, onMars)) assertFalse(station.containsKey(pos), pos.toString());
     }
 
@@ -104,7 +105,7 @@ class RunwayPlaceTest {
 
     @Test
     void allOfItLiesOnFlatGround() {
-        for (RunwayPlace place : RunwayPlace.besides(false, BlockFace.UP)) {
+        for (RunwayPlace place : RunwayPlace.besides(Planet.MOON, BlockFace.UP)) {
             for (BlockPos pos : place.blocks().keySet()) {
                 assertTrue(place.ground().distance(pos.x(), pos.z()) <= 0, place.side() + " " + pos);
             }
@@ -115,9 +116,13 @@ class RunwayPlaceTest {
 
     @Test
     void worldsFindTheirPlaceAgain() {
-        Stream.of(true, false)
-                .forEach(isMars -> RunwayPlace.besides(isMars, BlockFace.UP)
-                        .forEach(place -> assertEquals(
-                                place, RunwayPlace.at(isMars, place.middle()).orElseThrow())));
+        Planet.AIRLESS.forEach(planet -> RunwayPlace.besides(planet, BlockFace.UP)
+                .forEach(place -> assertEquals(
+                        place, RunwayPlace.at(planet, place.middle()).orElseThrow())));
+    }
+
+    @Test
+    void otherPlanetsHaveNoRunway() {
+        assertThrows(IllegalArgumentException.class, () -> RunwayPlace.at(Planet.VERDANIA, MIDDLE));
     }
 }

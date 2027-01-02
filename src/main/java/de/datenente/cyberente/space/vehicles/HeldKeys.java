@@ -21,32 +21,31 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.combat;
+package de.datenente.cyberente.space.vehicles;
 
-import java.util.Arrays;
-import org.bukkit.block.Container;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.block.CrafterCraftEvent;
-import org.bukkit.event.inventory.PrepareItemCraftEvent;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.ItemStack;
+import de.datenente.cyberente.space.vehicles.ShipFlight.Controls;
 
-/** The ammunition is paper: it must not become a book or a map. */
-public final class RocketListener implements Listener {
-    @EventHandler
-    public void onCraft(PrepareItemCraftEvent event) {
-        if (holdsRocket(event.getInventory().getMatrix())) event.getInventory().setResult(null);
+/**
+ * The keys that were down when the autopilot took over. They do not end what it does, as whoever confirms the landing often still
+ * flies: only another key does, or one of them pressed again.
+ */
+final class HeldKeys {
+
+    private Controls held = Controls.NONE;
+
+    /** @param now the keys that are down while the autopilot takes over */
+    void hold(Controls now) {
+        this.held = now;
     }
 
-    @EventHandler(ignoreCancelled = true)
-    public void onCrafter(CrafterCraftEvent event) {
-        if (!(event.getBlock().getState(false) instanceof Container crafter)) return;
-        Inventory inventory = crafter.getInventory();
-        if (holdsRocket(inventory.getContents())) event.setCancelled(true);
+    /** From now on every key counts. */
+    void forget() {
+        this.held = Controls.NONE;
     }
 
-    private static boolean holdsRocket(ItemStack[] items) {
-        return Arrays.stream(items).anyMatch(RocketItem::isRocket);
+    /** Every tick. @return whether the pilot has pressed a key since then */
+    boolean isPressed(Controls now) {
+        this.held = this.held.and(now);
+        return !this.held.equals(now);
     }
 }

@@ -37,8 +37,10 @@ import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.StationCanvas;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
@@ -120,5 +122,30 @@ class LobbyGeneratorTest {
         assertFalse(LobbyGenerator.isLobby(world));
         when(world.getGenerator()).thenReturn(this.generator);
         assertTrue(LobbyGenerator.isLobby(world));
+    }
+
+    /** In the order in which ships take them. */
+    @Test
+    void theOuterDocksComeLastAndOnlyOnceTheyAreThere() {
+        World small = lobby(1);
+        World large = lobby(2);
+        LobbyGenerator generator = new LobbyGenerator(block -> null);
+        when(small.getGenerator()).thenReturn(generator);
+        when(large.getGenerator()).thenReturn(generator);
+        LobbyGenerator.openOuterDocks(large);
+        assertEquals(List.of(38L, 38L, 38L, 38L), distances(small));
+        assertEquals(List.of(38L, 38L, 38L, 38L, 69L, 69L, 69L, 69L), distances(large));
+    }
+
+    private static World lobby(long id) {
+        World world = mock(World.class);
+        when(world.getUID()).thenReturn(new UUID(0, id));
+        return world;
+    }
+
+    private static List<Long> distances(World lobby) {
+        return LobbyGenerator.docks(lobby).stream()
+                .map(dock -> Math.round(Math.hypot(dock.getX() - 0.5, dock.getZ() - 0.5)))
+                .toList();
     }
 }
