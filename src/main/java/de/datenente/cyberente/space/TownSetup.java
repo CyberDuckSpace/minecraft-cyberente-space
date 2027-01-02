@@ -42,6 +42,7 @@ import de.datenente.cyberente.space.town.TownRefit;
 import de.datenente.cyberente.space.town.TownSigns;
 import de.datenente.cyberente.space.town.Towns;
 import de.datenente.cyberente.space.town.cable.CableCars;
+import de.datenente.cyberente.space.town.clicker.QuackClicker;
 import de.datenente.cyberente.space.town.goods.TownGoods;
 import de.datenente.cyberente.space.town.guide.GuideModule;
 import de.datenente.cyberente.space.town.guide.TownCommand;
@@ -83,8 +84,8 @@ final class TownSetup {
         this.goods = new TownGoods(
                 context.messages(), () -> enabled.getAsBoolean() && selling.getAsBoolean() && hasMarket());
         this.goods.addTo(context.core().getExtraItems(), enabled);
-    }
         this.goods.listeners().forEach(context::listen);
+    }
 
     private boolean hasMarket() {
         return this.towns
@@ -142,6 +143,20 @@ final class TownSetup {
         this.towns.onReady(board::putInto);
         board.start();
         return pond;
+    }
+
+    /** The large biscuit at the pond. */
+    void clicker(NpcViewers viewers) {
+        QuackClicker clicker = new QuackClicker(
+                this.context.plugin(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.fixtures,
+                viewers,
+                this.context.features().when(Feature.DUCK_TOWN));
+        this.context.listen(clicker);
+        this.towns.onReady(clicker::putInto);
+        clicker.start();
     }
 
     /** {@code /town}, which means the same as {@code /bases quakenburg}. */

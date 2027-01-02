@@ -148,6 +148,14 @@ Kostenlos über den Teich, 32 Blöcke in 12 Sekunden. Code: `town/cable/`.
 - **Takt:** `CableTrip` und `CableMotion` rechnen ohne Server. Die Gondel gibt es nur, solange ihre Station geladen ist. Steht etwas im Weg, bleibt sie stehen und lässt alle aussteigen.
 - **Nichts bleibt übrig:** Gondel und Tafel werden nicht gespeichert und tragen die Kennung dieses Starts (`TownFixtures`, `cyberente:town_fixture`).
 
+## Quak-Klicker
+
+Neben dem ersten Steg schwebt ein großer Keks (`town/clicker/QuackClicker`), auch in Städten, die schon stehen.
+
+- **Schlagen** (Bedrock: antippen): ein Teichkeks mehr. Die Zahl steht über der Hotbar, alle 100 klingelt es.
+- **Nur eine Zahl:** Ins Inventar kommt nichts. Sie steht am Spieler (`quack_clicker`), also je Server.
+- **Bedrock** sieht einen kleinen Keks, ein Pack braucht es nicht.
+
 ## Bestzeiten
 
 Jede Runde der Mission „Teichrennen“ zählt, je Spieler die beste. Sie stehen neben der [Strecke der Autorennen](races.md) in `space_race_times`, unter der Kennung `quakenburg_pond_1`

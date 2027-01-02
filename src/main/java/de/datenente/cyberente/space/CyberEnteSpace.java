@@ -246,6 +246,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         BaseExtra fridolin = townSetup.residents(viewers, pondTimes, gear.pack()::hasInventions);
         townSetup.workshop(suitSetup, vehicleModule);
         this.cableCars = townSetup.cableCars(viewers);
+        townSetup.clicker(viewers);
         ExtraSetup extraSetup = new ExtraSetup(context, moon, commands);
         this.extras = extraSetup;
         extraSetup.chickens();
