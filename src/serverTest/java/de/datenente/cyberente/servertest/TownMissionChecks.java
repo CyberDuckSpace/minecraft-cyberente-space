@@ -248,6 +248,9 @@ final class TownMissionChecks {
             guest.player().getInventory().clear();
             return true;
         });
+        // Otherwise it goes on by itself as soon as another mission is over
+        isTrue(await(this.missions.cancel(guest.id(), mission(LETTERS))) == MissionResult.DONE, "the letters go on");
+        eventually(() -> tracked(guest).isEmpty(), "the letters are still there");
     }
 
     private void feathers(TestPlayer guest) throws Exception {
