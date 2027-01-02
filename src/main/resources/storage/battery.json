@@ -11,5 +11,6 @@
   },
   "warnBelowPercent": 20,
   "padSecondsForFullCharge": 60,
-  "cellPercent": 100
+  "cellPercent": 100,
+  "defenseLaserShots": 300
 }

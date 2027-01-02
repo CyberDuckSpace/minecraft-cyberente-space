@@ -53,6 +53,8 @@ final class ConfigLayout {
 
     static final String VACUUM = "vacuum";
 
+    static final String DEFENSE = "defense";
+
     /** In {@value #VEHICLES}: when a vehicle is free for everybody. */
     static final String OWNER = "owner";
 
@@ -99,6 +101,8 @@ final class ConfigLayout {
             .add(Feature.OUTER_RING, ENABLED)
             .section(VACUUM)
             .add(Feature.VACUUM, ENABLED)
+            .section(DEFENSE)
+            .add(Feature.DEFENSE, ENABLED)
             .section("life")
             .add(Feature.COWS, "cows")
             .add(Feature.MOON_MONSTERS, "moonMonsters")
@@ -158,6 +162,7 @@ final class ConfigLayout {
      */
     enum Value {
         RING_WIDTH(OUTER_RING, "width", 15, 1, 60),
+        LASERS_PER_PLAYER(DEFENSE, "perPlayer", 3, 0, 50),
         AIR_SECONDS(VACUUM, "airSeconds", 30, 5, 600),
         GRACE_SECONDS(VACUUM, "graceSeconds", 60, 20, 600);
 

@@ -82,6 +82,7 @@ class ConfigLayoutTest {
                         "stations",
                         "outerRing",
                         "vacuum",
+                        "defense",
                         "life",
                         "vehicles",
                         "gear",

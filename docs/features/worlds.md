@@ -32,6 +32,8 @@ blendet die Grenze ein und aus.
 In der Station steht er auf einem Turm zwischen Kuppel, Labor und Garage; sein Umkreis deckt die ganze Station ohne die Flügel und die Mitte des Landeplatzes. Gerät und Schild am Fuß des Turms zeigen
 dasselbe wie ein Rechtsklick oben.
 
+Mit `defense` schießen Laser auch auf [Monster, Raketen und andere Spieler](stations.md#abwehr-laser).
+
 ### Monster auf dem Mond
 
 Mit `moonMonsters` kommen sie nur auf der Nachtseite, wenige auf einmal, und weit draußen selten 2–3 schwächere [Plünderer](#leben-auf-dem-mars).

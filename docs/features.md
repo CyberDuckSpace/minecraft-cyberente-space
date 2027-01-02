@@ -42,6 +42,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 |---|---|---|---|
 | 💨 [Luft](features/stations.md#luft) | Dichte Räume haben Luft und normale Schwerkraft | – | – |
 | 🚧 [Schutz](features/stations.md#schutz) | Was in und um Stationen fest ist, sichtbare Grenze, Admin-Modus mit eigenen Items | `/build` | `zoneBorder` |
+| 🎯 [Abwehr-Laser](features/stations.md#abwehr-laser) | Schießen auf Monster und Raketen, eigene mit Menü | – | `defense` |
 | 🟠 [Zweiter Ring](features/stations.md#schutz) | Um die Zonen baut auch niemand, aber es gibt Schaden | – | `outerRing` |
 | 🫁 [Keine Luft draußen](features/stations.md#ohne-anzug) | Ohne Helm geht auf Mond und Mars die Luft aus, Leihhelm in der Station | – | `vacuum` |
 | 🌬️ [Lufterzeuger und Luftleitungen](features/stations.md#lufterzeuger-und-luftleitungen) | Räume brauchen ein Gerät für Luft | – | `airGenerator` |

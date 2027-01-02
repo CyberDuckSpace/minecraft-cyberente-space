@@ -24,14 +24,11 @@
 package de.datenente.cyberente.space.guards;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Mob;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -39,14 +36,9 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.ItemStack;
 
 /** Nothing to gain from those the guards shoot, and no guard is left behind. */
 public final class GuardListener implements Listener {
-
-    /** From here on an item is dropped for sure: the monster has picked it up. */
-    private static final float SURE = 1;
 
     private final Guards guards;
 
@@ -93,19 +85,8 @@ public final class GuardListener implements Listener {
         if (this.guards.isGuard(dead)) {
             event.getDrops().clear();
         } else if (Intruders.isWorthless(killer, this.guards.isGuard(killer), wasShot)) {
-            Intruders.clear(event.getDrops(), pickedUp(dead));
-            event.setDroppedExp(0);
+            Intruders.leaveNothing(event);
         }
-    }
-
-    private static List<ItemStack> pickedUp(LivingEntity dead) {
-        if (!(dead instanceof Mob mob)) return List.of();
-        return Arrays.stream(EquipmentSlot.values())
-                .filter(mob::canUseEquipmentSlot)
-                .filter(slot -> mob.getEquipment().getDropChance(slot) >= SURE)
-                .map(mob.getEquipment()::getItem)
-                .filter(item -> !item.isEmpty())
-                .toList();
     }
     // endregion
 }

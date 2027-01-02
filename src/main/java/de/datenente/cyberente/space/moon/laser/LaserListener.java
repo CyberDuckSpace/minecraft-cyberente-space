@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.moon.laser;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Chunk;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
@@ -43,6 +44,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 
 /** Placing, breaking and looking at lasers. */
 public final class LaserListener implements Listener {
@@ -81,7 +83,10 @@ public final class LaserListener implements Listener {
         event.setExpToDrop(0);
         this.lasers.remove(block);
         if (event.getPlayer().getGameMode() != GameMode.CREATIVE) {
-            block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), this.item.create());
+            ItemStack laser = this.item.create();
+            LaserGunner gunner = this.lasers.gunner();
+            if (gunner != null) gunner.pack(block, laser);
+            block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), laser);
         }
     }
 
@@ -96,27 +101,43 @@ public final class LaserListener implements Listener {
         if (block == null) return;
         event.setUseInteractedBlock(Event.Result.DENY);
         if (event.getHand() == EquipmentSlot.HAND && !event.getPlayer().isSneaking()) {
-            tellStatus(event.getPlayer(), block);
-            showRange(event.getPlayer(), block);
+            click(event.getPlayer(), block);
         }
+    }
+
+    private void click(Player player, Block block) {
+        LaserGunner gunner = this.lasers.gunner();
+        boolean hasMenu = gunner != null && gunner.open(player, block, status(block), () -> showRange(player, block));
+        if (hasMenu) return;
+        tellStatus(player, block);
+        showRange(player, block);
     }
 
     /** Also for a laser that is not ready: good to find a place for it. */
     private void showRange(Player player, Block block) {
         MoonLasers.Status status = this.lasers.status(block);
         if (status == MoonLasers.Status.OFF || status == MoonLasers.Status.NO_MOON) return;
-        boolean shown = this.range.toggle(player, LaserPos.of(block));
+        boolean shown = this.range.toggle(player, LaserPos.of(block), rangeOf(block));
         this.messages.send(player, shown ? "laser.range.on" : "laser.range.off");
     }
 
+    private int rangeOf(Block block) {
+        LaserGunner gunner = this.lasers.gunner();
+        return gunner == null ? MoonLasers.RANGE : gunner.rangeOf(block);
+    }
+
     private void tellStatus(Player player, Block block) {
-        switch (this.lasers.status(block)) {
-            case READY -> this.messages.send(player, "laser.ready", MoonLasers.RANGE);
-            case OFF -> this.messages.send(player, "laser.disabled");
-            case NO_MOON -> this.messages.send(player, "laser.no-moon");
-            case NO_BASE -> this.messages.send(player, "laser.no-base");
-            case NO_SKY -> this.messages.send(player, "laser.no-sky");
-        }
+        player.sendMessage(status(block));
+    }
+
+    private Component status(Block block) {
+        return switch (this.lasers.status(block)) {
+            case READY -> this.messages.text("laser.ready", rangeOf(block));
+            case OFF -> this.messages.text("laser.disabled");
+            case NO_MOON -> this.messages.text("laser.no-moon");
+            case NO_BASE -> this.messages.text("laser.no-base");
+            case NO_SKY -> this.messages.text("laser.no-sky");
+        };
     }
     // endregion
 

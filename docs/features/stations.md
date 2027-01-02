@@ -71,6 +71,23 @@ Kreativ-Inventar.
   Stoppen des Servers und nach einem Absturz beim nächsten Beitritt. Hat Core inzwischen alle Inventare geleert, kommt nichts zurück.
 - **Neues Item:** eine Klasse mit `AdminItem` oder ein `PlainAdminItem`, in `CyberEnteSpace` angemeldet. Die Leiste hat Platz für acht.
 
+## Abwehr-Laser
+
+Mit `defense` schießen die [Laser gegen Meteoroiden](worlds.md#mond) auf mehr (`defense/DefenseModule`), auf allen Planeten:
+
+| | An Stationen | Von Spielern |
+|---|---|---|
+| Ziele | fest: Monster, auf dem Mond auch Raketen | im Menü (Rechtsklick): Monster, Raketen, andere Spieler |
+| Reichweite | geschützte Zone und 12 Blöcke weiter, höchstens 96 | 32 Blöcke, mit freier Sicht |
+| Akku | – | 300 Schuss (`defenseLaserShots` in `battery.json`), laden mit Energiezelle. Ohne `battery` unbegrenzt |
+
+- **Aufstellen:** Rezept und Preis wie bisher, auf 3×3 Metallblöcken unter freiem Himmel. Nicht in geschützten Zonen und im zweiten Ring, höchstens 3 je Spieler (`perPlayer`).
+- **Andere Spieler** nur, wenn der Besitzer es einschaltet und PvP in der Welt an ist, nie Besitzer und Party.
+- **In geschützten Zonen** trifft ein eigener Laser niemanden.
+- **Keine Beute:** Was ein Laser tötet, lässt nur fallen, was es aufgehoben hat.
+- **Schon aufgestellte** Laser bleiben, wie sie sind. Abgebaut und neu aufgestellt gehören sie dem, der das tut.
+- **Neues Ziel:** eine Klasse mit `TargetKind`, angemeldet mit `DefenseModule.add`.
+
 ## Wachen
 
 `safeZones` (kein Schaden) und `guards` (Wachen, keine neuen Monster) gelten für alle geschützten Zonen auf allen Planeten: Stationen, Landeplätze, Gang, Startbahn und Nebenbasen.

@@ -42,6 +42,7 @@ import de.datenente.cyberente.space.battery.gear.Devices;
 import de.datenente.cyberente.space.battery.gear.Repairs;
 import de.datenente.cyberente.space.build.AdminItem;
 import de.datenente.cyberente.space.build.PlainAdminItem;
+import de.datenente.cyberente.space.defense.LaserBattery;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.PadBuilder;
@@ -153,6 +154,11 @@ final class BatterySetup {
     /** For the devices. */
     DevicePower power() {
         return this.batteries;
+    }
+
+    /** For the lasers of players. */
+    LaserBattery lasers() {
+        return new LaserBattery(this.enabled, this.config.laserShots(), this.config.cellPercent());
     }
 
     /** For the bench. */

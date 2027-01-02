@@ -28,8 +28,10 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 import org.bukkit.GameMode;
@@ -60,6 +62,7 @@ public final class Rockets {
     private final boolean folia;
     private final HitRules hits;
     private final BooleanSupplier enabled;
+    private final Set<Rocket> flying = ConcurrentHashMap.newKeySet();
 
     /** @param enabled asked again for every rocket in the air */
     public Rockets(
@@ -75,6 +78,11 @@ public final class Rockets {
         this.folia = folia;
         this.hits = hits;
         this.enabled = enabled;
+    }
+
+    /** All rockets in the air. From any thread. */
+    public Collection<FlyingRocket> flying() {
+        return List.copyOf(this.flying);
     }
 
     public boolean isEnabled() {
@@ -110,8 +118,21 @@ public final class Rockets {
         }
         Set<UUID> safe = crew.stream().map(Entity::getUniqueId).collect(Collectors.toUnmodifiableSet());
         Rocket rocket = new Rocket(this.hits, this.enabled, body, start, shooter.getUniqueId(), safe);
-        TaskHandle task = this.scheduler.runOnTimer(body.anchor(), rocket, body::remove, 1L, 1L);
+        this.flying.add(rocket);
+        TaskHandle task = this.scheduler.runOnTimer(
+                body.anchor(),
+                step -> {
+                    rocket.accept(step);
+                    if (rocket.isOver()) this.flying.remove(rocket);
+                },
+                () -> {
+                    this.flying.remove(rocket);
+                    body.remove();
+                },
+                1L,
+                1L);
         if (task != null) return true;
+        this.flying.remove(rocket);
         body.remove();
         return false;
     }

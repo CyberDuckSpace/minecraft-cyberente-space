@@ -113,6 +113,7 @@ public final class VehicleModule {
     private final Owners owners;
     private final VehicleWords words = new VehicleWords();
     private final Command command;
+    private final Rockets rockets;
     private volatile BedrockEntities bedrockEntities = BedrockEntities.NONE;
     private final Menus menus;
     private VehicleMenus vehicleMenus;
@@ -192,7 +193,8 @@ public final class VehicleModule {
         VehicleConfig config = config();
         ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
         LaserBolts bolts = new LaserBolts(services.plugin(), services.scheduler(), core.getBedrockPacks());
-        GunServices guns = new GunServices(services.scheduler(), services.messages(), hits, rockets(hits), bolts);
+        this.rockets = rockets(hits);
+        GunServices guns = new GunServices(services.scheduler(), services.messages(), hits, this.rockets, bolts);
         CarServices car = carServices(config, shipModels, guns, armored);
         ShipDestinations destinations =
                 new ShipDestinations(destinations(station, pads, planets), SpaceMode.of(core)::hasTrade);
@@ -524,6 +526,11 @@ public final class VehicleModule {
         this.cargo.connect(boxes);
     }
     // endregion
+
+    /** Those of fighters and armoured cars. */
+    public Rockets rockets() {
+        return this.rockets;
+    }
 
     /** Whether somebody sits in a vehicle with air of its own. On their thread. */
     public boolean isInCabin(Player player) {

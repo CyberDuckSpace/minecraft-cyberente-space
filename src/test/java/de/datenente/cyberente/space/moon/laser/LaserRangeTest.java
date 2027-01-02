@@ -58,19 +58,24 @@ class LaserRangeTest {
         TaskHandle second = mock(TaskHandle.class);
         when(this.scheduler.runOnTimer(eq(player), any(), any(), anyLong(), anyLong()))
                 .thenReturn(first, second);
-        assertTrue(this.range.toggle(player, laser));
-        assertTrue(this.range.toggle(player, other), "the other one takes over");
+        assertTrue(this.range.toggle(player, laser, MoonLasers.RANGE));
+        assertTrue(this.range.toggle(player, other, MoonLasers.RANGE), "the other one takes over");
         verify(first).cancel();
-        assertFalse(this.range.toggle(player, other));
+        assertFalse(this.range.toggle(player, other, MoonLasers.RANGE));
         verify(second).cancel();
-        assertTrue(this.range.toggle(player, laser));
+        assertTrue(this.range.toggle(player, laser, MoonLasers.RANGE));
     }
 
     @Test
     void theDistanceTellsInsideFromOutside() {
         LaserPos laser = new LaserPos(MOON, 0, 70, 0);
-        assertEquals(MoonLasers.RANGE, LaserRange.left(laser, new Location(null, 0.5, 200, 0.5)), 0.01);
-        assertEquals(0, LaserRange.left(laser, new Location(null, 0.5 + MoonLasers.RANGE, 70, 0.5)), 0.01);
-        assertEquals(-10, LaserRange.left(laser, new Location(null, 0.5, 70, 10.5 + MoonLasers.RANGE)), 0.01);
+        assertEquals(
+                MoonLasers.RANGE, LaserRange.left(laser, new Location(null, 0.5, 200, 0.5), MoonLasers.RANGE), 0.01);
+        assertEquals(
+                0, LaserRange.left(laser, new Location(null, 0.5 + MoonLasers.RANGE, 70, 0.5), MoonLasers.RANGE), 0.01);
+        assertEquals(
+                -10,
+                LaserRange.left(laser, new Location(null, 0.5, 70, 10.5 + MoonLasers.RANGE), MoonLasers.RANGE),
+                0.01);
     }
 }

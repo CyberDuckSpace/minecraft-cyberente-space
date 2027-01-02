@@ -26,6 +26,8 @@ package de.datenente.cyberente.space;
 import de.datenente.cyberente.space.life.LifeConfig;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.moon.MoonCows;
+import de.datenente.cyberente.space.moon.laser.LaserItem;
+import de.datenente.cyberente.space.moon.laser.MoonLasers;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.OuterRing;
@@ -43,6 +45,8 @@ record Moon(
         Vacuum vacuum,
         MoonCows cows,
         Meteoroids meteoroids,
+        MoonLasers lasers,
+        LaserItem laserItem,
         LifeConfig life) {
 
     /** At the stations and in the lobby. */

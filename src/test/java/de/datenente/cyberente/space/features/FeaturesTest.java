@@ -189,6 +189,7 @@ class FeaturesTest {
                         "meteorShowers-",
                         "moonMonsters-",
                         "lasers-",
+                        "defense-",
                         "missions-",
                         "gravityLaser-"),
                 changes);
@@ -206,6 +207,7 @@ class FeaturesTest {
                         "meteorShowers+",
                         "moonMonsters+",
                         "lasers+",
+                        "defense+",
                         "missions+",
                         "gravityLaser+"),
                 changes);

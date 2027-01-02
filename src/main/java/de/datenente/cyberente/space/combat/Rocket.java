@@ -50,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Runs on the scheduler of its {@link RocketBody}. It is gone without a hit after {@link #RANGE}, at the border of
  * the loaded chunks (Folia: of its region) and if its shooter is not there any more: nobody else could be blamed.
  */
-final class Rocket implements Consumer<TaskHandle> {
+final class Rocket implements Consumer<TaskHandle>, FlyingRocket {
     static final double RANGE = 120;
     /** Blocks per tick; a fighter flies less than half as fast. */
     static final double SPEED = 2.5;
@@ -75,7 +75,11 @@ final class Rocket implements Consumer<TaskHandle> {
     private final Vector direction;
     private final Location start;
 
-    private Location place;
+    /** Lasers look at it from other regions. */
+    private volatile Location place;
+
+    private volatile boolean isStopped;
+    private boolean isOver;
     private double left = RANGE;
 
     /**
@@ -100,14 +104,52 @@ final class Rocket implements Consumer<TaskHandle> {
 
     @Override
     public void accept(TaskHandle handle) {
-        Player player = shooter();
+        if (this.isStopped) puff();
+        Player player = this.isStopped ? null : pilot();
         if (player == null || !this.enabled.getAsBoolean() || !fly(player)) {
             handle.cancel();
+            this.isOver = true;
             this.body.remove();
         }
     }
 
-    private @Nullable Player shooter() {
+    /** On its own thread. */
+    boolean isOver() {
+        return this.isOver;
+    }
+
+    // region For those who stop it
+    private void puff() {
+        World world = this.place.getWorld();
+        world.spawnParticle(Particle.EXPLOSION, this.place, 2, 0.3, 0.3, 0.3, 0, null, true);
+        SoundGroup.WEAPONS.around(this.place, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 1.5f, 1.6f);
+    }
+
+    @Override
+    public Location place() {
+        return this.place.clone();
+    }
+
+    @Override
+    public UUID shooter() {
+        return this.shooter;
+    }
+
+    @Override
+    public boolean isInSight(Location from) {
+        Location here = this.place;
+        return Bukkit.isOwnedByCurrentRegion(here) && isFree(from, here.toVector());
+    }
+
+    @Override
+    public boolean stop() {
+        boolean isFirst = !this.isStopped;
+        this.isStopped = true;
+        return isFirst;
+    }
+    // endregion
+
+    private @Nullable Player pilot() {
         Player player = Bukkit.getPlayer(this.shooter);
         boolean here = player != null
                 && player.getWorld().equals(this.place.getWorld())

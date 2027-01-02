@@ -40,8 +40,10 @@ import java.util.logging.Logger;
  * @param warnBelow percent that are left when the player is told
  * @param padSeconds until a charging pad has filled an empty battery
  * @param cellPercent of a battery that an energy cell charges
+ * @param laserShots of a defense laser with a full battery
  */
-public record BatteryConfig(Map<DeviceKind, Usage> devices, int warnBelow, int padSeconds, int cellPercent) {
+public record BatteryConfig(
+        Map<DeviceKind, Usage> devices, int warnBelow, int padSeconds, int cellPercent, int laserShots) {
 
     static final String FILE_NAME = "battery.json";
 
@@ -113,6 +115,7 @@ public record BatteryConfig(Map<DeviceKind, Usage> devices, int warnBelow, int p
                 devices,
                 json.number("warnBelowPercent", 0, Charge.FULL),
                 json.number("padSecondsForFullCharge", 1, MOST_SECONDS),
-                json.number("cellPercent", 1, Charge.FULL));
+                json.number("cellPercent", 1, Charge.FULL),
+                json.number("defenseLaserShots", 1, MOST_USES));
     }
 }

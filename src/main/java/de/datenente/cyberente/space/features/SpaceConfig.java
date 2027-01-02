@@ -134,6 +134,11 @@ public final class SpaceConfig extends BoundedConfig<JsonObject> implements Swit
         return number(ConfigLayout.Value.RING_WIDTH);
     }
 
+    /** Defense lasers each player can have on this server. */
+    public int getLasersPerPlayer() {
+        return number(ConfigLayout.Value.LASERS_PER_PLAYER);
+    }
+
     /** Until the air of somebody without a suit has run out. */
     public int getAirSeconds() {
         return number(ConfigLayout.Value.AIR_SECONDS);

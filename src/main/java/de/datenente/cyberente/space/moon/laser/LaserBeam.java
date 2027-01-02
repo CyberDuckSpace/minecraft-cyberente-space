@@ -62,7 +62,7 @@ public final class LaserBeam {
             long visibleTicks) {}
 
     /** Of the lasers on the moon. */
-    static final Look MOON = new Look(
+    public static final Look MOON = new Look(
             Material.REDSTONE_BLOCK,
             0.12f,
             Material.RED_STAINED_GLASS,

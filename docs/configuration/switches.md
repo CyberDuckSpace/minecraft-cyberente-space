@@ -77,6 +77,13 @@ Gibt es schon eine andere Welt namens `earth`, `nether`, `end` oder `verdania`, 
 | `airSeconds` | `30` | so lange reicht die Luft (5 bis 600) | – |
 | `graceSeconds` | `60` | so lange nach jeder Ankunft läuft sie nicht ab (20 bis 600) | – |
 
+## `defense`
+
+| Schlüssel | Standard | Was er schaltet | Was beim Ausschalten bleibt |
+|---|---|---|---|
+| `enabled` | `false` | [Abwehr-Laser](../features/stations.md#abwehr-laser) schießen auch auf Monster und Raketen, eigene haben ein Menü. Braucht `lasers` | sie schießen nur noch Meteoroiden ab, Besitzer und Ziele bleiben gespeichert |
+| `perPlayer` | `3` | so viele Laser darf jeder auf diesem Server haben (0 bis 50) | – |
+
 ## `life`
 
 Werte dazu in der [`life.json`](worlds.md#lifejson).

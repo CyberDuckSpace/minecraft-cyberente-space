@@ -85,9 +85,14 @@ public final class LaserShot {
 
     /** Whether nothing solid is between these eyes and somebody in range. On the region of both. */
     public static boolean isClear(Location eye, LivingEntity target) {
+        return isClear(eye, target, RANGE);
+    }
+
+    /** The same for what shoots further. */
+    public static boolean isClear(Location eye, LivingEntity target, double range) {
         Vector way = aim(eye, target).getDirection();
         return target.equals(
-                RegionRay.cast(eye, way, RANGE, SIZE, target::equals).target());
+                RegionRay.cast(eye, way, range, SIZE, target::equals).target());
     }
 
     /** Monsters, players and wild animals. Villagers, figures and tamed animals are in nobody's way. */

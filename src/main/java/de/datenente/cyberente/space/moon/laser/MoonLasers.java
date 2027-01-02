@@ -41,6 +41,7 @@ import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.plugin.Plugin;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The lasers in loaded chunks. A laser stands on 3x3 metal blocks like a beacon, sees the sky and shoots down meteoroids
@@ -78,6 +79,8 @@ public final class MoonLasers {
 
     private final Map<LaserPos, LaserHead> lasers = new ConcurrentHashMap<>();
 
+    private volatile @Nullable LaserGunner gunner;
+
     public MoonLasers(
             Plugin plugin,
             TaskScheduler scheduler,
@@ -93,6 +96,15 @@ public final class MoonLasers {
         this.console = console;
         this.packPlayers = packPlayers;
         this.bedrockPlayers = bedrockPlayers;
+    }
+
+    /** From now on the lasers shoot at more than meteoroids. */
+    public void arm(LaserGunner better) {
+        this.gunner = better;
+    }
+
+    @Nullable LaserGunner gunner() {
+        return this.gunner;
     }
 
     // region Blocks
@@ -112,12 +124,18 @@ public final class MoonLasers {
         LaserHead head = new LaserHead(pos.center(), this.plugin, this.packPlayers, this.bedrockPlayers);
         LaserHead old = this.lasers.put(pos, head);
         if (old != null) old.remove();
+        Runnable[] watch = new Runnable[1];
         this.scheduler.runOnTimer(
                 head.anchor(),
                 task -> {
                     // Broken or unloaded, or a new head took over
                     if (this.lasers.get(pos) == head && this.item.isLaser(block)) {
                         head.turn();
+                        LaserGunner armed = this.gunner;
+                        if (watch[0] == null && armed != null) {
+                            watch[0] = armed.watch(block, head, () -> status(block) == Status.READY);
+                        }
+                        if (watch[0] != null) watch[0].run();
                         return;
                     }
                     task.cancel();
@@ -150,7 +168,8 @@ public final class MoonLasers {
     Status status(Block block) {
         World world = block.getWorld();
         if (!this.enabled.getAsBoolean()) return Status.OFF;
-        if (!MoonRules.isMoon(world)) return Status.NO_MOON;
+        LaserGunner armed = this.gunner;
+        if (!MoonRules.isMoon(world) && (armed == null || !armed.worksIn(world))) return Status.NO_MOON;
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 if (!Tag.BEACON_BASE_BLOCKS.isTagged(

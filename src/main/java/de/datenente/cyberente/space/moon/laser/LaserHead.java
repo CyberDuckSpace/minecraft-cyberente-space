@@ -25,21 +25,26 @@ package de.datenente.cyberente.space.moon.laser;
 
 import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.platform.ResourcePackPlayers;
+import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.utils.CustomItem;
 import java.util.List;
 import java.util.stream.Stream;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
@@ -51,14 +56,14 @@ import org.joml.Vector3f;
  *
  * <p>Only touched on the laser's region. Not persistent: {@link MoonLasers} spawns it when the chunk is loaded.
  */
-final class LaserHead {
+public final class LaserHead {
 
     static final String ITEM_MODEL = "cyberente:laser_head";
 
     /** Middle of the head above the middle of the block. */
     static final double HEIGHT = 1.4;
 
-    static final int TURN_TICKS = 5;
+    public static final int TURN_TICKS = 5;
 
     private static final float TURN_DEGREES = 12f;
     private static final float BOB_HEIGHT = 0.08f;
@@ -83,6 +88,9 @@ final class LaserHead {
             new Part(Material.IRON_BLOCK, 0.5f, 0.3f, -0.2f),
             new Part(Material.GRAY_CONCRETE, 0.22f, 0.6f, 0.15f),
             new Part(Material.REDSTONE_BLOCK, 0.12f, 0.12f, 0.5f));
+
+    /** On the figure that shoots. */
+    private static final NamespacedKey BODY = SpaceKeys.of("laser_body");
 
     private final Plugin plugin;
     private final ResourcePackPlayers packPlayers;
@@ -120,6 +128,7 @@ final class LaserHead {
             stand.setInvulnerable(true);
             stand.setGravity(false);
             stand.setPersistent(false);
+            stand.getPersistentDataContainer().set(BODY, PersistentDataType.BOOLEAN, true);
             stand.getEquipment().setItem(EquipmentSlot.HEAD, model);
         });
         show(new Quaternionf(), 0f);
@@ -153,7 +162,7 @@ final class LaserHead {
     }
 
     /** Points the barrel at a place and keeps it there for some turns. */
-    void aim(Location target) {
+    public void aim(Location target) {
         this.aimedRuns = AIMED_RUNS;
         show(rotationTo(muzzleDirection(target)), 0f);
     }
@@ -165,8 +174,23 @@ final class LaserHead {
                 .normalize();
     }
 
-    Location middle() {
+    public Location middle() {
         return this.packModel.getLocation();
+    }
+
+    /** The one who shoots, for those who are hit. */
+    public LivingEntity body() {
+        return this.bedrockModel;
+    }
+
+    /** For the chat, when it has killed somebody. */
+    public void nameBody(Component name) {
+        this.bedrockModel.customName(name);
+    }
+
+    public static boolean isBody(Entity entity) {
+        return entity instanceof ArmorStand
+                && entity.getPersistentDataContainer().has(BODY);
     }
 
     static Quaternionf rotationTo(Vector3f direction) {

@@ -42,8 +42,10 @@ import de.datenente.cyberente.space.build.BuildGuard;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.build.BuildThings;
 import de.datenente.cyberente.space.build.PlacedThings;
+import de.datenente.cyberente.space.combat.Rockets;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.compass.WayCompass;
+import de.datenente.cyberente.space.defense.DefenseModule;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceConfig;
@@ -295,6 +297,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 gear.hitRules(),
                 new LaserBolts(this, taskScheduler, shared.getBedrockPacks()),
                 guardBodies);
+        defense(context, moon, gear, batteries, vehicleModule.rockets());
         Command auctionCommand = tradeSetup.auction(vehicleModule, missionSetup.heavyObjects());
         BlockLabels labels = new BlockLabels(taskScheduler, markers);
         labels.add(tradeSetup.chestLabels());
@@ -374,6 +377,29 @@ public final class CyberEnteSpace extends JavaPlugin {
         new SoundMenu(shared, taskScheduler, messages, features, List.of(vehicleModule.engineSounds())).add();
         commands.root();
         commands.help();
+    }
+
+    /** The lasers against meteoroids shoot at more. */
+    private static void defense(
+            SpaceContext context, Moon moon, GearSetup gear, BatterySetup batteries, Rockets rockets) {
+        CyberEnteCore core = context.core();
+        DefenseModule module = new DefenseModule(
+                new DefenseModule.Services(
+                        context.scheduler(),
+                        context.messages(),
+                        core.getMenus(),
+                        gear.hitRules(),
+                        new LaserBolts(context.plugin(), context.scheduler(), core.getBedrockPacks()),
+                        rockets,
+                        moon.zone()::isProtected,
+                        player -> core.getParties().flatMap(parties -> parties.of(player)),
+                        context.cyberEnte().getVanish()::isVanished,
+                        context.features().when(Feature.DEFENSE),
+                        batteries.lasers(),
+                        context.config().getLasersPerPlayer()),
+                moon.laserItem());
+        module.listeners().forEach(context::listen);
+        module.start(moon.lasers());
     }
 
     /** In the stations and in the space station; admins can put more of them anywhere. */

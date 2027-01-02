@@ -24,20 +24,24 @@
 package de.datenente.cyberente.space.guards;
 
 import de.datenente.cyberente.space.life.PlanetMonsters;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import org.bukkit.entity.EnderDragon;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /** Whom the guards shoot, and what is left of them. */
-final class Intruders {
+public final class Intruders {
 
     /** Nobody wanted these monsters. Missions, commands, eggs and other plugins have reasons of their own. */
     private static final Set<SpawnReason> UNCALLED = Set.of(
@@ -54,12 +58,15 @@ final class Intruders {
             SpawnReason.TRIAL_SPAWNER,
             SpawnReason.VILLAGE_INVASION);
 
+    /** Drop chance of what a monster has picked up. */
+    private static final float SURE = 1;
+
     private Intruders() {}
 
     /**
      * Monsters that belong to nobody. The opponents of missions have a name, and the dragon belongs to the End. On the region of the entity.
      */
-    static boolean isIntruder(Entity entity) {
+    public static boolean isIntruder(Entity entity) {
         return entity instanceof Enemy
                 && entity instanceof Mob mob
                 && !mob.isDead()
@@ -91,6 +98,22 @@ final class Intruders {
      */
     static boolean isWorthless(@Nullable Entity killer, boolean byGuard, boolean wasShot) {
         return byGuard || wasShot && !(killer instanceof Player);
+    }
+
+    /** For those who were not killed by a player. What they have picked up can belong to one and stays. */
+    public static void leaveNothing(EntityDeathEvent event) {
+        clear(event.getDrops(), pickedUp(event.getEntity()));
+        event.setDroppedExp(0);
+    }
+
+    private static List<ItemStack> pickedUp(LivingEntity dead) {
+        if (!(dead instanceof Mob mob)) return List.of();
+        return Arrays.stream(EquipmentSlot.values())
+                .filter(mob::canUseEquipmentSlot)
+                .filter(slot -> mob.getEquipment().getDropChance(slot) >= SURE)
+                .map(mob.getEquipment()::getItem)
+                .filter(item -> !item.isEmpty())
+                .toList();
     }
 
     /** Only what it has picked up stays: that can belong to a player. */

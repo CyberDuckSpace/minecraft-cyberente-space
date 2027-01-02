@@ -47,8 +47,6 @@ final class LaserRange {
     /** Blocks between two points of the ring. */
     private static final double SPACING = 3;
 
-    static final int POINTS = (int) Math.ceil(2 * Math.PI * MoonLasers.RANGE / SPACING);
-
     /** Further away than this from the border it is switched off. */
     private static final double FORGET_DISTANCE = 128;
 
@@ -75,7 +73,7 @@ final class LaserRange {
     }
 
     /** Another laser replaces the one before. @return whether its range is shown now */
-    boolean toggle(Player player, LaserPos laser) {
+    boolean toggle(Player player, LaserPos laser, int range) {
         UUID id = player.getUniqueId();
         Shown before = this.shown.remove(id);
         if (before != null) {
@@ -83,14 +81,14 @@ final class LaserRange {
             if (before.laser().equals(laser)) return false;
         }
         TaskHandle task = this.scheduler.runOnTimer(
-                player, handle -> tick(handle, player, laser), () -> this.shown.remove(id), 1, PERIOD_TICKS);
+                player, handle -> tick(handle, player, laser, range), () -> this.shown.remove(id), 1, PERIOD_TICKS);
         if (task != null) this.shown.put(id, new Shown(laser, task));
         return true;
     }
 
-    private void tick(TaskHandle task, Player player, LaserPos laser) {
+    private void tick(TaskHandle task, Player player, LaserPos laser, int range) {
         Location place = player.getLocation();
-        double left = left(laser, place);
+        double left = left(laser, place, range);
         if (!place.getWorld().getUID().equals(laser.world()) || left < -FORGET_DISTANCE || !this.exists.test(laser)) {
             this.shown.remove(player.getUniqueId());
             task.cancel();
@@ -98,20 +96,21 @@ final class LaserRange {
         }
         player.sendActionBar(this.messages.text(
                 left >= 0 ? "laser.range.inside" : "laser.range.outside", Math.round(Math.abs(left))));
-        draw(player, place, laser, left >= 0 ? INSIDE : OUTSIDE);
+        draw(player, place, laser, range, left >= 0 ? INSIDE : OUTSIDE);
     }
 
     /** Blocks to the border, negative outside. */
-    static double left(LaserPos laser, Location place) {
-        return MoonLasers.RANGE - Math.sqrt(laser.horizontalDistanceSquared(place.getX(), place.getZ()));
+    static double left(LaserPos laser, Location place, int range) {
+        return range - Math.sqrt(laser.horizontalDistanceSquared(place.getX(), place.getZ()));
     }
 
-    private static void draw(Player player, Location place, LaserPos laser, Particle.DustOptions color) {
+    private static void draw(Player player, Location place, LaserPos laser, int range, Particle.DustOptions color) {
         Location center = laser.center();
-        for (int index = 0; index < POINTS; index++) {
-            double angle = 2 * Math.PI * index / POINTS;
-            double x = center.getX() + Math.cos(angle) * MoonLasers.RANGE;
-            double z = center.getZ() + Math.sin(angle) * MoonLasers.RANGE;
+        int points = (int) Math.ceil(2 * Math.PI * range / SPACING);
+        for (int index = 0; index < points; index++) {
+            double angle = 2 * Math.PI * index / points;
+            double x = center.getX() + Math.cos(angle) * range;
+            double z = center.getZ() + Math.sin(angle) * range;
             if (Math.hypot(x - place.getX(), z - place.getZ()) > ParticleWall.DISTANCE) {
                 ParticleWall.light(player, x, center.getY() + 1, z, color);
                 continue;

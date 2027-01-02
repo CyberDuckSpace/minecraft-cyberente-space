@@ -88,6 +88,7 @@ final class CommandSetup {
             Feature.AIR_GENERATOR,
             Feature.OUTER_RING,
             Feature.VACUUM,
+            Feature.DEFENSE,
             Feature.BASES,
             Feature.DUCK_TOWN,
             Feature.TUTORIAL,

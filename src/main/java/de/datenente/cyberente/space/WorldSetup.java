@@ -193,7 +193,7 @@ final class WorldSetup {
         features.onChange(Feature.STATION, on -> {
             if (on) station.buildMissing();
         });
-        return new Moon(station, zone, ring, air, vacuum, cows, meteoroids, life);
+        return new Moon(station, zone, ring, air, vacuum, cows, meteoroids, lasers, laserItem, life);
     }
 
     /** The Space Station with everything around it; in the code it is the lobby, as it was called before. */

@@ -73,6 +73,8 @@ public enum Feature implements Switch<Feature> {
     /** The usual monsters only on the night side of the moon, few at a time, and rarely a small squad of raiders far out. */
     MOON_MONSTERS("feature.night-side-monsters", MOON),
     LASERS("feature.lasers", MOON),
+    /** The lasers shoot at monsters and rockets too, those of players at what the owner chooses, see {@code DefenseModule}. */
+    DEFENSE("feature.defense", LASERS),
     /** The leader in the station and the missions; crystals can always be mined. */
     MISSIONS("feature.mission", MOON),
     /** Heavy objects and the laser that moves them; for now only missions have something to carry. */
@@ -241,7 +243,8 @@ public enum Feature implements Switch<Feature> {
                             MOON_MONSTERS,
                             MARS_MONSTERS,
                             MARS_ANIMALS,
-                            LASERS -> "features.group.planets";
+                            LASERS,
+                            DEFENSE -> "features.group.planets";
                     case MISSIONS, GRAVITY_LASER, GUNS, COMBAT_GEAR, PICKUP_ORDERS, CARGO_BOXES ->
                         "features.group.missions";
                     case SUIT,

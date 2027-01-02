@@ -76,7 +76,7 @@ In `upgrades.json` und `suit.json` hat jede Stufe ihren Preis im selben Eintrag:
 { "devices": {
     "laser_gun": { "usesPerCharge": 300, "usesUntilWorn": 3000, "repair": { "coins": 40, "crystals": 8 } },
     "jetpack": { "usesPerCharge": 240, "usesPerDurability": 2, "repair": { "coins": 150, "crystals": 30 } } },
-  "warnBelowPercent": 20, "padSecondsForFullCharge": 60, "cellPercent": 100 }
+  "warnBelowPercent": 20, "padSecondsForFullCharge": 60, "cellPercent": 100, "defenseLaserShots": 300 }
 ```
 
 | Gerät | `usesPerCharge` | `usesUntilWorn` | `usesPerDurability` |

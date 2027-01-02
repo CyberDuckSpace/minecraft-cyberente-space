@@ -49,7 +49,7 @@ public final class EnergyCell {
     private static final int FROM_ONE_RECIPE = 2;
 
     /** One click can arrive several times. */
-    static final int PAUSE_TICKS = 10;
+    public static final int PAUSE_TICKS = 10;
 
     private EnergyCell() {}
 
