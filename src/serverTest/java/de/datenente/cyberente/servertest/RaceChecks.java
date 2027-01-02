@@ -31,8 +31,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.space.lobby.GamesCorner;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Cashier.Outcome;
-import de.datenente.cyberente.space.race.money.StakeDatabase;
-import de.datenente.cyberente.space.race.money.Stakes;
+import de.datenente.cyberente.space.race.money.PotShares;
 import de.datenente.cyberente.space.race.track.Course;
 import de.datenente.cyberente.space.race.track.Track;
 import de.datenente.cyberente.space.race.track.TrackBlueprint;
@@ -40,6 +39,11 @@ import de.datenente.cyberente.space.race.track.TrackLength;
 import de.datenente.cyberente.space.race.track.TrackPlan;
 import de.datenente.cyberente.space.race.world.TrackSite;
 import de.datenente.cyberente.space.race.world.TrackYard;
+import de.datenente.cyberente.space.stakes.GameId;
+import de.datenente.cyberente.space.stakes.GameResult;
+import de.datenente.cyberente.space.stakes.StakeDatabase;
+import de.datenente.cyberente.space.stakes.StakeKind;
+import de.datenente.cyberente.space.stakes.Stakes;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -253,8 +257,8 @@ final class RaceChecks {
         return new Stakes(new StakeDatabase(world.database, cashier.payouts(), world.clock), cashier);
     }
 
-    private static UUID paid(Stakes stakes, List<UUID> players) throws Exception {
-        UUID race = UUID.randomUUID();
+    private static GameId paid(Stakes stakes, List<UUID> players) throws Exception {
+        GameId race = GameId.next(StakeKind.RACE);
         Map<UUID, Outcome> outcomes = await(stakes.collect(race, players, STAKE));
         isTrue(outcomes.values().stream().allMatch(Outcome.PAID::equals), outcomes.toString());
         return race;
@@ -263,8 +267,8 @@ final class RaceChecks {
     private static void settles(TradeWorld world) throws Exception {
         List<UUID> players = List.of(world.player(STAKE), world.player(STAKE));
         Stakes stakes = stakes(world);
-        UUID race = paid(stakes, players);
-        await(stakes.settle(race, players, players.size(), 0, gains -> {}));
+        GameId race = paid(stakes, players);
+        await(stakes.settle(race, new GameResult(players, PotShares.among(2), 0), gains -> {}));
         await(stakes.goOn());
         await(stakes(world).goOn());
         balances(world, players, 140, 60);

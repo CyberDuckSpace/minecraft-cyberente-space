@@ -39,9 +39,9 @@ import de.datenente.cyberente.space.freight.SQLOrder;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Payouts;
 import de.datenente.cyberente.space.payments.SQLPayout;
-import de.datenente.cyberente.space.race.money.SQLRaceStake;
 import de.datenente.cyberente.space.shop.SQLSale;
 import de.datenente.cyberente.space.shop.SQLSaleDay;
+import de.datenente.cyberente.space.stakes.SQLStake;
 import de.datenente.cyberente.space.stationchest.SQLChestPayment;
 import de.datenente.cyberente.space.stationchest.SQLChestTrade;
 import de.datenente.cyberente.space.stationchest.SQLStationChest;
@@ -99,7 +99,7 @@ final class TradeWorld {
                         SQLStationChest.class,
                         SQLChestTrade.class,
                         SQLChestPayment.class,
-                        SQLRaceStake.class);
+                        SQLStake.class);
         this.money = core.getMoney().orElseThrow();
         this.messages = new Messages(CyberEnteSpace.class, server.getLogger(), null, core.getMessages());
         this.messages.load();

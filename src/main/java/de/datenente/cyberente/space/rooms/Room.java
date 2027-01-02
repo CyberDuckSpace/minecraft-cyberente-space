@@ -21,9 +21,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.race.room;
+package de.datenente.cyberente.space.rooms;
 
-import de.datenente.cyberente.space.race.track.StartGrid;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
@@ -33,25 +32,25 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
- * A race that waits for its start, at one moment; it never changes, ask {@link RaceRooms} for the current one.
+ * A game that waits for its start, at one moment; it never changes, ask {@link Rooms} for the current one.
  *
  * @param members at least one, the first one leads
  * @param invited who may come even if it is not open; stays when they have come
  * @param banned who was thrown out and may not come back without an invitation
  */
-public record RaceRoom(
-        UUID id, RaceSettings settings, List<Member> members, Set<UUID> invited, Set<UUID> banned, Instant opened) {
+public record Room<S extends RoomSettings>(
+        UUID id, S settings, List<Member> members, Set<UUID> invited, Set<UUID> banned, Instant opened) {
 
     public record Member(UUID id, String name) {}
 
-    public RaceRoom {
+    public Room {
         members = List.copyOf(members);
         invited = Set.copyOf(invited);
         banned = Set.copyOf(banned);
     }
 
-    static RaceRoom open(Member host, RaceSettings settings, Instant now) {
-        return new RaceRoom(UUID.randomUUID(), settings, List.of(host), Set.of(), Set.of(), now);
+    static <S extends RoomSettings> Room<S> open(Member host, S settings, Instant now) {
+        return new Room<>(UUID.randomUUID(), settings, List.of(host), Set.of(), Set.of(), now);
     }
 
     public Member host() {
@@ -73,7 +72,7 @@ public record RaceRoom(
     }
 
     public boolean isFull() {
-        return this.members.size() >= StartGrid.PLACES;
+        return this.members.size() >= this.settings.places();
     }
 
     /** Whether they may come. */
@@ -82,22 +81,22 @@ public record RaceRoom(
     }
 
     // region Changes
-    RaceRoom with(Member member) {
+    Room<S> with(Member member) {
         List<Member> more =
                 Stream.concat(this.members.stream(), Stream.of(member)).toList();
-        return new RaceRoom(this.id, this.settings, more, this.invited, this.banned, this.opened);
+        return new Room<>(this.id, this.settings, more, this.invited, this.banned, this.opened);
     }
 
     /** Only while others are left. */
-    RaceRoom without(UUID player) {
+    Room<S> without(UUID player) {
         List<Member> rest = this.members.stream()
                 .filter(member -> !member.id().equals(player))
                 .toList();
-        return new RaceRoom(this.id, this.settings, rest, this.invited, this.banned, this.opened);
+        return new Room<>(this.id, this.settings, rest, this.invited, this.banned, this.opened);
     }
 
-    RaceRoom inviting(UUID player) {
-        return new RaceRoom(
+    Room<S> inviting(UUID player) {
+        return new Room<>(
                 this.id,
                 this.settings,
                 this.members,
@@ -106,8 +105,8 @@ public record RaceRoom(
                 this.opened);
     }
 
-    RaceRoom banning(UUID player) {
-        return new RaceRoom(
+    Room<S> banning(UUID player) {
+        return new Room<>(
                 this.id,
                 this.settings,
                 this.members,

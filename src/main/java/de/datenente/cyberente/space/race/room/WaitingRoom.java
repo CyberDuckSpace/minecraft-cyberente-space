@@ -30,9 +30,11 @@ import de.datenente.cyberente.party.PartyMember;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.payments.Cashier;
-import de.datenente.cyberente.space.race.room.RaceRoom.Member;
-import de.datenente.cyberente.space.race.room.RaceRooms.Joining;
 import de.datenente.cyberente.space.race.run.Races;
+import de.datenente.cyberente.space.rooms.Room;
+import de.datenente.cyberente.space.rooms.Room.Member;
+import de.datenente.cyberente.space.rooms.Rooms;
+import de.datenente.cyberente.space.rooms.Rooms.Joining;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
@@ -57,7 +59,7 @@ public final class WaitingRoom implements Listener {
 
     private final TaskScheduler scheduler;
     private final Messages messages;
-    private final RaceRooms rooms = new RaceRooms();
+    private final Rooms<RaceSettings> rooms = new Rooms<>();
     private final Races races;
     private final Function<UUID, Optional<Party>> partyOf;
     private final Cashier cashier;
@@ -89,7 +91,7 @@ public final class WaitingRoom implements Listener {
     }
 
     /** For the menu. */
-    public RaceRooms rooms() {
+    public Rooms<RaceSettings> rooms() {
         return this.rooms;
     }
 
@@ -129,7 +131,7 @@ public final class WaitingRoom implements Listener {
             Player player = Bukkit.getPlayer(other.id());
             if (player == null || player.equals(host) || !this.mode.hasTrade(player) || this.races.isRacing(other.id()))
                 continue;
-            Optional<RaceRoom> room = this.rooms.invite(host.getUniqueId(), other.id());
+            Optional<Room<RaceSettings>> room = this.rooms.invite(host.getUniqueId(), other.id());
             if (room.isEmpty()) continue;
             if (isFree && this.rooms.join(room.get().id(), member(player)) == Joining.JOINED) {
                 this.messages.send(player, "race.room.with-party", host.getName());
@@ -179,9 +181,9 @@ public final class WaitingRoom implements Listener {
     }
 
     private boolean leaveSilently(Player player) {
-        Optional<RaceRooms.Leaving> leaving = this.rooms.leave(player.getUniqueId());
+        Optional<Rooms.Leaving<RaceSettings>> leaving = this.rooms.leave(player.getUniqueId());
         leaving.ifPresent(left -> {
-            RaceRoom rest = left.after();
+            Room<RaceSettings> rest = left.after();
             if (rest == null) return;
             if (left.hasNewHost())
                 tell(rest, "race.room.new-host", player.getName(), rest.host().name());
@@ -204,7 +206,7 @@ public final class WaitingRoom implements Listener {
 
     // region Host
     public void invite(Player host, Player guest) {
-        Optional<RaceRoom> room = this.rooms.invite(host.getUniqueId(), guest.getUniqueId());
+        Optional<Room<RaceSettings>> room = this.rooms.invite(host.getUniqueId(), guest.getUniqueId());
         if (room.isEmpty()) {
             this.messages.send(host, "race.room.gone");
             return;
@@ -214,14 +216,14 @@ public final class WaitingRoom implements Listener {
     }
 
     /** Bedrock players cannot click it, so it names the command as well. */
-    private void sendInvitation(Player guest, RaceRoom room) {
+    private void sendInvitation(Player guest, Room<RaceSettings> room) {
         String host = room.host().name();
         long stake = room.settings().stake();
         Component text = this.cashier
                 .money()
                 .filter(money -> stake > 0)
-                .map(money -> this.messages.text("race.room.invited-stake", host, money.text(stake)))
-                .orElseGet(() -> this.messages.text("race.room.invited", host));
+                .map(money -> this.messages.text("race.room.invitation-stake", host, money.text(stake)))
+                .orElseGet(() -> this.messages.text("race.room.invitation", host));
         guest.sendMessage(
                 this.messages.shownTo(guest, text.clickEvent(ClickEvent.runCommand("/game race join " + host))));
     }
@@ -234,7 +236,7 @@ public final class WaitingRoom implements Listener {
 
     /** Everybody who waits drives. */
     public void start(Player host) {
-        RaceRoom waiting = this.rooms
+        Room<RaceSettings> waiting = this.rooms
                 .of(host.getUniqueId())
                 .filter(room -> room.isHost(host.getUniqueId()))
                 .orElse(null);
@@ -246,7 +248,7 @@ public final class WaitingRoom implements Listener {
             this.messages.send(host, "race.room.alone");
             return;
         }
-        Optional<RaceRoom> started = this.rooms.start(host.getUniqueId());
+        Optional<Room<RaceSettings>> started = this.rooms.start(host.getUniqueId());
         started.ifPresent(room -> {
             if (this.races.start(room.members(), room.settings())) return;
             tell(room, "race.full");
@@ -259,7 +261,7 @@ public final class WaitingRoom implements Listener {
         this.rooms.closeAll().forEach(room -> tell(room, "race.cancelled.off"));
     }
 
-    private void tell(RaceRoom room, String key, Object... values) {
+    private void tell(Room<RaceSettings> room, String key, Object... values) {
         room.members().forEach(member -> tell(member.id(), key, values));
     }
 

@@ -21,30 +21,32 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.race.money;
+package de.datenente.cyberente.space.rounds;
 
-import de.datenente.cyberente.space.payments.Cashier.Charge;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
-/** What somebody pays to drive along. */
-record Stake(UUID id, UUID race, UUID player, long amount) {
+/**
+ * Who plays for one {@link RoundGoal} right now, so it finds the round of a player who does something. From any thread.
+ *
+ * @param <T> what the goal knows of a round
+ */
+public final class RoundPlayers<T> {
 
-    private static final String REASON = "Race stake";
+    private final Map<UUID, T> rounds = new ConcurrentHashMap<>();
 
-    static Stake of(UUID race, UUID player, long amount) {
-        return new Stake(UUID.randomUUID(), race, player, amount);
+    public void add(Collection<UUID> players, T round) {
+        players.forEach(player -> this.rounds.put(player, round));
     }
 
-    Charge charge() {
-        return new Charge(this.player, this.amount, REASON, key());
+    public Optional<T> of(UUID player) {
+        return Optional.ofNullable(this.rounds.get(player));
     }
 
-    private String key() {
-        return "space:race:" + this.id;
-    }
-
-    /** Of the payout when they get it back. */
-    String backKey() {
-        return key() + ":back";
+    public void remove(T round) {
+        this.rounds.values().removeIf(round::equals);
     }
 }

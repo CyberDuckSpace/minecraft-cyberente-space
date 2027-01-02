@@ -36,6 +36,8 @@ import de.datenente.cyberente.space.modes.MinigameMode;
 import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
+import de.datenente.cyberente.space.rounds.MinigameRounds;
+import de.datenente.cyberente.space.rounds.RoundsEntrance;
 import de.datenente.cyberente.space.worlds.FoliaRespawns;
 import de.datenente.cyberente.travel.TravelFade;
 import java.time.Clock;
@@ -94,8 +96,9 @@ public final class RecipesModule {
                 new RandomRecipes(plugin.getLogger(), core.getWorldsConfig(), mode.worlds()::isIn, calendar, enabled);
         RecipeDiscoveries discoveries = new RecipeDiscoveries();
         RecipeNews news = new RecipeNews(recipes, discoveries, mode.worlds(), messages);
+        RecipeRounds goals = new RecipeRounds(scheduler, messages, recipes, discoveries);
         RecipeStay stay = new RecipeStay(scheduler, mode.worlds());
-        List.of(mode.worlds(), new RandomRecipeListener(recipes, discoveries, news), news, stay)
+        List.of(mode.worlds(), new RandomRecipeListener(recipes, discoveries, news, goals), news, stay)
                 .forEach(listener -> listen(plugin, listener));
         if (core.getPlatform().isFolia()) listen(plugin, new FoliaRespawns(scheduler, stay::follow));
         scheduler.runGlobalLater(
@@ -113,7 +116,17 @@ public final class RecipesModule {
                 services.fade(),
                 services.home(),
                 new Destination(messages.text("recipes.name"), recipes, mode.worlds(), stay));
-        RecipesCommand own = RecipesCommand.of(recipes, discoveries, shuffle, messages, journey::enter);
+        RoundsEntrance rounds = services.games()
+                .rounds()
+                .add(new MinigameRounds(
+                        messages.text("recipes.name"),
+                        RecipesCommand.PERMISSION,
+                        mode.worlds(),
+                        journey,
+                        goals.goals(),
+                        false));
+        RecipesCommand own = RecipesCommand.of(
+                recipes, discoveries, shuffle, messages, new RecipesCommand.Entrance(journey::enter, rounds));
         this.command = new SwitchedCommand(own.fromBefore(), enabled);
         add(services, new SwitchedCommand(own, enabled), journey);
     }

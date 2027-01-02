@@ -75,6 +75,7 @@ final class ConfigLayout {
             .add(Feature.END, "end")
             .add(Feature.VERDANIA, "verdania")
             .add(Feature.LUCKY_ISLANDS, "luckyIslands")
+            .add(Feature.ROUNDS, "rounds")
             .add(Feature.WORLD_WARPS, "warps")
             .add(Feature.WORLDS, "command")
             .section("stations")

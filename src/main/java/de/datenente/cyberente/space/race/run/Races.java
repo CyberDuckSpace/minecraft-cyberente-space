@@ -24,12 +24,12 @@
 package de.datenente.cyberente.space.race.run;
 
 import de.datenente.cyberente.space.payments.Cashier.Outcome;
-import de.datenente.cyberente.space.race.room.RaceRoom.Member;
 import de.datenente.cyberente.space.race.room.RaceSettings;
 import de.datenente.cyberente.space.race.track.Track;
 import de.datenente.cyberente.space.race.track.TrackBlueprint;
 import de.datenente.cyberente.space.race.track.TrackPlan;
 import de.datenente.cyberente.space.race.world.TrackSite;
+import de.datenente.cyberente.space.rooms.Room.Member;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

@@ -37,5 +37,5 @@ Ohne ihn könnte man billige Items in wertvolle verwandeln und mitnehmen. Random
 
 ## Entscheidungen
 
-- **Eigener Spielmodus, jede Woche neu, Tilda** (User, 2027-01-01). Kein Wetteinsatz, der kommt mit dem nächsten Update.
+- **Eigener Spielmodus, jede Woche neu, Tilda** (User, 2027-01-01). Mit Einsatz spielt man in [Runden](features/worlds.md#runden-mit-einsatz).
 - **Zurückgestellt:** Ofen, Räucherofen und Schmelzofen (`FurnaceSmeltEvent#setResult`), Steinsäge (Ergebnis-Slot), Schmiedetisch (`PrepareSmithingEvent#setResult`). Lagerfeuer, Brauen und Amboss bleiben normal.

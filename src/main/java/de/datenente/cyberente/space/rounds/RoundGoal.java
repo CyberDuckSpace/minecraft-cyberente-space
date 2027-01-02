@@ -21,39 +21,39 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.race.money;
+package de.datenente.cyberente.space.rounds;
 
+import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
 
-/** Where the stakes are written down. Every step is one transaction and can be repeated. */
-interface StakeBook {
-
-    /** @param isPaying whether it is not known yet if the money is taken */
-    record Open(Stake stake, boolean isPaying) {}
-
-    /** Notes that it is about to be paid. */
-    CompletableFuture<Boolean> reserve(Stake stake);
-
-    /** Whether it is still not known if it is paid. */
-    CompletableFuture<Boolean> isPaying(Stake stake);
-
-    CompletableFuture<Void> paid(Stake stake);
-
-    CompletableFuture<Void> refused(Stake stake);
-
-    /** The player gets it back, if it is paid and still in the pot. */
-    CompletableFuture<Void> giveBack(Stake stake);
+/** Something a round can be about. A game adds one class for each of its goals; {@link Rounds} does all the rest. */
+public interface RoundGoal {
 
     /**
-     * The pot goes to the first ones, if the stakes are still in it.
+     * What players see of it.
      *
-     * @return what everybody gets, also if it was done before
+     * @param nameKey key of a message, in a few words
+     * @param hintKey key of a message: how to win
+     * @param minutes after that the round is over in any case
      */
-    CompletableFuture<Map<UUID, Long>> settle(Settlement settlement);
+    record About(String nameKey, String hintKey, Material icon, RoundRule rule, int minutes) {}
 
-    /** Those of this server that are neither returned nor spent. */
-    CompletableFuture<List<Open>> open();
+    About about();
+
+    /**
+     * Chooses what has to be done this time. Nobody has started yet.
+     *
+     * @param players all of them are in the world of the game
+     * @param score gets what they do from now on
+     * @return ends on any thread
+     */
+    CompletableFuture<RoundTask> begin(List<Player> players, RoundScore score);
+
+    static List<UUID> ids(Collection<Player> players) {
+        return players.stream().map(Player::getUniqueId).toList();
+    }
 }

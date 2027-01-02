@@ -65,6 +65,8 @@ import de.datenente.cyberente.space.moon.station.ZoneDecoration;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.recipes.RecipesModule;
+import de.datenente.cyberente.space.rounds.RoundsModule;
+import de.datenente.cyberente.space.stakes.Stakes;
 import de.datenente.cyberente.space.worlds.FoliaRespawns;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
@@ -73,6 +75,7 @@ import de.datenente.cyberente.utils.worlds.WorldType;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 
@@ -218,9 +221,17 @@ final class WorldSetup {
      *
      * @param station gets the places for the games
      * @param isInPack whether the players get a pack with what belongs to the games
+     * @param stakes for rounds, asked once somebody plays one
      */
-    GamesModule games(LobbySetup station, StationNpcs npcs, BooleanSupplier isInPack) {
+    GamesModule games(LobbySetup station, StationNpcs npcs, BooleanSupplier isInPack, Supplier<Stakes> stakes) {
         this.context.listen(new MinigameBorder(this.context.messages(), SpaceMode.of(this.context.core())));
+        RoundsModule rounds = new RoundsModule(new RoundsModule.Services(
+                this.context.plugin(),
+                this.context.core(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.context.features(),
+                stakes));
         GamesModule games = new GamesModule(new GamesModule.Services(
                 this.context.plugin(),
                 this.context.core(),
@@ -229,7 +240,8 @@ final class WorldSetup {
                 this.context.messages(),
                 this.context.features(),
                 station.expansion(),
-                npcs));
+                npcs,
+                rounds));
         LuckyLook look = new LuckyLook(isInPack);
         addWorldType(new WorldType(LuckyGenerator.TYPE, new LuckyGenerator(look), false), Feature.LUCKY_ISLANDS);
         LuckyModule.start(new LuckyModule.Services(

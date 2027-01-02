@@ -45,11 +45,13 @@ public final class RandomRecipeListener implements Listener {
     private final RandomRecipes recipes;
     private final RecipeDiscoveries discoveries;
     private final RecipeNews news;
+    private final RecipeRounds rounds;
 
-    RandomRecipeListener(RandomRecipes recipes, RecipeDiscoveries discoveries, RecipeNews news) {
+    RandomRecipeListener(RandomRecipes recipes, RecipeDiscoveries discoveries, RecipeNews news, RecipeRounds rounds) {
         this.recipes = recipes;
         this.discoveries = discoveries;
         this.news = news;
+        this.rounds = rounds;
     }
 
     /** Shows the swapped result. The game hands out what is shown, also with a shift click. */
@@ -82,7 +84,9 @@ public final class RandomRecipeListener implements Listener {
                 world.getName(),
                 recipe.getResult().getType(),
                 event.getCraftedItem().getType());
-        if (discovery.fits(mapping)) this.discoveries.add(player, discovery, mapping);
+        if (!discovery.fits(mapping)) return;
+        boolean isNew = this.discoveries.add(player, discovery, mapping);
+        this.rounds.crafted(player, discovery.result(), isNew);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

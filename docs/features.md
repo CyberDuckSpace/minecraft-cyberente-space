@@ -30,6 +30,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 🦆 [Quakenburg](features/duck-town.md) | Stadt mit achtzehn Enten auf der Erde, Missionen, Markt und Bank, Werkstatt mit Erfindungen, eine Seilbahn über den Teich, Fridolin führt herum | `/bases quakenburg`, `/warp` | `duckTown` |
 | 🛰️ [Space Station](features/worlds.md#space-station) | Ankunft, Krankenstation, Landeplätze, Warps | `/return`, `/warp` | `spaceStation`, `spaceStationHome`, `worldWarps` |
 | 🍀 [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln) | Minispiel auf schwebenden Inseln: Blöcke öffnen, weiterbauen, eigenes Inventar | `/game lucky` | `luckyIslands` |
+| 🏆 [Runden mit Einsatz](features/worlds.md#runden-mit-einsatz) | In Lucky Block und Zufallsrezepten: alle zahlen ein, wer gewinnt, bekommt den Topf | `/game lucky round`, `/game recipes round` | `rounds` |
 | 🗺️ [Welten verwalten](features/worlds.md#welten-verwalten) | Welten anlegen, entladen, löschen, Gruppen mit eigenem Inventar | `/worlds` | `worlds` |
 | 🎲 [Zufallsrezepte](features/worlds.md#zufallsrezepte-welt) | Überleben in eigener Welt, jedes Rezept ergibt ein anderes Item, jede Woche neu | `/game recipes` | `recipes` |
 | 🍞 [Brote und Cola](recipes.md) | Fünf Brote und ein Trank, der schnell macht | – | `snacks` |

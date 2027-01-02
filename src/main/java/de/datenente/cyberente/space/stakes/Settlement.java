@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.race.money;
+package de.datenente.cyberente.space.stakes;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,34 +29,31 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * How a race ended.
+ * The pot of a game that is over, with at least one winner.
  *
  * @param stakes what is in the pot
- * @param ranking who arrived, the first one first; at least one
- * @param drivers how many started
- * @param prize what the server adds
  */
-record Settlement(UUID race, List<UUID> stakes, List<UUID> ranking, int drivers, long prize) {
+record Settlement(GameId game, List<UUID> stakes, GameResult result) {
 
     Settlement {
         stakes = List.copyOf(stakes);
-        ranking = List.copyOf(ranking);
     }
 
-    /** What everybody gets who gets something. The prize is shared like the pot. */
+    /** What everybody gets who gets something. */
     Map<UUID, Long> gains(long pot) {
-        List<Long> ofPot = PotShares.split(pot, this.drivers, this.ranking.size());
-        List<Long> ofPrize = PotShares.split(this.prize, this.drivers, this.ranking.size());
+        List<UUID> winners = this.result.winners();
+        List<Long> ofPot = this.result.split().split(pot, winners.size());
+        List<Long> ofPrize = this.result.split().split(this.result.prize(), winners.size());
         Map<UUID, Long> gains = new LinkedHashMap<>();
         for (int place = 0; place < ofPot.size(); place++) {
             long gain = ofPot.get(place) + ofPrize.get(place);
-            if (gain > 0) gains.put(this.ranking.get(place), gain);
+            if (gain > 0) gains.put(winners.get(place), gain);
         }
         return gains;
     }
 
     /** Of the payout; the same for every try, so everybody is paid once. */
     String key(UUID player) {
-        return "space:race:win:" + this.race + ":" + player;
+        return "space:race:win:" + this.game.id() + ":" + player;
     }
 }

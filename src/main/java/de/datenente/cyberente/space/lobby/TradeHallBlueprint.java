@@ -54,6 +54,9 @@ final class TradeHallBlueprint {
     static final BlockPos BANK = Hall.at(DIRECTION_X, DIRECTION_Z, CLERK, 1, 0);
     static final BlockPos AUCTION = Hall.at(DIRECTION_X, DIRECTION_Z, 0, 1, CLERK);
 
+    /** Beside the stall of the auction house, where the hall is free. */
+    static final BlockPos BOARD = Hall.at(DIRECTION_X, DIRECTION_Z, -6, 1, COUNTER);
+
     private TradeHallBlueprint() {}
 
     static LobbyPart create() {

@@ -27,11 +27,13 @@ import de.datenente.cyberente.menu.Menu;
 import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.rounds.RoundsModule;
 import java.util.List;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 /** All games that can be played now; a click leads to one. On the player's thread. */
-record GameMenu(Messages messages, Menus menus, List<Game> games) {
+record GameMenu(Messages messages, Menus menus, List<Game> games, RoundsModule rounds) {
 
     void open(Player player) {
         List<Game> open =
@@ -43,6 +45,10 @@ record GameMenu(Messages messages, Menus menus, List<Game> games) {
         Menu.Builder menu = Menu.list(this.messages.text("game.menu.title")).oneColumn();
         for (Game game : open) {
             menu.button(MenuEntry.of(game.name(), game.icon(), game::enter).withHint(game.hint()));
+        }
+        if (this.rounds.isOpen()) {
+            menu.button(MenuEntry.of(this.messages.text("rounds.menu.button"), Material.GOLD_NUGGET, this.rounds::open)
+                    .withHint(this.messages.text("rounds.menu.button-hint")));
         }
         this.menus.show(player, menu.build());
     }

@@ -21,18 +21,32 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.race.money;
+package de.datenente.cyberente.space.stakes;
 
-/** How far a {@link Stake} is. */
-public enum StakeState {
-    /** Nobody knows yet whether the money is taken. */
-    PAYING,
-    /** The money is taken and lies in the pot. */
-    PAID,
-    /** The player had too little. */
-    REFUSED,
-    /** The player has it back. */
-    RETURNED,
-    /** The first ones of the race have it. */
-    SPENT
+/** What a {@link Stake} is for. The reasons are in the log of the money, which Core shows to the players. */
+public enum StakeKind {
+    RACE("Race stake", "Race cancelled", "Race won"),
+    ROUND("Round stake", "Round cancelled", "Round won");
+
+    private final String paid;
+    private final String back;
+    private final String won;
+
+    StakeKind(String paid, String back, String won) {
+        this.paid = paid;
+        this.back = back;
+        this.won = won;
+    }
+
+    String paid() {
+        return this.paid;
+    }
+
+    String back() {
+        return this.back;
+    }
+
+    String won() {
+        return this.won;
+    }
 }

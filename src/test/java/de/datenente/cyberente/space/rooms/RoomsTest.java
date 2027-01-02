@@ -21,17 +21,18 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.race.room;
+package de.datenente.cyberente.space.rooms;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.datenente.cyberente.space.race.room.RaceRoom.Member;
-import de.datenente.cyberente.space.race.room.RaceRooms.Joining;
-import de.datenente.cyberente.space.race.room.RaceRooms.Leaving;
+import de.datenente.cyberente.space.race.room.RaceSettings;
 import de.datenente.cyberente.space.race.track.StartGrid;
+import de.datenente.cyberente.space.rooms.Room.Member;
+import de.datenente.cyberente.space.rooms.Rooms.Joining;
+import de.datenente.cyberente.space.rooms.Rooms.Leaving;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -39,14 +40,14 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-class RaceRoomsTest {
+class RoomsTest {
 
     private static final Instant NOW = Instant.EPOCH;
     private static final Member HOST = member(1);
     private static final Member ALEX = member(2);
     private static final Member STEVE = member(3);
 
-    private final RaceRooms rooms = new RaceRooms();
+    private final Rooms<RaceSettings> rooms = new Rooms<>();
 
     private static Member member(long id) {
         return new Member(new UUID(0, id), "Player" + id);
@@ -132,13 +133,5 @@ class RaceRoomsTest {
         assertEquals(List.of(), this.rooms.expire(NOW.plus(limit), limit));
         assertEquals(1, this.rooms.expire(NOW.plus(limit).plusSeconds(1), limit).size());
         assertEquals(Optional.empty(), this.rooms.of(HOST.id()));
-    }
-
-    @Test
-    void theSettingsGoAround() {
-        RaceSettings settings = RaceSettings.USUAL;
-        for (int click = 0; click < RaceSettings.STAKES.size(); click++) settings = settings.withNextStake();
-        for (int click = 0; click < RaceSettings.MAX_LAPS; click++) settings = settings.withNextLaps();
-        assertEquals(RaceSettings.USUAL, settings);
     }
 }

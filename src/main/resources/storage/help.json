@@ -270,6 +270,8 @@
         "Ein Minispiel auf schwebenden Inseln. <yellow>/game lucky</yellow> oder Felix in der Spielecke der Space Station bringt dich hin, <yellow>/game leave</yellow> zurück.",
         "Du beginnst mit leeren Händen. Baue die leuchtenden Blöcke mit Fragezeichen ab: Darin steckt Gutes, ein Streich oder Gefahr, und immer etwas zum Bauen. Damit kommst du zur nächsten Insel.",
         "Fällst du hinunter oder stirbst du, stehst du wieder am Start. Dort kommen die Lucky Blocks nach einer Minute wieder.",
+        { "feature": "rounds", "text": "<white>Runden mit Einsatz:</white> <yellow>/game lucky round</yellow> oder die Tafel auf der Terrasse der Space Station. Wer eine Runde öffnet, wählt Ziel und Einsatz, auch keinen. Es gewinnt, wer zuerst auf der Zielinsel steht, zuletzt übrig bleibt oder in 10 Minuten die meisten Lucky Blocks öffnet." },
+        { "feature": "rounds", "text": "Bezahlt wird beim Start mit den Coins aus Space, wer gewinnt, bekommt alles. Bei Gleichstand wird geteilt. Gehst du nach dem Start, bleibt dein Einsatz im Topf. Gewinnt niemand, kommt er zurück." },
         "Inventar, Endertruhe und Tasche gehören nur zu den Inseln: Nichts kommt mit hinein oder heraus. Nur Coins auf der <yellow>/bank</yellow> gelten überall. Portale und Shops gibt es dort nicht."
       ]
     },
@@ -319,6 +321,8 @@
         "Überleben in einer eigenen Welt, in der jedes Rezept an Werkbank und Crafter etwas anderes ergibt. <yellow>/game recipes</yellow> oder Tilda in der Spielecke der Space Station bringt dich hin, <yellow>/game leave</yellow> zurück.",
         "Jeden Montag um 4 Uhr werden die Rezepte neu gemischt. <yellow>/game recipes list</yellow> zeigt, was du seitdem entdeckt hast. Items, Bauten und die Welt bleiben.",
         "Kommst du wieder, stehst du dort, wo du zuletzt warst. Stirbst du, wachst du in deinem Bett von dort auf oder am Start.",
+        { "feature": "rounds", "text": "<white>Runden mit Einsatz:</white> <yellow>/game recipes round</yellow> oder die Tafel auf der Terrasse der Space Station. Wer eine Runde öffnet, wählt Ziel und Einsatz, auch keinen. Es gewinnt, wer zuerst das angesagte Item craftet oder in 15 Minuten die meisten neuen Rezepte entdeckt." },
+        { "feature": "rounds", "text": "Bezahlt wird beim Start mit den Coins aus Space, wer gewinnt, bekommt alles. Bei Gleichstand wird geteilt. Gehst du nach dem Start, bleibt dein Einsatz im Topf. Gewinnt niemand, kommt er zurück." },
         "Inventar, Endertruhe und Tasche gehören nur zu dieser Welt: Nichts kommt mit hinein oder heraus. Nur Coins auf der <yellow>/bank</yellow> gelten überall. Portale und Shops gibt es dort nicht."
       ]
     },
@@ -408,7 +412,7 @@
       "permission": "cyberente.auction",
       "title": "Auktionshaus",
       "lines": [
-        "<yellow>/auction</yellow> öffnet das Auktionshaus: Dort verkaufen sich Spieler gegenseitig Items zum festen Preis.",
+        "<yellow>/auction</yellow> öffnet das Auktionshaus: Dort verkaufen sich Spieler gegenseitig Items zum festen Preis. Die neuesten Angebote stehen auf einer Tafel in der Handelshalle der Space Station, ein Klick öffnet es auch.",
         "Verkaufen: Nimm den Stapel in die Hand und gib <yellow>/auction sell \\<preis></yellow> ein. Das geht in der Space Station und auf Welten mit einer Station.",
         "Suchen: <yellow>/auction search \\<name></yellow>, mit dem englischen Namen wie diamond.",
         "Was du kaufst, liegt in deinem Lager in der Station, die du auswählst. Was niemand kauft, kommt in dein Lager zurück.",

@@ -60,7 +60,7 @@ permissions:
     description: Erlaubt /mission admin - Missionen, Level und Pausen aller Spieler ändern.
     default: op
   cyberente.recipes:
-    description: Erlaubt /game recipes - in die Welt mit Zufallsrezepten und eigene Entdeckungen ansehen.
+    description: Erlaubt /game recipes - in die Welt mit Zufallsrezepten, eigene Entdeckungen ansehen und Runden spielen.
     default: true
   cyberente.recipes.admin:
     description: Erlaubt /game recipes admin - Zufallsrezepte einer Welt mischen oder abschalten.
@@ -72,7 +72,7 @@ permissions:
     description: Erlaubt /game - alle Spiele ansehen und verlassen. Jedes Spiel hat dazu seine eigene Permission.
     default: true
   cyberente.lucky:
-    description: Erlaubt /game lucky - zu den Lucky-Block-Inseln.
+    description: Erlaubt /game lucky - zu den Lucky-Block-Inseln und Runden spielen.
     default: true
   cyberente.race:
     description: Erlaubt /game race - Autorennen erstellen und mitfahren.
