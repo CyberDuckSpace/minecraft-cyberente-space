@@ -236,7 +236,8 @@ final class TutorialChecks {
         BaseChecks.patiently(() -> chat(guest).contains("geliehenen Raumanzug"), "no task with the suit");
         World lobby = lobby();
         List<Villager> lunas = guest.act(() -> guides(TutorialSpot.MOON_GROUND.guide(lobby)));
-        isTrue(lunas.size() == 1 && guest.player().canSee(lunas.getFirst()), "Luna: " + lunas);
+        isTrue(lunas.size() == 1, "Luna: " + lunas.size());
+        isTrue(guest.act(() -> guest.player().canSee(lunas.getFirst())), "he does not see her");
         isTrue(!other.act(() -> other.player().canSee(lunas.getFirst())), "others see her, too");
         guest.act(() -> {
             isTrue(lent(guest) == 4, "lent: " + lent(guest));
@@ -374,6 +375,7 @@ final class TutorialChecks {
         try (TestPlayer guest = starting("TutorialAsk")) {
             Location before = place(guest);
             eventually(() -> chat(guest).contains("Willkommen an Bord"), "nobody greets");
+            guest.arrived();
             Entity orion = guest.act(
                             () -> guides(TutorialSpot.ORION.guide(guest.player().getWorld())))
                     .getFirst();
