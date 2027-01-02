@@ -35,6 +35,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import java.util.UUID;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A {@link PartyReward} the player has not received yet. The row goes when it is handed out. Not copied to another group:
@@ -78,6 +79,10 @@ public class SQLPartyReward implements Scoped {
     @Column(nullable = false)
     private boolean counted;
 
+    /** See {@link PartyReward#base}. {@code null} for rows from before. */
+    @Column(length = 100)
+    private @Nullable String base;
+
     SQLPartyReward(String scope, UUID player, PartyReward reward) {
         this.scope = scope;
         this.playerUuid = player.toString();
@@ -87,10 +92,16 @@ public class SQLPartyReward implements Scoped {
         this.shareParts = reward.share().parts();
         this.coins = reward.coins();
         this.counted = reward.counted();
+        this.base = reward.base();
     }
 
     PartyReward reward() {
         return new PartyReward(
-                this.mission, this.stage, new PartyShare(this.sharePart, this.shareParts), this.coins, this.counted);
+                this.mission,
+                this.stage,
+                new PartyShare(this.sharePart, this.shareParts),
+                this.coins,
+                this.counted,
+                this.base);
     }
 }

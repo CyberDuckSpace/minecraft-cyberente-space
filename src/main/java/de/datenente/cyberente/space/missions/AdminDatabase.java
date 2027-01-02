@@ -75,6 +75,7 @@ final class AdminDatabase implements HibernateDatabase {
                     MissionResult refused = refusal(mission, before);
                     if (refused == MissionResult.DONE) {
                         row.store(before.accept(mission));
+                        row.setBase(null);
                         MissionTables.markTracked(rows, mission);
                     }
                     return new Answer(refused, MissionTables.progress(rows));

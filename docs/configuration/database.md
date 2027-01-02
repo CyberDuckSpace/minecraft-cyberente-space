@@ -14,18 +14,18 @@ unter dem alten Schlüssel.
 
 | Tabelle | Datenart | Kopiert | Inhalt |
 |---|---|---|---|
-| `space_missions` | `missions` | ja | Fortschritt |
+| `space_missions` | `missions` | ja | Fortschritt, in `base` die Basis, deren Lager die Belohnung bekommt |
 | `space_daily_missions` | `missions` | ja | Tagesmissionen |
 | `space_points` | `missions` | ja | verdiente Punkte und was davon als Space Coins ausgezahlt ist |
 | `space_coin_rewards` | `missions` | ja | Coin-Items, die noch ausstehen |
 | `space_party_missions`, `space_party_workers` | `missions` | – | Mission jeder Party |
-| `space_party_rewards` | `missions` | – | noch nicht abgeholte Anteile |
-| `space_reward_grants` | `missions` | – | herausgegebene Belohnungen, bis sie in der Spielerdatei dieses Servers stehen |
+| `space_party_rewards` | `missions` | – | noch nicht ausgezahlte Anteile |
+| `space_reward_grants` | `missions` | – | herausgegebene Belohnungen, bis sie in der Spielerdatei dieses Servers stehen. Mit `base` liegen die Items schon in `space_storage_deliveries` |
 | `space_hand_ins` | `missions` | – | gezählte Abgaben, bis die Spielerdatei nicht mehr danach fragt |
 | `space_sales`, `space_sale_days` | `missions` | ja | Ankauf |
 | `flags` | `space` | ja | gesetzte Flaggen |
 | `space_storage` | `space` | ja | Lager: eine Zeile je Seite mit Inhalt, Plätzen und Sperre |
-| `space_storage_deliveries` | `space` | ja | Items, die auf Platz im Lager warten |
+| `space_storage_deliveries` | `space` | ja | Items, die ins Lager kommen: Belohnungen und was auf Platz wartet |
 | `space_station_chest` | `space` | ja | Stationskisten: eine Zeile je Seite, sobald sie jemand öffnet |
 | `space_station_chest_log` | `space` | – | ihr Verlauf. Er wird nie gelöscht, im Spiel stehen die letzten 200 Einträge |
 | `space_crates` | `space` | ja | Verladekisten und Frachtboxen |

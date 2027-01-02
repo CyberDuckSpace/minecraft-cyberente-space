@@ -101,6 +101,11 @@ public class SQLMission implements Scoped {
     @Column
     private @Nullable Boolean unlocked;
 
+    /** The base whose storage gets the reward, see {@link PartyReward#base}: where the player has accepted the mission, or handed
+     * something in. {@code null} for rows from before and for what admins give. */
+    @Column(length = 100)
+    private @Nullable String base;
+
     SQLMission(String scope, String playerUuid, String mission) {
         this.scope = scope;
         this.playerUuid = playerUuid;
@@ -118,6 +123,10 @@ public class SQLMission implements Scoped {
                 Boolean.TRUE.equals(this.tracked),
                 this.usedMillis == null ? 0 : this.usedMillis,
                 Boolean.TRUE.equals(this.unlocked));
+    }
+
+    void setBase(@Nullable String base) {
+        this.base = base;
     }
 
     void store(MissionProgress progress) {

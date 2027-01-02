@@ -36,6 +36,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
 
 /** The stations with a storage on this server, and which blocks open it. From any thread. */
 public final class StationBases {
@@ -69,6 +70,17 @@ public final class StationBases {
         return this.directory.sideBaseAt(block).map(StationBases::sideBase).or(() -> of(block.getWorld()));
     }
 
+    /** The same, but only in the buildings and the ground around them: empty out in the world and in the town. */
+    Optional<StationBase> around(Block block) {
+        return this.directory
+                .sideBaseAt(block)
+                .map(StationBases::sideBase)
+                .or(() -> this.zone
+                        .stationAt(block)
+                        .filter(station -> station.site() == null)
+                        .flatMap(station -> of(block.getWorld())));
+    }
+
     /** Their storage belongs to the world and the name. */
     private static StationBase sideBase(OfficialBase base) {
         return new StationBase(idOf(base), base.name());
@@ -98,6 +110,20 @@ public final class StationBases {
         return all().stream().filter(base -> base.id().equals(id)).findFirst().orElseGet(() -> missing(id));
     }
 
+    /** The one an admin means with this name, also a side base nobody has found yet: first one in this world. */
+    Optional<StationBase> named(String name, World here) {
+        return this.directory
+                .find(name, here)
+                .flatMap(base -> base.kind() == OfficialBase.Kind.MAIN
+                        ? of(base.place().getWorld())
+                        : Optional.of(sideBase(base)));
+    }
+
+    /** What can be typed for {@link #named}. */
+    List<String> names() {
+        return this.directory.names();
+    }
+
     /** A base that is not on this server, e.g. because its world is not loaded. */
     StationBase missing(String id) {
         String place = id.substring(id.indexOf(SIDE_BASE) + 1);
@@ -115,7 +141,7 @@ public final class StationBases {
         return several ? this.messages.text("storage.base.of-world", name, world.getName()) : name;
     }
 
-    /** A chest the station was built with; one that a player has put there is just a chest. */
+    /** A chest of any kind the station was built with; one that a player has put there is just a chest. */
     public boolean isStorageChest(Block block) {
         return this.zone.isBuiltOf(block);
     }
@@ -127,5 +153,10 @@ public final class StationBases {
 
     public boolean isInStation(Block block) {
         return this.zone.isProtected(block);
+    }
+
+    /** See {@link StationZone#mayBuild}. */
+    boolean mayBuild(Player player) {
+        return this.zone.mayBuild(player);
     }
 }

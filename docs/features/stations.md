@@ -146,9 +146,13 @@ zum Missionsleiter.
 Jeder Spieler hat in jeder fertigen Station und Nebenbasis ein eigenes Lager (`storage`). Es beginnt mit 27 Plätzen, für Space Coins kommen Reihen bis 54 dazu, danach eine zweite Seite
 ([Preise](../configuration/storage.md#lager)). Wer schon mehr hat, behält es; ist das Geld in Core aus, wächst es nicht.
 
-- **Zugriff:** Die Kisten der Station öffnen das Lager dort, jede Endertruhe im geschützten Bereich die aller Stationen und gefundenen Nebenbasen.
+- **Lagerkisten:** Nur zugeordnete Kisten öffnen das Lager ihrer Basis, zugeordnete Endertruhen die aller Stationen und gefundenen Nebenbasen. Alle anderen sind normale Kisten, auch auf dem
+  Gelände.
+- **Zuordnung:** Was eine Station oder Nebenbasis beim Bau bekommt, ordnet sich selbst zu, auch in Stationen von früher. Weitere ordnen Admins mit `/bases admin chest assign <base>` zu, die leere
+  Kiste im Blick, auch außerhalb der Basis. Abbauen, sprengen oder per Trichter füllen geht nicht, nur Admins mit `/build` bauen sie ab.
 - **Lagerraum:** Neue Stationen haben einen am Eingang. Ältere bekommen einmal zwei Kisten und eine Endertruhe dazu, nur auf freie Plätze; sind alle verbaut, steht es im Log. Eine Kiste mit Inhalt öffnet
-  sich normal, bis sie leer ist; Kisten von Spielern bleiben Kisten.
+  sich normal, bis sie leer ist.
+- **Belohnungen** aus Missionen kommen [direkt hinein](missions.md#belohnung-ins-lager).
 - **Sicherheit:** Jede Änderung steht mit dem Inventar in derselben Spielerdatei und geht dann in die [Datenbank](../configuration/database.md#gut-zu-wissen), ein Absturz wird nachgetragen. Ohne
   Datenbank bleibt das Lager zu. Solange es auf einem Server offen ist, öffnet es kein anderer.
 

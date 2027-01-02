@@ -91,7 +91,7 @@ class PartyDeskTest {
         board.arrive(this.anna);
         board.learn(ANNA, Map.of("crystals", this.started));
         MissionSteps steps = new MissionSteps(this.scheduler, this.messages);
-        new PartyDesk(steps, this.messages, this.rules, board, runs, mock(), mock())
+        new PartyDesk(steps, this.messages, this.rules, board, runs, mock(), mock(), mock())
                 .share(this.anna, this.own, PartyMode.TOGETHER, expected, this.followed::add);
         return board;
     }

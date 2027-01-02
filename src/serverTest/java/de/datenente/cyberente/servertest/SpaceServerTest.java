@@ -480,6 +480,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("station-pads", () -> new PadChecks(this).stations(LOBBY, "test_moon", "test_mars"));
         group("station-storage", () -> {
             new StorageChecks(this).stations("test_moon", "test_mars");
+            new BaseStorageChecks(this).run("test_moon");
             new StationChestChecks(this).stations("test_moon");
         });
         group("bedrock", () -> {

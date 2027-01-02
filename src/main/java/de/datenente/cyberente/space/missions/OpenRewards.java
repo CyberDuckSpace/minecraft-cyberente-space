@@ -24,13 +24,14 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.modes.PlayModeChangeEvent;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 /**
- * Finishes what was open when the player left or the server crashed: {@link RewardGrant}s that did not arrive and {@link
- * HandIn}s without an answer.
+ * Finishes what was open when the player left or the server crashed: {@link RewardGrant}s that did not arrive, rewards for a
+ * storage and {@link HandIn}s without an answer. The party can have finished a mission without the player as well.
  */
 final class OpenRewards implements Listener {
 
@@ -45,12 +46,17 @@ final class OpenRewards implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         this.handIns.arrive(event.getPlayer());
-        this.rewards.handOutOpen(event.getPlayer());
+        handOut(event.getPlayer());
     }
 
     /** What the party has earned meanwhile. */
     @EventHandler
     public void onChangedMode(PlayModeChangeEvent event) {
-        if (event.getTo().isMain()) this.rewards.handOutOpen(event.getPlayer());
+        if (event.getTo().isMain()) handOut(event.getPlayer());
+    }
+
+    /** One after the other: the marks of the player only keep what was open before. */
+    private void handOut(Player player) {
+        this.rewards.handOutOpen(player, () -> this.rewards.payOpen(player));
     }
 }

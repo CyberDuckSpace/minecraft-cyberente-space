@@ -59,6 +59,7 @@ import de.datenente.cyberente.space.race.RaceModule;
 import de.datenente.cyberente.space.shop.FlagShop;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.storage.StorageConfig;
+import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.cable.CableCars;
@@ -212,6 +213,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         tradeSetup.bank();
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
         this.shop = shopModule;
+        StorageModule storage = tradeSetup.storage(pads, bases, StorageConfig.load(config, dataDirectory, getLogger()));
         MissionSetup missionSetup = new MissionSetup(context, moon, gear, batteries.power());
         MissionModule missionModule = missionSetup.missions(
                 pads,
@@ -223,7 +225,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 upgrades,
                 vehicleModule,
                 townSetup.goods(),
-                markers);
+                markers,
+                storage.rewards());
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(
@@ -234,12 +237,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 moon.zone(),
                 gear.hitRules(),
                 new LaserBolts(this, taskScheduler, shared.getBedrockPacks()));
-        Command auctionCommand = tradeSetup.storage(
-                pads,
-                bases,
-                vehicleModule,
-                missionSetup.heavyObjects(),
-                StorageConfig.load(config, dataDirectory, getLogger()));
+        Command auctionCommand = tradeSetup.auction(vehicleModule, missionSetup.heavyObjects());
         RaceModule raceModule = tradeSetup.races(vehicleModule, games, gear.pack()::hasGames);
         this.races = raceModule;
         games.start();
@@ -264,7 +262,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         commands.register(List.of(
                 vehicleModule.command(),
                 missionModule.command(),
-                bases.command(baseActions),
+                bases.command(baseActions, storage.chestAdmin()),
                 shopModule.command(),
                 suitSetup.command(),
                 auctionCommand,

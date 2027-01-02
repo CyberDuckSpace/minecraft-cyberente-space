@@ -73,6 +73,7 @@ import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.storage.RewardStorage;
 import de.datenente.cyberente.space.vehicles.Freighters;
 import de.datenente.cyberente.space.vehicles.RescueShips;
 import java.time.Clock;
@@ -147,8 +148,17 @@ public final class MissionModule {
     private final List<RescueShips.Guests> rescued;
     private final GearKeeper gear;
 
-    /** @param shop sells what missions need */
-    public MissionModule(Services services, Planets planets, Heavy heavy, DefeatTask.Weapons weapons, ToolShop shop) {
+    /**
+     * @param shop sells what missions need
+     * @param storage gets the items of the rewards
+     */
+    public MissionModule(
+            Services services,
+            Planets planets,
+            Heavy heavy,
+            DefeatTask.Weapons weapons,
+            ToolShop shop,
+            RewardStorage storage) {
         this.services = services;
         this.heavy = heavy;
         this.weapons = weapons;
@@ -174,12 +184,14 @@ public final class MissionModule {
         Clock clock = Clock.systemDefaultZone();
         String scope = services.core().getCoreConfig().getDataScopes().key(DataKind.MISSIONS);
         String server = services.core().getCoreConfig().getServerId();
-        MissionDatabase database = new MissionDatabase(this.connection, rules, scope, server, clock, events);
+        MissionDatabase database = new MissionDatabase(this.connection, rules, scope, server, clock, events, storage);
         SpaceMode mode = SpaceMode.of(services.core());
         MissionWallet wallet = new MissionWallet(logger, tasks, messages, database, mode::money, mode::coins);
         listen(wallet);
         PartyRuns runs = new PartyRuns(
-                new PartyDatabase(this.connection, rules, scope, server, clock), rules, services.core()::getParties);
+                new PartyDatabase(this.connection, rules, scope, server, clock, storage),
+                rules,
+                services.core()::getParties);
         this.board = new MissionBoard(database, rules, runs, enabled);
         listen(this.board);
         GearKeeper gear = new GearKeeper(tasks, messages, this.board, shop);
@@ -195,8 +207,20 @@ public final class MissionModule {
                 this.leaderPlaces);
         Menus menus = SpaceMenus.missions(services.core(), messages);
         MissionDesk desk = new MissionDesk(
-                logger, tasks, messages, menus, database, rules, wallet, mode, this.board, gear, runs, admin, compass);
-        listen(desk.party());
+                logger,
+                tasks,
+                messages,
+                menus,
+                database,
+                rules,
+                wallet,
+                mode,
+                this.board,
+                gear,
+                runs,
+                admin,
+                compass,
+                storage);
         listen(desk.openRewards());
         parties(desk, database, runs, events);
         LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, services.markers(), this.leaderPlaces);

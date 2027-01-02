@@ -71,6 +71,7 @@ final class TradeSetup {
     private final NpcMarkers markers;
 
     private @Nullable StorageModule storage;
+    private @Nullable StationBases bases;
     private @Nullable StationChestModule stationChest;
 
     TradeSetup(SpaceContext context, Moon moon, NpcMarkers markers) {
@@ -112,13 +113,8 @@ final class TradeSetup {
                 () -> Objects.requireNonNull(this.storage).connection());
     }
 
-    /** The storages of the stations, and what brings items into them; returns {@code /auction}. */
-    Command storage(
-            LandingPads pads,
-            BaseModule smallBases,
-            VehicleModule vehicles,
-            HeavyObjects heavyObjects,
-            StorageConfig limits) {
+    /** The storages of the stations. */
+    StorageModule storage(LandingPads pads, BaseModule smallBases, StorageConfig limits) {
         Features features = this.context.features();
         StationStorage chests = new StationStorage(
                 this.context.logger(),
@@ -129,7 +125,8 @@ final class TradeSetup {
         features.onChange(Feature.STORAGE, on -> {
             if (on) chests.buildMissing();
         });
-        StationBases bases = new StationBases(this.moon.zone(), this.context.messages(), smallBases.directory());
+        StationBases stations = new StationBases(this.moon.zone(), this.context.messages(), smallBases.directory());
+        this.bases = stations;
         List<Class<?>> tables = Stream.of(
                         List.<Class<?>>of(SQLPayout.class),
                         AuctionModule.ENTITIES,
@@ -145,16 +142,18 @@ final class TradeSetup {
                 this.context.scheduler(),
                 this.context.messages(),
                 features,
-                bases,
+                stations,
                 limits,
+                chests::enderChests,
                 tables);
         this.storage = module;
-        return registerTrade(module, bases, vehicles, heavyObjects);
+        return module;
     }
 
-    /** The auction house and the pickup orders. */
-    private Command registerTrade(
-            StorageModule storage, StationBases bases, VehicleModule vehicles, HeavyObjects heavyObjects) {
+    /** What brings items into the storages: the auction house and the pickup orders; returns {@code /auction}. */
+    Command auction(VehicleModule vehicles, HeavyObjects heavyObjects) {
+        StorageModule storage = Objects.requireNonNull(this.storage);
+        StationBases bases = Objects.requireNonNull(this.bases);
         CyberEnteCore core = this.context.core();
         AuctionConfig config = AuctionConfig.load(this.context.folder(), this.context.logger());
         Cashier cashier = new Cashier(payouts(storage), SpaceMode.of(core)::money);

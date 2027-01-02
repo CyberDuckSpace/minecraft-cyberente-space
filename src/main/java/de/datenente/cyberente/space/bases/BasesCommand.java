@@ -38,16 +38,25 @@ public final class BasesCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.bases";
 
+    public static final String ADMIN_PERMISSION = "cyberente.bases.admin";
+
+    /** No base is called like that. */
+    private static final String ADMIN = "admin";
+
     static final String NAME = "bases";
     private static final String SHORT_NAME = "base";
     private static final String BASE = "base";
 
     private final BaseActions actions;
+    private final BaseAdmin admin;
+    private final Messages messages;
 
-    BasesCommand(BaseActions actions, Messages messages) {
+    BasesCommand(BaseActions actions, BaseAdmin admin, Messages messages) {
         super(NAME, messages.raw("command.bases.about"), messages.raw("command.bases.menu.usage"), List.of(SHORT_NAME));
         this.setPermission(PERMISSION);
         this.actions = actions;
+        this.admin = admin;
+        this.messages = messages;
     }
 
     @Override
@@ -60,13 +69,17 @@ public final class BasesCommand extends Command implements TreeCommand {
         }
         List<String> words = List.of(args);
         String base = words.getFirst();
-        this.actions.run(sender, base, words.subList(1, words.size()));
+        List<String> more = words.subList(1, words.size());
+        if (!base.equals(ADMIN)) this.actions.run(sender, base, more);
+        else if (sender.hasPermission(ADMIN_PERMISSION)) this.admin.run(sender, more);
+        else this.messages.send(sender, "common.no-permission");
         return true;
     }
 
-    /** One text, as the words depend on the base before them. */
+    /** For players one text, as the words depend on the base before them. */
     @Override
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
+        root.then(nodes.literal(ADMIN, ADMIN_PERMISSION).then(this.admin.arguments(nodes)));
         root.then(nodes.text(BASE, this.actions::suggestions));
     }
 }

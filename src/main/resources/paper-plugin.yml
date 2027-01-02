@@ -50,6 +50,9 @@ permissions:
   cyberente.bases:
     description: Erlaubt /bases (/base) - Basen mit Menü, Koordinaten und Kompass dorthin.
     default: true
+  cyberente.bases.admin:
+    description: Erlaubt /bases admin - bestimmen, welche Kisten das Lager einer Basis öffnen.
+    default: op
   cyberente.missions:
     description: Erlaubt /mission (/mis) - eigener Fortschritt.
     default: true

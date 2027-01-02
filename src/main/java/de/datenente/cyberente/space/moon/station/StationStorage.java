@@ -46,6 +46,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 
 /**
  * Puts the {@link StorageCorner} into finished stations from before, once per world and only where nothing stands. Those with
@@ -116,6 +117,14 @@ public final class StationStorage {
                 });
     }
 
+    /** Where the ender chest of a station from before can stand, whatever is there now. On the global region. */
+    public List<Block> enderChests(World world) {
+        return job(world).stream()
+                .flatMap(job -> job.corner().enderChests().stream().map(job::inWorld))
+                .map(pos -> world.getBlockAt(pos.x(), pos.y(), pos.z()))
+                .toList();
+    }
+
     private Optional<Job> job(World world) {
         if (LandingPads.isMars(world)) {
             return old(this.pads.entry(world)).map(entry -> new Job(world, entry, StorageCorner.MARS));
@@ -139,8 +148,10 @@ public final class StationStorage {
         boolean hasEnderChest = job.corner().enderChests().stream()
                 .anyMatch(pos -> missing.containsKey(pos) || type(snapshots, job.inWorld(pos)) == Material.ENDER_CHEST);
         if (!hasEnderChest) {
-            this.logger.warning("No place for the ender chest in the station in world "
-                    + job.world().getName() + ": players have built there. An admin can put one there with /build");
+            this.logger.warning(
+                    "No place for the ender chest in the station in world "
+                            + job.world().getName()
+                            + ": players have built there. An admin can put one there with /build and assign it with /bases admin chest");
         }
         if (placements.isEmpty()) return CompletableFuture.completedFuture(null);
         this.logger.info("Adding the storage chests to the station in world "

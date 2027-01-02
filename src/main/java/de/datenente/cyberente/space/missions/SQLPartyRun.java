@@ -105,6 +105,10 @@ public class SQLPartyRun implements Scoped {
     @Column(length = 36)
     private @Nullable String ownerUuid;
 
+    /** See {@link SQLMission#getBase}. {@code null} for rows from before. */
+    @Column(length = 100)
+    private @Nullable String base;
+
     @Column(nullable = false)
     private int version;
 
@@ -114,7 +118,7 @@ public class SQLPartyRun implements Scoped {
     }
 
     /** Takes the place of the one before. */
-    void start(String newMission, int newStage, PartyMode newMode, @Nullable UUID daily) {
+    void start(String newMission, int newStage, PartyMode newMode, @Nullable UUID daily, @Nullable String newBase) {
         this.runUuid = UUID.randomUUID().toString();
         this.mission = newMission;
         this.stage = newStage;
@@ -126,6 +130,7 @@ public class SQLPartyRun implements Scoped {
         this.usedMillis = 0L;
         this.originSeed = null;
         this.ownerUuid = null;
+        this.base = newBase;
         this.version++;
     }
 

@@ -5,7 +5,7 @@
 **Missionsleiter:** Luna (Mondstation), Gaia (Erdstation), Ares (Marsstation), Silva ([Verdania](worlds.md#verdania)), Orion (Space Station, neben dem Spawn), Mathilde (vor dem Rathaus von
 [Quakenburg](duck-town.md#missionen)). Rechtsklick öffnet ihre Missionen, `/mission` die angenommenen.
 
-Eine Mission hat drei Stufen, die letzte geht beliebig oft. Belohnung sind Items, Erfahrung und Space Coins; auszahlen kann sie jeder Missionsleiter. Fortschritt gilt
+Eine Mission hat drei Stufen, die letzte geht beliebig oft. Belohnung sind Items, Erfahrung und Space Coins ([Auszahlung](#belohnung-ins-lager)). Fortschritt gilt
 [je Server](../configuration/database.md#daten-je-server) oder Gruppe von `missions`.
 
 ## Alle Missionen
@@ -61,6 +61,16 @@ Eine Mission hat drei Stufen, die letzte geht beliebig oft. Belohnung sind Items
 - **Coin-Item:** Die letzte Stufe gibt zusätzlich Space Coins als Item. Sind Coin-Items in Core aus, geht das Geld aufs Konto. **Sternpunkte** aus älteren Versionen werden 1:1 zu Space Coins.
 - **Absturz oder Datenbank weg:** Belohnung und Abgabe zählen genau einmal. Was fehlt, kommt beim nächsten Betreten dieses Servers; nicht gezählte Items kommen zurück
   ([Tabellen](../configuration/database.md)).
+
+### Belohnung ins Lager
+
+Mit `storage` gibt es die Belohnung sofort, ohne Rückweg:
+
+- **Items** liegen im eigenen [Lager](stations.md#lager): bei einer Abgabe in der Basis, in der man abgibt, sonst dort, wo man angenommen hat. Der Chat nennt die Basis.
+- **Coins und Erfahrung** kommen direkt, das Coin-Item der letzten Stufe wie immer ins Inventar.
+- **Lager voll:** Der Rest wartet dort und rückt nach, sobald Platz ist.
+- **Party:** Jeder findet seinen Anteil im eigenen Lager. Wer offline ist, bekommt ihn beim nächsten Betreten.
+- **Ohne Lager** zahlt jeder Missionsleiter aus: wenn `storage` aus oder die Datenbank weg ist, in Quakenburg und in der Space Station, bei Missionen von Admins und bei vor dem Update angenommenen.
 
 ### Scheitern
 
@@ -138,7 +148,8 @@ Planeten oder offline ist.
 - **Scheitern:** Scheitert sie bei einem, dann bei allen. Wer noch daran arbeitete, hat danach die Pause.
 - **Beitreten** beendet die eigene laufende Mission, vorher kommt eine Warnung. Andere eigene ruhen, solange die Party eine hat.
 - **Verlassen:** Wer geht, hinausgeworfen wird oder zu lange offline ist, hat die Mission nicht mehr. Die anderen machen weiter, auch ohne den Leiter. Löst sich die Party auf, endet sie.
-- **Belohnung:** Coins kommen beim nächsten Missionsleiter oder beim nächsten Betreten, Items und Erfahrung bei jedem Missionsleiter, auch wenn man beim Abschluss offline war. Für die Level
+- **Belohnung:** Jeder bekommt seinen Anteil [ins eigene Lager](#belohnung-ins-lager), auch wenn er beim Abschluss offline war. Ohne Lager kommen Coins beim nächsten Missionsleiter oder beim
+  nächsten Betreten, Items und Erfahrung bei jedem Missionsleiter. Für die Level
   zählt die Stufe bei allen, die die Mission freigeschaltet haben. Doppelte Coins bekommt nur, wessen Tagesmission es ist, auf den eigenen Anteil.
 - **Unterwegs:** Gegner, Kühe und Gefangene bleiben, solange einer der Party in der Nähe ist. Gefangene folgen dem, der sie zuletzt angeklickt hat. Fracht und Datenspeicher kann jeder abgeben,
   wenn ihr gemeinsam zählt.
