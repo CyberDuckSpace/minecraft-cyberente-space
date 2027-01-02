@@ -329,6 +329,11 @@ final class TutorialRun implements Consumer<TaskHandle> {
     // endregion
 
     // region From outside
+    /** What he has to do right now. */
+    Optional<TutorialTask> task() {
+        return this.talk == null ? Optional.empty() : this.talk.task();
+    }
+
     /** Goes on with the next stop, unless he has left this one in the meantime. */
     boolean skip(TutorialStop stop) {
         if (stop() != stop) return false;

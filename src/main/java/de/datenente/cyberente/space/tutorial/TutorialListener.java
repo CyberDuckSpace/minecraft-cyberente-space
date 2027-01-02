@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.missions.gear.OwnInventory;
 import de.datenente.cyberente.space.tour.TourQuestions;
 import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
@@ -39,11 +40,13 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -95,7 +98,7 @@ final class TutorialListener implements Listener {
     }
 
     private void arrive(Player player, boolean isNew) {
-        SuitTask.takeBack(player);
+        LentItems.takeBack(player);
         boolean isInterrupted = BeforeTutorial.isAway(player);
         if (isInterrupted) this.tutorials.bringBack(player);
         this.pack.catchUp(player);
@@ -137,7 +140,7 @@ final class TutorialListener implements Listener {
     /** Before the death skull of CyberEnte takes the drops. */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onDeath(PlayerDeathEvent event) {
-        GearSweep.sweep(event.getDrops(), SuitTask.RUN::equals);
+        GearSweep.sweep(event.getDrops(), LentItems.RUN::equals);
         this.tutorials.interrupt(event.getEntity());
         this.tutorials.release(event.getEntity());
     }
@@ -168,13 +171,34 @@ final class TutorialListener implements Listener {
      */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onInteract(PlayerInteractEntityEvent event) {
+        if (isTask(event.getPlayer(), event.getRightClicked(), event)) return;
         boolean isClick = takes(event.getPlayer(), event.getRightClicked(), event);
         if (isClick && event.getHand() == EquipmentSlot.HAND) this.questions.clicked(event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onAttack(PrePlayerAttackEntityEvent event) {
+        if (isTask(event.getPlayer(), event.getAttacked(), event)) return;
         if (takes(event.getPlayer(), event.getAttacked(), event)) this.questions.hit(event.getPlayer());
+    }
+
+    private boolean isTask(Player player, Entity clicked, Cancellable event) {
+        if (task(player).filter(task -> task.click(clicked)).isEmpty()) return false;
+        event.setCancelled(true);
+        return true;
+    }
+
+    private Optional<TutorialTask> task(Player player) {
+        return this.tutorials.of(player).flatMap(TutorialRun::task);
+    }
+
+    /** Also in the air, where the event is cancelled from the start. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onUse(PlayerInteractEvent event) {
+        if (event.getAction() == Action.PHYSICAL || event.getItem() == null || !LentItems.isLent(event.getItem()))
+            return;
+        event.setCancelled(true);
+        if (event.getHand() == EquipmentSlot.HAND) task(event.getPlayer()).ifPresent(TutorialTask::useLent);
     }
 
     private boolean takes(Player player, Entity clicked, Cancellable event) {
@@ -184,20 +208,20 @@ final class TutorialListener implements Listener {
     }
     // endregion
 
-    // region Lent suit
+    // region Lent things
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
-        if (SuitTask.isLent(event.getItemDrop().getItemStack())) event.setCancelled(true);
+        if (LentItems.isLent(event.getItemDrop().getItemStack())) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onClick(InventoryClickEvent event) {
-        if (OwnInventory.isLeft(event, SuitTask::isLent)) event.setCancelled(true);
+        if (OwnInventory.isLeft(event, LentItems::isLent)) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onDrag(InventoryDragEvent event) {
-        if (OwnInventory.isLeft(event, SuitTask::isLent)) event.setCancelled(true);
+        if (OwnInventory.isLeft(event, LentItems::isLent)) event.setCancelled(true);
     }
     // endregion
 }

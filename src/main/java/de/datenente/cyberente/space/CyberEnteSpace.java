@@ -331,7 +331,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 SpaceMode.of(shared),
                 new SuitItems(messages, suitSetup.rules()),
                 vehicleModule.lentCars(),
-                missionModule));
+                missionModule,
+                townSetup::hideDuck));
         this.tutorial = tutorialModule;
         Command worldsCommand = worlds.management(flagModule::removeWorld);
         Command sidebarCommand = extraSetup.sidebars(missionModule.board());

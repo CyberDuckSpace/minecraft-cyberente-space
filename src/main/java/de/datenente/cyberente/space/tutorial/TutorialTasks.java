@@ -23,27 +23,58 @@
  */
 package de.datenente.cyberente.space.tutorial;
 
+import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.guns.LaserGun;
+import de.datenente.cyberente.space.mining.MiningLaser;
 import de.datenente.cyberente.space.suit.SuitItems;
+import de.datenente.cyberente.space.tools.HandTool;
+import de.datenente.cyberente.space.tutorial.BlockTask.Work;
 import de.datenente.cyberente.space.vehicles.car.LentCars;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
+import org.jspecify.annotations.Nullable;
 
 /** Gives players their {@link TutorialTask}s. */
 final class TutorialTasks {
 
+    private final Plugin plugin;
     private final TaskScheduler scheduler;
     private final SuitItems suits;
     private final LentCars cars;
+    private final DuckTask.Hider ducks;
+    private final Supplier<ItemStack> drill;
+    private final Supplier<ItemStack> weapon;
     private final Set<Integer> takenLots = ConcurrentHashMap.newKeySet();
 
-    TutorialTasks(TaskScheduler scheduler, SuitItems suits, LentCars cars) {
+    TutorialTasks(
+            Plugin plugin,
+            TaskScheduler scheduler,
+            Messages messages,
+            SuitItems suits,
+            LentCars cars,
+            DuckTask.Hider ducks) {
+        this.plugin = plugin;
         this.scheduler = scheduler;
         this.suits = suits;
         this.cars = cars;
+        this.ducks = ducks;
+        this.drill = () -> lookOf(new MiningLaser(messages), MiningLaser.ID);
+        this.weapon = () -> lookOf(new LaserGun(messages), LaserGun.ID);
+    }
+
+    /** Without what makes it work: nobody can shoot or mine with it. */
+    private static ItemStack lookOf(HandTool tool, String id) {
+        ItemStack item = tool.create();
+        item.editPersistentDataContainer(data -> data.remove(SpaceKeys.of(id)));
+        return item;
     }
 
     /** Empty if he cannot do it at the moment. On his thread. */
@@ -52,6 +83,14 @@ final class TutorialTasks {
             case MENU -> Optional.of(new MenuTask());
             case SUIT -> SuitTask.begin(player, this.suits);
             case RIDE -> RideTask.begin(player, lobby, this.scheduler, this.cars, this.takenLots);
+            case CRYSTAL -> block(player, lobby, Work.MINE, this.drill);
+            case TARGETS -> block(player, lobby, Work.SHOOT, this.weapon);
+            case DUCK -> Optional.of(DuckTask.begin(player, lobby, this.scheduler, this.ducks));
+            case PLANTS -> block(player, lobby, Work.COLLECT, null);
         };
+    }
+
+    private Optional<TutorialTask> block(Player player, World lobby, Work work, @Nullable Supplier<ItemStack> tool) {
+        return BlockTask.begin(this.plugin, this.scheduler, player, lobby, work, tool);
     }
 }

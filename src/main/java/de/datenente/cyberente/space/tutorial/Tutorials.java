@@ -214,7 +214,7 @@ final class Tutorials implements Tours<TutorialStop> {
     /** @param onFinished what comes before he is brought back */
     private void ended(Player player, TutorialRun.End how, Runnable onFinished) {
         this.runs.remove(player.getUniqueId());
-        SuitTask.takeBack(player);
+        LentItems.takeBack(player);
         switch (how) {
             case FINISHED -> {
                 onFinished.run();
@@ -264,7 +264,7 @@ final class Tutorials implements Tours<TutorialStop> {
     void interrupt(Player player) {
         TutorialRun run = this.runs.remove(player.getUniqueId());
         if (run != null) run.abandon();
-        SuitTask.takeBack(player);
+        LentItems.takeBack(player);
         BeforeTutorial.land(player);
     }
 

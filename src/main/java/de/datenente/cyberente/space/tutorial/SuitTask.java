@@ -23,8 +23,6 @@
  */
 package de.datenente.cyberente.space.tutorial;
 
-import de.datenente.cyberente.space.missions.gear.Gear;
-import de.datenente.cyberente.space.missions.gear.GearSweep;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitMaterial;
 import de.datenente.cyberente.space.suit.SuitPiece;
@@ -33,10 +31,8 @@ import java.util.Optional;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-/** Puts on a space suit, which is only lent: it vanishes at the end of the tutorial, see {@link #takeBack}. */
+/** Puts on a space suit, which is only lent: it vanishes at the end of the tutorial, see {@link LentItems}. */
 final class SuitTask implements TutorialTask {
-
-    static final String RUN = Gear.outsideRun("tutorial");
 
     private final Player player;
 
@@ -54,7 +50,7 @@ final class SuitTask implements TutorialTask {
                 .allMatch(item -> item == null || item.isEmpty());
         if (!isNaked || room < SuitPiece.values().length) return Optional.empty();
         for (SuitPiece piece : SuitPiece.values()) {
-            player.getInventory().addItem(Gear.lend(suits.create(piece, SuitMaterial.LEATHER), RUN));
+            player.getInventory().addItem(LentItems.lend(suits.create(piece, SuitMaterial.LEATHER)));
         }
         return Optional.of(new SuitTask(player));
     }
@@ -67,15 +63,5 @@ final class SuitTask implements TutorialTask {
     @Override
     public boolean isDone() {
         return Arrays.stream(this.player.getInventory().getArmorContents()).allMatch(SuitItems::isSuit);
-    }
-
-    static boolean isLent(ItemStack item) {
-        return Gear.run(item).filter(RUN::equals).isPresent();
-    }
-
-    /** Whatever he has of it. On his thread. */
-    static void takeBack(Player player) {
-        GearSweep.sweep(player, RUN::equals);
-        GearSweep.sweep(player.getOpenInventory().getTopInventory(), RUN::equals);
     }
 }

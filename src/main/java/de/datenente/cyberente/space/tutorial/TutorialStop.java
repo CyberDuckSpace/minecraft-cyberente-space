@@ -91,7 +91,7 @@ enum TutorialStop implements TourStep {
             TutorialSpot.MOON_MODEL,
             Feature.MOON,
             CameraPath.INTO_THE_BASES,
-            null),
+            TaskKind.CRYSTAL),
     MARS(
             Part.SIDE,
             "mars",
@@ -101,7 +101,7 @@ enum TutorialStop implements TourStep {
             TutorialSpot.MARS_MODEL,
             Feature.MARS,
             null,
-            null),
+            TaskKind.TARGETS),
     EARTH(
             Part.SIDE,
             "earth",
@@ -111,7 +111,7 @@ enum TutorialStop implements TourStep {
             TutorialSpot.EARTH_MODEL,
             Feature.EARTH,
             null,
-            null),
+            TaskKind.DUCK),
     VERDANIA(
             Part.SIDE,
             "verdania",
@@ -121,7 +121,7 @@ enum TutorialStop implements TourStep {
             TutorialSpot.VERDANIA_MODEL,
             Feature.VERDANIA,
             null,
-            null),
+            TaskKind.PLANTS),
     FAREWELL(
             Part.MAIN,
             "farewell",
@@ -144,7 +144,13 @@ enum TutorialStop implements TourStep {
     enum TaskKind {
         MENU,
         SUIT,
-        RIDE
+        RIDE,
+        /** Mines a crystal that only he sees. */
+        CRYSTAL,
+        TARGETS,
+        /** Finds a duck that hides. */
+        DUCK,
+        PLANTS
     }
 
     private final Part part;

@@ -59,6 +59,7 @@ import de.datenente.cyberente.space.town.pond.PondViews;
 import de.datenente.cyberente.space.town.residents.BankCounter;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
 import de.datenente.cyberente.space.town.residents.Ducks;
+import de.datenente.cyberente.space.town.residents.LostDuck;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
 import de.datenente.cyberente.space.town.residents.Residents;
 import de.datenente.cyberente.space.town.residents.RoleActions;
@@ -89,6 +90,8 @@ final class TownSetup {
     private final TownFixtures fixtures;
     private @Nullable InventionModule inventions;
     private @Nullable PondViews boatViews;
+
+    private @Nullable Ducks ducks;
 
     TownSetup(SpaceContext context) {
         this.context = context;
@@ -282,6 +285,7 @@ final class TownSetup {
                         ponds),
                 enabled);
         this.context.listen(ducks);
+        this.ducks = ducks;
         this.inventions = inventions(ducks, viewers, hasModels, cars::companionPlace, quackPower);
         this.context.listen(residents);
         this.context.listen(guide.visitors());
@@ -289,6 +293,11 @@ final class TownSetup {
         residents.start();
         guide.start();
         return guide.extra();
+    }
+
+    /** One that only this player sees, after {@link #residents}. On the region of the place. */
+    Runnable hideDuck(Player seeker, Location place, Runnable onFound) {
+        return LostDuck.hide(Objects.requireNonNull(this.ducks), seeker, place, player -> onFound.run());
     }
 
     private InventionModule inventions(

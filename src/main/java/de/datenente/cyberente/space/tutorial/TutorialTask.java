@@ -23,6 +23,8 @@
  */
 package de.datenente.cyberente.space.tutorial;
 
+import org.bukkit.entity.Entity;
+
 /** Something the player does himself at a stop. On his thread. */
 interface TutorialTask {
 
@@ -30,6 +32,14 @@ interface TutorialTask {
     String textKey();
 
     boolean isDone();
+
+    /** @return whether this belongs to the task: then nothing else happens with the click */
+    default boolean click(Entity clicked) {
+        return false;
+    }
+
+    /** He clicks with something {@link LentItems lent} in his hand. */
+    default void useLent() {}
 
     /** He goes on, or leaves. Called once. */
     default void end() {}

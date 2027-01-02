@@ -47,6 +47,7 @@ import java.util.function.Predicate;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
@@ -62,6 +63,7 @@ public final class TutorialModule {
      * What it needs.
      *
      * @param menus for its questions
+     * @param ducks for what the player has to find
      */
     public record Services(
             JavaPlugin plugin,
@@ -75,7 +77,14 @@ public final class TutorialModule {
             SpaceMode mode,
             SuitItems suits,
             LentCars cars,
-            MissionModule missions) {}
+            MissionModule missions,
+            Ducks ducks) {}
+
+    /** Hides a duck from everybody but one player, on the region of the place. What comes back takes it away. */
+    @FunctionalInterface
+    public interface Ducks {
+        Runnable hide(Player seeker, Location place, Runnable onFound);
+    }
 
     private final Services services;
     private final StarterPack pack;
@@ -106,7 +115,13 @@ public final class TutorialModule {
                         services.scheduler(),
                         messages,
                         services.missions().posts()),
-                new TutorialTasks(services.scheduler(), services.suits(), services.cars()),
+                new TutorialTasks(
+                        services.plugin(),
+                        services.scheduler(),
+                        messages,
+                        services.suits(),
+                        services.cars(),
+                        services.ducks()::hide),
                 new TourMemory<>("tutorial", List.of(TutorialStop.values())),
                 new SeenStops(),
                 enabled);
