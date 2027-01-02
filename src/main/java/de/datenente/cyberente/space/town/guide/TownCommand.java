@@ -48,7 +48,7 @@ public final class TownCommand extends Command implements TreeCommand {
 
     /** @param town whose words it takes */
     public TownCommand(Messages messages, BaseActions bases, BaseExtra town) {
-        super("town", messages.raw("command.bases.about"), messages.raw("command.bases.quakenburg.usage"), List.of());
+        super("town", messages.raw("command.bases.about"), messages.raw("command.bases.town.usage"), List.of());
         this.setPermission(PERMISSION);
         this.bases = bases;
         this.town = town;

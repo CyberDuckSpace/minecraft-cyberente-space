@@ -30,7 +30,7 @@ enum Exit {
     LEFT("race.out.left"),
     /** Dead, in a vehicle, in mid-air, or the teleport failed. */
     NOT_READY("race.out.not-ready"),
-    NO_CAR("race.out.no-car"),
+    NO_VEHICLE("race.out.no-vehicle"),
     /** No gate for too long. */
     IDLE("race.out.idle"),
     /** The others have arrived long ago. */

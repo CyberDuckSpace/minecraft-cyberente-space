@@ -40,10 +40,13 @@ import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.payments.Cashier;
+import de.datenente.cyberente.space.race.room.RaceSettings;
 import de.datenente.cyberente.space.race.room.WaitingRoom;
+import de.datenente.cyberente.space.race.run.Drivers;
 import de.datenente.cyberente.space.race.run.RaceServices;
 import de.datenente.cyberente.space.race.run.RaceVisitors;
 import de.datenente.cyberente.space.race.run.Races;
+import de.datenente.cyberente.space.race.run.TrackGround;
 import de.datenente.cyberente.space.race.times.RaceTimes;
 import de.datenente.cyberente.space.race.times.SQLRaceTime;
 import de.datenente.cyberente.space.race.times.TimesBoard;
@@ -96,8 +99,9 @@ public final class RaceModule {
     private final BooleanSupplier enabled;
     private final RaceWorld world;
     private final RaceTimes times;
-    private final Races races;
-    private final WaitingRoom waiting;
+    private final RaceServices shared;
+    private final Races<RaceSettings> races;
+    private final WaitingRoom<RaceSettings> waiting;
     private final Command command;
 
     public RaceModule(Services services, Stakes stakes, Cashier cashier, LentCars cars) {
@@ -116,17 +120,10 @@ public final class RaceModule {
                         .openShared(core.getCoreConfig().getSharedDatabase(), services.plugin(), SQLRaceTime.class),
                 core.getCoreConfig().getDataScopes().key(DataKind.SPACE));
         WayHome home = new WayHome(logger, scheduler, services.spawn());
-        this.races = new Races(new RaceServices(
-                logger,
-                scheduler,
-                messages,
-                cars,
-                new TrackYard(logger, scheduler, this.world::world),
-                home,
-                services.fade(),
-                stakes,
-                cashier,
-                this.times));
+        this.shared = new RaceServices(
+                logger, scheduler, messages, cars, new Drivers(), home, services.fade(), stakes, cashier, this.times);
+        this.races = new Races<>(
+                this.shared, TrackGround.in(scheduler, new TrackYard(logger, scheduler, this.world::world)));
         listen(new RaceRules(services.buildMode()));
         RaceVisitors visitors = new RaceVisitors(
                 scheduler,
@@ -136,14 +133,15 @@ public final class RaceModule {
                 () -> this.world.world().isPresent());
         listen(visitors);
         visitors.start();
-        this.waiting = new WaitingRoom(
+        this.waiting = new WaitingRoom<>(
                 scheduler,
                 messages,
                 this.races,
                 player -> core.getParties().flatMap(parties -> parties.of(player)),
                 cashier,
                 SpaceMode.of(core),
-                Clock.systemUTC());
+                Clock.systemUTC(),
+                TrackGround.COMMAND);
         listen(this.waiting);
         this.waiting.start();
         TimesBoard board = new TimesBoard(messages, this.times, List.of(Course.values()));
@@ -220,6 +218,11 @@ public final class RaceModule {
     /** Of these races and of everything else with laps, also while the races are switched off. */
     public RaceTimes times() {
         return this.times;
+    }
+
+    /** For races somewhere else, also while these are switched off: nobody is in two at once. */
+    public RaceServices shared() {
+        return this.shared;
     }
 
     /** The server stops: stakes that are still in a pot go back at the next start, and everybody comes home when they join. */

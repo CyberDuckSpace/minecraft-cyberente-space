@@ -35,14 +35,28 @@ import java.util.Map;
  * @param blocks block data strings, without air
  * @param gates in the order they are passed, the first one is start and finish
  * @param grid where the cars start, the best place first
+ * @param isOpen there is no road, only gates: everybody goes their own way from one to the next, and the clock of the first lap
+ *     starts at the line
  */
 public record Track(
-        TrackPlan plan,
         Centerline line,
         double halfWidth,
         Map<BlockPos, String> blocks,
         List<Gate> gates,
-        List<Spot> grid) {
+        List<Spot> grid,
+        boolean isOpen) {
+
+    Track(Centerline line, double halfWidth, Map<BlockPos, String> blocks, List<Gate> gates, List<Spot> grid) {
+        this(line, halfWidth, blocks, gates, grid, false);
+    }
+
+    /** A course without a road, from gate to gate and back to the first one. */
+    public static Track open(List<Gate> gates, List<Spot> grid) {
+        List<Point> middles = gates.stream().map(gate -> gate.spot().at()).toList();
+        double halfWidth = gates.stream().mapToDouble(Gate::halfWidth).max().orElseThrow();
+        // Where a gate is on the line does not matter without a road
+        return new Track(Centerline.through(middles), halfWidth, Map.of(), List.copyOf(gates), grid, true);
+    }
 
     /** Further away from the middle of the road nobody is on it any more. */
     public double edge() {

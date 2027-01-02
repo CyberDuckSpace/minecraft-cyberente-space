@@ -29,12 +29,12 @@ import de.datenente.cyberente.preferences.SettingStore;
 import de.datenente.cyberente.space.bases.BaseExtra;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.town.TownPlace;
+import de.datenente.cyberente.space.town.pond.PondRaces;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
 import de.datenente.cyberente.space.town.residents.Residents;
 import de.datenente.cyberente.space.town.residents.RoleActions;
-import de.datenente.cyberente.space.town.times.PondTimes;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -59,7 +59,7 @@ public final class GuideModule {
             SettingStore settings,
             NpcViewers viewers,
             Function<World, Optional<TownPlace>> towns,
-            PondTimes times) {}
+            PondRaces ponds) {}
 
     private final TownVisitors visitors;
     private final BaseExtra extra;
@@ -72,11 +72,11 @@ public final class GuideModule {
                 new TourGuide(services.ducks(), services.residents(), messages, speech, services.towns(), enabled);
         services.settings().add(GuideMenu.GREETS);
         GuideMenu menu = new GuideMenu(
-                services.menus(), messages, services.settings(), services.viewers(), speech, tours, services.times());
+                services.menus(), messages, services.settings(), services.viewers(), speech, tours, services.ponds());
         services.actions().set(ResidentRole.GUIDE, menu::open);
         this.visitors =
                 new TownVisitors(services.ducks().scheduler(), services.towns(), enabled, menu::greet, tours::forget);
-        this.extra = new TownExtra(messages, menu, tours);
+        this.extra = new TownExtra(messages, menu, tours, services.ponds());
     }
 
     public void start() {

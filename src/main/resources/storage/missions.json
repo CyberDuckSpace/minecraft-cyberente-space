@@ -466,7 +466,7 @@
     {
       "id": "quakenburg_race",
       "name": "Teichrennen",
-      "description": "Am Steg wartet ein Boot. Fahr der Reihe nach durch alle Tore, bevor die Zeit um ist.",
+      "description": "Am Steg wartet ein Entenboot. Fahr durch alle Tore, hin und zurück, bevor die Zeit um ist.",
       "leader": "mathilde",
       "type": "transport",
       "requires": { "level": 2 },

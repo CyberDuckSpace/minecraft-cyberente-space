@@ -63,6 +63,8 @@
 | `/bases admin warp <base> [off]` | `/base admin warp` | Warp an deine Stelle, oder keiner | `cyberente.bases.admin` | OP |
 | `/bases admin delete <base> [confirm]` | `/base admin delete` | Löscht die Basis, nicht ihre Blöcke | `cyberente.bases.admin` | OP |
 | `/bases quakenburg tour` | `/base quakenburg tour` | Startet Fridolins Führung, nur in der Stadt. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
+| `/bases quakenburg race` | `/base quakenburg race` | Öffnet das Teichrennen: allein auf Zeit, Rennen erstellen, offene Rennen, Bestzeiten. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
+| `/bases quakenburg race join <player>\|leave\|reset` | – | Kommt in den Warteraum eines Rennens, verlässt Warteraum oder Rennen, oder setzt dich zurück zum letzten Tor | `cyberente.bases`, `cyberente.town` | alle |
 | `/bases quakenburg guide on\|off` | `/base quakenburg guide` | Ob Fridolin dich grüßt, wenn du in die Stadt kommst. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
 | `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |
 | `/flag item <design> [größe] [anzahl]` | `/flags` | Gibt dir Flaggen-Items. Größe: `klein`, `mittel` (Standard), `gross`, eine Länge in Blöcken (`4`, `2,5`) oder Länge × Höhe (`4x2`), siehe [Flaggen](features/flags.md#setzen-und-entfernen) | `cyberente.flag` | alle |

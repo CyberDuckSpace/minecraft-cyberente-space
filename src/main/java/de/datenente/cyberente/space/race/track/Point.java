@@ -31,7 +31,7 @@ public record Point(double x, double z) {
     }
 
     /** Further along a direction, {@code side} blocks to its right. */
-    Point ahead(double heading, double distance, double side) {
+    public Point ahead(double heading, double distance, double side) {
         double cos = Math.cos(heading);
         double sin = Math.sin(heading);
         return plus(cos * distance - sin * side, sin * distance + cos * side);
@@ -42,7 +42,7 @@ public record Point(double x, double z) {
     }
 
     /** The direction to another point in radians: 0 is east (+x), a quarter turn is south (+z). */
-    double headingTo(Point other) {
+    public double headingTo(Point other) {
         return Math.atan2(other.z - this.z, other.x - this.x);
     }
 }

@@ -40,8 +40,11 @@ import de.datenente.cyberente.space.missions.MissionStage;
 import de.datenente.cyberente.space.missions.MissionTask;
 import de.datenente.cyberente.space.missions.TaskSettings;
 import de.datenente.cyberente.space.missions.Way;
+import de.datenente.cyberente.space.moon.station.BlockPos;
+import de.datenente.cyberente.space.race.track.Spot;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
+import de.datenente.cyberente.space.town.pond.PondCourse;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -133,7 +136,7 @@ class TownTaskTest {
         RaceTask.Start start = this.race.start(this.town.world).orElseThrow();
         assertEquals(new Location(this.town.world, 100.5, 71, 205.5), start.jetty());
         assertEquals(new Location(this.town.world, 100.5, 71, 203.5), start.water());
-        assertEquals(2, start.course().gates().size());
+        assertEquals(4, start.pond().course().track().gates().size());
     }
 
     /** What the missions need of the town that is really built. */
@@ -149,8 +152,14 @@ class TownTaskTest {
         assertEquals(3, layout.spots(TownLayout.Kind.REPAIR).size());
 
         RaceTask.Start start = this.race.start(this.town.world).orElseThrow();
-        assertEquals(4, start.course().gates().size());
-        double seconds = start.course().limitMillis(0) / 1000.0;
+        PondCourse course = start.pond().course();
+        assertEquals(6, course.track().gates().size());
+        for (Spot place : course.track().grid()) {
+            BlockPos block = new BlockPos((int) Math.floor(place.at().x()), 0, (int)
+                    Math.floor(place.at().z()));
+            assertEquals("water", TownBlueprint.create().blocks().get(block), "a boat on land: " + place);
+        }
+        double seconds = course.limitMillis(0) / 1000.0;
         assertTrue(seconds > 20 && seconds < 40, seconds + " s");
     }
 

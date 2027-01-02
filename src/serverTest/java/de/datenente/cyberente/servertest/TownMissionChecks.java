@@ -39,24 +39,20 @@ import de.datenente.cyberente.space.town.TownFixtures;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
-import io.papermc.paper.entity.TeleportFlag;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.entity.Boat;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
-import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -301,48 +297,15 @@ final class TownMissionChecks {
         this.server.space("disable free_missions");
     }
 
-    /** Through all gates in one go: faster than anybody can row, but the way is the same. */
     private void race(TestPlayer guest) throws Exception {
         accept(guest, RACE);
         Assignment step = step(guest);
         Location jetty = spot("jetty_1");
         guest.teleport(jetty);
-        eventually(() -> boat(jetty).isPresent(), "no boat");
-        Boat boat = boat(jetty).orElseThrow();
-        // Long enough to reach the ground if it sinks
-        Thread.sleep(2000);
-        double surface = place(this.layout.spot("swim_1").orElseThrow().feet()).getY() + 0.5;
-        isTrue(this.server.at(jetty, () -> boat.getLocation().getY()) > surface, "it sinks");
-        Location berth = this.server.at(jetty, boat::getLocation);
-        Location first = middle(this.layout.spots(TownLayout.Kind.BUOY), 1);
-        float away = first.subtract(berth)
-                .toVector()
-                .setY(0)
-                .angle(berth.getDirection().setY(0));
-        isTrue(away < 0.1, "it does not look at the first gate but " + berth.getYaw());
-        this.server.at(jetty, () -> {
-            isTrue(!boat.isPersistent(), "it is saved");
-            isTrue(boat.addPassenger(guest.player()), "it is locked");
-            return true;
-        });
-        List<TownLayout.Spot> buoys = this.layout.spots(TownLayout.Kind.BUOY);
-        for (int i = 1; i < buoys.size(); i += 2) {
-            Location gate = middle(buoys, i);
-            // The way there leads past the other gates
-            for (int side : new int[] {-1, 1}) drive(guest, boat, gate.clone().add(side * (i < 6 ? 1.5 : -1.5), 0, 0));
-        }
+        new PondRaceChecks(this.server, this.earth, this.middle).lap(guest, jetty);
         counted(guest, step);
-        eventually(() -> !boat.isValid(), "the boat stays");
-        isTrue(guest.act(() -> guest.player().getVehicle()) == null, "still in it");
         eventually(() -> guest.act(guest::chat).contains("neue Bestzeit"), "no best time");
         BaseChecks.patiently(() -> board(jetty).contains("TownGuest"), "it is not on the board");
-    }
-
-    /** Of the gate between a buoy and the one before. */
-    private Location middle(List<TownLayout.Spot> buoys, int second) {
-        Location sum =
-                place(buoys.get(second - 1).feet()).add(place(buoys.get(second).feet()));
-        return new Location(this.earth, sum.getX() / 2, sum.getY() / 2 + 1, sum.getZ() / 2);
     }
 
     private String board(Location jetty) throws Exception {
@@ -353,19 +316,6 @@ final class TownMissionChecks {
                         .map(TextDisplay::text)
                         .map(PlainTextComponentSerializer.plainText()::serialize)
                         .collect(Collectors.joining()));
-    }
-
-    private Optional<Boat> boat(Location place) throws Exception {
-        return this.server.at(
-                place, () -> SpaceServerTest.nearby(place, Boat.class).stream().findFirst());
-    }
-
-    private void drive(TestPlayer guest, Boat boat, Location place) throws Exception {
-        CompletableFuture<Boolean> moved = guest.act(() -> boat.teleportAsync(
-                place, PlayerTeleportEvent.TeleportCause.PLUGIN, TeleportFlag.EntityState.RETAIN_PASSENGERS));
-        isTrue(await(moved), "stuck at " + place.toVector());
-        // It looks where it is on every tick
-        Thread.sleep(200);
     }
 
     /** Four rewards are due, one for each visit. */

@@ -73,7 +73,7 @@ macht aus einem Ort des `TownLayout` eine Stelle in der Welt. Mittelpunkt und Bo
 | `TOUR` | Halt der Führung, in ihrer Reihenfolge | `tour_<ort>` | ja |
 | `REPAIR` | vor etwas, das kaputtgehen kann | `repair_clock`, `repair_pump`, `repair_crane` | ja |
 | `HIDE` | Versteck, für Spieler zu Fuß erreichbar | `hide_<n>` | nein |
-| `BUOY` | Boje; je zwei in der Reihenfolge des Rennens sind ein Tor | `buoy_<n>` | nein |
+| `BUOY` | Boje; je zwei sind ein Tor, das letzte liegt hinter dem Start ([Teichrennen](#teichrennen)) | `buoy_<n>` | nein |
 | `CROSSING` | nur Ecke oder Kreuzung der Wege | `way_<n>` | ja |
 
 Wege (`Way`) sind gerade und gehen in beide Richtungen: `WALK` zu Fuß, `SWIM` im Wasser, `DOOR` durch eine Haustür. Türen öffnen sich nicht von selbst.
@@ -156,11 +156,24 @@ Neben dem ersten Steg schwebt ein großer Keks (`town/clicker/QuackClicker`), au
 - **Nur eine Zahl:** Ins Inventar kommt nichts. Sie steht am Spieler (`quack_clicker`), also je Server.
 - **Bedrock** sieht einen kleinen Keks, ein Pack braucht es nicht.
 
+## Teichrennen
+
+Mit dem Entenboot allein auf Zeit, als Mission oder gegeneinander. Code: `town/pond/`.
+
+- **Wo:** Hafenmeister Fiete, Fridolins Menü oder `/bases quakenburg race`. Dafür reicht `duckTown`, der Schalter `races` ist egal.
+- **Strecke** (`PondCourse`): Tor 1, 2, 3 in den Hafen, über 2 und 1 zurück, um die Entenstatue (letztes Bojenpaar) und wieder durch Tor 1 ins Ziel. Von welcher Seite man durch ein Tor fährt, ist egal.
+- **Wohin als Nächstes** (`PondView`): ein großer Pfeil vor dem Spieler (nur Java), ein Schild über dem nächsten Tor, grüne Funken auf den Bojen und oben eine Leiste mit Pfeil, Tor, Runde und Zeit.
+  Alles sieht nur der Fahrer selbst.
+- **Gegeneinander:** bis zu 8, 1 bis 3 Runden, mit Einsatz. Warteraum, Countdown, Topf, Ergebnis und Rückweg sind die der [Autorennen](races.md), nur der Ort (`PondGround`) ist ein anderer.
+  Boote stoßen nicht zusammen, deshalb passen mehrere Rennen auf den Teich.
+- **Entenboot** (`duckboat`): in `vehicle-models.json` mit `"town": true`, gibt es nur geliehen, als Item und im Shop nicht. Fährt 29 km/h. Das Modell hat das Pack ab 7.2.0; mit einem älteren
+  sieht Java Blöcke und Bedrock ein Rennboot.
+
 ## Bestzeiten
 
-Jede Runde der Mission „Teichrennen“ zählt, je Spieler die beste. Sie stehen neben der [Strecke der Autorennen](races.md) in `space_race_times`, unter der Kennung `quakenburg_pond_1`
-(`town/times/PondTimes`). Wer eine Boje versetzt, zählt sie hoch, dann beginnen die Zeiten von vorn. Die fünf besten zeigt eine Tafel am Steg des Rennens und der Knopf „Bestzeiten auf dem
-Teich“ in Fridolins Menü. Der Schalter `races` ist dafür egal.
+Jede Runde auf dem Teich zählt, je Spieler die beste. Sie stehen neben der [Strecke der Autorennen](races.md) in `space_race_times`, unter der Kennung `quakenburg_pond_2`
+(`town/times/PondTimes`; `…_1` war die kürzere Strecke ohne Rückweg). Wer eine Boje versetzt, zählt sie hoch, dann beginnen die Zeiten von vorn. Die fünf besten zeigt eine Tafel am Steg des Rennens und der Knopf „Bestzeiten“
+im Menü des Teichrennens. Der Schalter `races` ist dafür egal.
 
 ## Missionen
 
@@ -173,10 +186,10 @@ Mathilde hat sechs Missionen (Stufen und Coins: [alle Missionen](missions.md#all
 | Gästehaus | Daunenkissen und Schilfkörbe vom Markt bringen, halb und halb | 8 |
 | Pakete für Quakenburg | Paket bei einer Ente abholen, einer anderen bringen: Markt, Hafen, Werkstatt, Rathaus. Ein Klick genügt; das Paket gilt nur für diesen Schritt | 10 |
 | Glitzerfedern suchen | Eine Feder nach der anderen finden. Über der Hotbar steht eiskalt bis heiß. Nur wer sucht, sieht sie | 15 |
-| Teichrennen | Am ersten Steg liegt ein geliehenes Boot, der Bug zeigt zum ersten Tor. Die Zeit läuft ab dem ersten Tor (je zwei `BUOY`), das nächste leuchtet. Zu langsam heißt nur: noch einmal | 15 |
+| Teichrennen | Am ersten Steg liegt ein geliehenes [Entenboot](#teichrennen), der Bug zeigt zum ersten Tor. Dort läuft die Zeit los. Zu langsam heißt nur: noch einmal. Danach steht man wieder am Steg | 15 |
 | Es klemmt und klappert | Uhr, Pumpe und Kran reparieren. Rechtsklick in 5 Blöcken Umkreis, jedes Mal 2 Messingzahnräder, 1 Kupferfeder, 1 Uhrwerk | 10 |
 
-- **Zeit im Rennen:** Länge der Strecke durch 3 Blöcke je Sekunde, jede weitere Runde der Stufe 0,5 schneller, höchstens 4,5. Ein Boot schafft rund 8.
+- **Zeit im Rennen:** Länge der Strecke durch 3 Blöcke je Sekunde, jede weitere Runde der Stufe 0,5 schneller, höchstens 4. Ein Boot schafft rund 8, in den Kurven weniger.
 - **Weg zum Paket:** Kompass und Seitenleiste führen zum ersten Platz der Ente (`stall_1`, `harbour_1` …), am Markt nimmt es jeder Händler.
 - Boot, Feder und Paket werden nicht gespeichert. Wer geht oder abbricht, bei dem verschwinden sie; beim Weitermachen sind sie wieder da.
 
@@ -260,7 +273,7 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 | `feature.duck-town`, `warp.quakenburg` | Schalter und Warp |
 | `town.build.` | Stadt, `town.build.sign-` für ihre Schilder (höchstens vier Zeilen), `TownSigns` schreibt sie beim Bauen |
 | `town.resident.`, `town.guide.` | Bewohner und Fridolin |
-| `town.cable.`, `town.times.` | Teichbahn, Bestzeiten |
+| `town.cable.`, `town.race.`, `town.times.` | Teichbahn, Teichrennen, Bestzeiten |
 | `town.mission.`, `town.goods.` | Missionen, Waren |
 | `town.workshop.`, `town.invention.` | Werkstatt, Erfindungen |
 
@@ -272,7 +285,7 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 |---|---|
 | Stadt | `town/*`, `town/build/`, `planets/SiteBuild`, `TownChecks` im Servertest |
 | Bewohner | `town/residents/`, `town/guide/`, `npc/NpcViewers.seesSkin`, `TownResidentChecks`, `ChickChecks`, `TownVisitChecks` |
-| Teichbahn und Bestzeiten | `town/cable/`, `town/times/`, `TownRefit`, `TownFixtures`, `TownCableChecks`, `TownRideChecks`, `TownRefitChecks` |
+| Teichbahn, Teichrennen und Bestzeiten | `town/cable/`, `town/pond/`, `town/times/`, `PondRaceChecks`, `TownRefit`, `TownFixtures`, `TownCableChecks`, `TownRideChecks`, `TownRefitChecks` |
 | Missionen und Waren | `town/missions/`, `town/goods/`, `missions/`, `shop/` |
 | Werkstatt und Erfindungen | `town/workshop/`, `town/inventions/`, `TownBench`, `suit/bench/`, `vehicles/VehiclePaint`, `InventionChecks`, `TownBenchChecks`, `TownWorkshopChecks` |
 | gemeinsam | `TownSetup` (je Teil eine eigene Methode), `messages.json`, `help.json` |

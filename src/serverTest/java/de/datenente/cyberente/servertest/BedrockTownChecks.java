@@ -139,7 +139,7 @@ final class BedrockTownChecks {
     /** What Fridolin offers, from the menu of the town. */
     private static void menu(BedrockPlayer guest) throws Exception {
         guest.command("bases quakenburg");
-        guest.form("Stadt der Enten").press("Bestzeiten und Begr\u00FC\u00DFung");
+        guest.form("Stadt der Enten").press("Teichrennen und Begr\u00FC\u00DFung");
     }
 
     /**

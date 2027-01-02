@@ -64,7 +64,9 @@ final class TestTown {
                     spot("buoy_1", Kind.BUOY, 5, -2),
                     spot("buoy_2", Kind.BUOY, 5, 2),
                     spot("buoy_3", Kind.BUOY, -5, -2),
-                    spot("buoy_4", Kind.BUOY, -5, 2)),
+                    spot("buoy_4", Kind.BUOY, -5, 2),
+                    spot("buoy_5", Kind.BUOY, 15, -2),
+                    spot("buoy_6", Kind.BUOY, 15, 2)),
             List.of(new TownLayout.Way("jetty_1", "swim_1", Movement.SWIM)));
 
     final World world = mock();

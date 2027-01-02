@@ -30,8 +30,18 @@ import org.jspecify.annotations.Nullable;
  *
  * @param place on the {@link Centerline}
  * @param halfWidth how far it reaches to both sides
+ * @param isBothWays whether it does not matter from which side somebody comes
  */
-public record Gate(double place, Spot spot, double halfWidth) {
+public record Gate(double place, Spot spot, double halfWidth, boolean isBothWays) {
+
+    Gate(double place, Spot spot, double halfWidth) {
+        this(place, spot, halfWidth, false);
+    }
+
+    /** One without a road, that counts from both sides. */
+    public static Gate bothWays(Spot spot, double halfWidth) {
+        return new Gate(0, spot, halfWidth, true);
+    }
 
     /**
      * Somebody passed it.
@@ -48,7 +58,7 @@ public record Gate(double place, Spot spot, double halfWidth) {
         if (before < 0 == after < 0) return null;
         double fraction = before / (before - after);
         double side = side(from) + (side(to) - side(from)) * fraction;
-        return Math.abs(side) > this.halfWidth ? null : new Crossing(before < 0, fraction);
+        return Math.abs(side) > this.halfWidth ? null : new Crossing(this.isBothWays || before < 0, fraction);
     }
 
     /** How far somebody is beyond it. */

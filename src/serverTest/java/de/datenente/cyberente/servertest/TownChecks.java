@@ -103,6 +103,10 @@ final class TownChecks {
         this.server.check(
                 "its missions can be done and paid, and the market sells",
                 () -> new TownMissionChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run());
+        this.server.check("two players race against each other with duck boats", () -> {
+            if (!ServerTestPlugin.DATABASE) return;
+            new PondRaceChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).race();
+        });
         this.server.check("a visitor is greeted, guided and served by the ducks he clicks", () -> {
             if (!ServerTestPlugin.DATABASE) return;
             new TownVisitChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();

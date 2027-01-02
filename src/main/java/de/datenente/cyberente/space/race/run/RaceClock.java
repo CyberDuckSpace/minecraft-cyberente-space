@@ -32,7 +32,7 @@ public final class RaceClock {
 
     private RaceClock() {}
 
-    static long millis(double ticks) {
+    public static long millis(double ticks) {
         return Math.round(ticks * MILLIS_PER_TICK);
     }
 
