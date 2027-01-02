@@ -43,6 +43,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.TestModes;
+import de.datenente.cyberente.space.features.TestFree;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.storage.RewardStorage;
 import de.datenente.cyberente.space.waiting.PlayerData;
@@ -59,6 +60,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -117,7 +119,8 @@ class MissionDeskTest {
             this.runs,
             mock(),
             mock(),
-            this.storage);
+            this.storage,
+            TestFree.ALL);
     private final List<String> told = new ArrayList<>();
 
     @BeforeEach
@@ -280,6 +283,27 @@ class MissionDeskTest {
         saved(new MissionProgress(1, false, 0, 0));
         this.desk.deliver(this.player, Assignment.of(PLAYER, this.mission, active(4)), this.talk);
         nothingHappened();
+    }
+
+    @Test
+    void inCreativeModeAClickIsEnough() {
+        saved(active(4));
+        when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
+        PersistentDataContainer data = PlayerData.container(new HashMap<>());
+        when(this.player.getPersistentDataContainer()).thenReturn(data);
+        ItemStack cursor = mock();
+        when(cursor.isEmpty()).thenReturn(true);
+        when(this.player.getItemOnCursor()).thenReturn(cursor);
+        Assignment shown = Assignment.of(PLAYER, this.mission, active(4));
+        when(this.database.deliver(any(), any(), anyInt(), any(), any())).thenReturn(new CompletableFuture<>());
+        try (MockedStatic<ItemStack> items = mockStatic(ItemStack.class)) {
+            items.when(() -> ItemStack.serializeItemsAsBytes(anyCollection())).thenReturn(new byte[0]);
+            items.when(() -> ItemStack.deserializeItemsFromBytes(any())).thenReturn(new ItemStack[0]);
+            this.desk.deliver(this.player, shown, this.talk);
+            items.verify(() -> ItemStack.serializeItemsAsBytes(List.of()));
+        }
+        verify(this.crystal, never()).take(any(), anyInt());
+        verify(this.database).deliver(eq(PLAYER), eq(shown), eq(shown.missing()), any(), eq(BASE));
     }
 
     /** What happens to the items then is in {@link HandInsTest}. */

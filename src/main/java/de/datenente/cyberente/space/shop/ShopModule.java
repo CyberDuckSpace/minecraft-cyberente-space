@@ -33,6 +33,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.bases.OfficialBase;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
@@ -152,7 +153,7 @@ public final class ShopModule {
         vega.moveIn(station, pads);
         planets.forEach(planet -> vega.moveIn(planet, planet::buyerPlace));
 
-        ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, mode);
+        ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, mode, CreativeFree.of(features));
         listen(till);
         // The menu asks whether somebody is at the shopkeeper, and she opens the menu
         AtomicReference<ShopMenu> window = new AtomicReference<>();

@@ -29,6 +29,7 @@ import de.datenente.cyberente.menu.SlotPictures;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.battery.gear.Repairs;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
@@ -72,7 +73,8 @@ public final class BenchModule {
             Map<PlanetOre, OreItem> ores,
             Predicate<Player> bedrock,
             Predicate<Player> hasPack,
-            Predicate<Block> inStation) {}
+            Predicate<Block> inStation,
+            CreativeFree free) {}
 
     /**
      * What it works with.
@@ -87,9 +89,15 @@ public final class BenchModule {
     public BenchModule(Services services, Goods goods, BooleanSupplier enabled, BooleanSupplier hasWindow) {
         Messages messages = services.messages();
         ModuleItems modules = goods.modules();
-        ShopTill till =
-                new ShopTill(BenchCounter.COUNTER, services.logger(), services.scheduler(), messages, services.mode());
-        this.counter = new BenchCounter(messages, goods.prices(), services.ores(), services.mode()::money, till);
+        ShopTill till = new ShopTill(
+                BenchCounter.COUNTER,
+                services.logger(),
+                services.scheduler(),
+                messages,
+                services.mode(),
+                services.free());
+        this.counter = new BenchCounter(
+                messages, goods.prices(), services.ores(), services.mode()::money, till, services.free());
         BenchTray tray = new BenchTray(new WaitingRoom(services.scheduler()));
         SuitWorkshop workshop = new SuitWorkshop(
                 goods.suits(),

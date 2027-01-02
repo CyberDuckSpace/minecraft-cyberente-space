@@ -16,7 +16,7 @@ Gruppe wählen, Item, Menge: `/shop`, Klick auf Nova oder `/menu`. Einstellen: [
   Server ab, bekommt er es beim nächsten Mal.
 - **Sicherheit:** Reicht das Geld nicht oder ist das Inventar voll, wird nichts abgebucht. Bezahlt und geliefert wird genau einmal, ein unterbrochener Kauf wird nachgeholt (nach 30 Sekunden, beim
   nächsten Betreten, nach dem Respawn oder beim Öffnen des Shops).
-- Im Kreativmodus kann man sich den Shop nur ansehen. Ist das Geld in Core aus, sagt er das.
+- Im Kreativmodus kann man sich den Shop nur ansehen; mit [`freeCoins`](../configuration/switches.md#creative) ist alles kostenlos. Ist das Geld in Core aus, sagt er das.
 
 ## Auktionshaus
 

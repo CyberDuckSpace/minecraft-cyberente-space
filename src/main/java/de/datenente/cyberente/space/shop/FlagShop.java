@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.shop;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.flags.FlagModule;
@@ -68,7 +69,7 @@ public final class FlagShop {
             FlagModule flags) {
         BooleanSupplier enabled = features.when(Feature.FLAG_SHOP);
         SpaceMode mode = SpaceMode.of(core);
-        ShopTill till = new ShopTill(COUNTER, plugin.getLogger(), scheduler, messages, mode);
+        ShopTill till = new ShopTill(COUNTER, plugin.getLogger(), scheduler, messages, mode, CreativeFree.of(features));
         FlagShopMenu menu = new FlagShopMenu(
                 scheduler,
                 messages,

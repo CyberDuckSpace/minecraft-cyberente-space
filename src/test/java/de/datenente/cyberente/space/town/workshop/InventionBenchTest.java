@@ -36,6 +36,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.features.TestFree;
 import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.town.goods.TownGood;
 import de.datenente.cyberente.space.town.goods.TownGoods;
@@ -66,7 +67,8 @@ class InventionBenchTest {
     private final MissionItem wool = item(64);
     private final MockedStatic<MissionItem> plain = mockStatic(MissionItem.class);
     private final MockedStatic<WaitingItems> saved = mockStatic(WaitingItems.class);
-    private final InventionBench bench = new InventionBench(TestMessages.bundled(), this.goods, this.items);
+    private final InventionBench bench =
+            new InventionBench(TestMessages.bundled(), this.goods, this.items, TestFree.ALL);
 
     private static MissionItem item(int amount) {
         MissionItem item = mock();

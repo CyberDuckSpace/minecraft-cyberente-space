@@ -48,6 +48,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -269,6 +270,33 @@ final class TownMissionChecks {
         });
         counted(guest, step);
         isTrue(guest.act(() -> count(guest, Material.PAPER)) == 0, "the parts are back");
+        repairsForNothing(guest);
+    }
+
+    /** In creative mode, with its switch: both places of the next stage. */
+    private void repairsForNothing(TestPlayer guest) throws Exception {
+        this.server.space("enable free_missions");
+        // The reward of the stage before comes first
+        eventually(
+                () -> guest.act(() -> {
+                    this.missions.visit(guest.player(), Leader.MATHILDE, () -> true);
+                    return count(guest, Material.REDSTONE) > 0;
+                }),
+                "no reward");
+        accept(guest, REPAIRS);
+        for (int i = 0; i < 2; i++) {
+            Assignment step = step(guest);
+            Location place = step.place(this.earth).orElseThrow();
+            guest.teleport(place);
+            guest.act(() -> {
+                guest.player().setGameMode(GameMode.CREATIVE);
+                guest.rightClick(place.getBlock().getRelative(0, -1, 0));
+                guest.player().setGameMode(GameMode.SURVIVAL);
+                return true;
+            });
+            counted(guest, step);
+        }
+        this.server.space("disable free_missions");
     }
 
     /** Through all gates in one go: faster than anybody can row, but the way is the same. */

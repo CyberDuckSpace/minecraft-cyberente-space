@@ -35,6 +35,7 @@ import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.battery.gear.Repairs;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
@@ -148,7 +149,8 @@ public final class SuitSetup {
                         services.ores(),
                         core.getBedrockPlayers()::isBedrock,
                         core.getResourcePackPlayers()::hasPack,
-                        services.inStation()),
+                        services.inStation(),
+                        CreativeFree.of(services.features())),
                 new BenchModule.Goods(
                         config.modules(),
                         this.items,

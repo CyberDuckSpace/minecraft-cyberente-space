@@ -35,6 +35,8 @@ import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.features.CreativeFree;
+import de.datenente.cyberente.space.features.TestFree;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.shop.ShopTill;
@@ -64,10 +66,12 @@ class BenchCounterTest {
     private final List<Boolean> deliveries = new ArrayList<>();
     private Optional<MoneyService> money = Optional.of(mock(MoneyService.class));
 
+    private CreativeFree free = TestFree.ALL;
+
     private BenchCounter counter() {
         Map<PlanetOre, OreItem> ores = new EnumMap<>(PlanetOre.class);
         for (PlanetOre each : PlanetOre.values()) ores.put(each, this.ore);
-        return new BenchCounter(TestMessages.bundled(), mock(), ores, () -> this.money, this.till);
+        return new BenchCounter(TestMessages.bundled(), mock(), ores, () -> this.money, this.till, this.free);
     }
 
     @BeforeEach
@@ -95,6 +99,18 @@ class BenchCounterTest {
         assertEquals(List.of(true), this.deliveries);
         verify(this.ore, never()).take(any(), anyInt());
         verify(this.till, never()).buy(any(), any(), anyInt(), anyLong(), any(), any(), any());
+    }
+
+    /** With only one of the switches the other part has to be paid. */
+    @Test
+    void coinsAndItemsAreFreeOnTheirOwn() {
+        when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
+        this.free = new CreativeFree(() -> false, () -> true, () -> false);
+        buy();
+        verify(this.till).buy(eq(this.player), eq(this.item), eq(1), eq(100L), any(), any(), any());
+        this.free = new CreativeFree(() -> true, () -> false, () -> false);
+        buy();
+        assertEquals(List.of(false), this.deliveries, "the material is missing");
     }
 
     @Test

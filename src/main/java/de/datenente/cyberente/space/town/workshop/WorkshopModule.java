@@ -28,6 +28,7 @@ import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.modes.SpaceMode;
@@ -81,10 +82,11 @@ public final class WorkshopModule {
         Features features = services.features();
         Menus menus = services.core().getMenus();
         SpaceMode mode = SpaceMode.of(services.core());
-        this.till = new ShopTill(PaintShop.COUNTER, services.logger(), services.scheduler(), messages, mode);
+        CreativeFree free = CreativeFree.of(features);
+        this.till = new ShopTill(PaintShop.COUNTER, services.logger(), services.scheduler(), messages, mode, free);
         PaintShop paint = new PaintShop(messages, offers.paint(), mode::money, this.till);
         PaintMenu paintMenu = new PaintMenu(messages, menus, paint);
-        InventionBench inventions = new InventionBench(messages, offers.goods(), offers.inventions());
+        InventionBench inventions = new InventionBench(messages, offers.goods(), offers.inventions(), free);
         InventionMenu inventionMenu = new InventionMenu(messages, menus, inventions);
         this.menu = new WorkshopMenu(
                 messages,

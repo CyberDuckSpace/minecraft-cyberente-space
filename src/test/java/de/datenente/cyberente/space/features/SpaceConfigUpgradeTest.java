@@ -63,7 +63,8 @@ class SpaceConfigUpgradeTest {
     static final Map<String, String> MOVES = moves();
 
     /** Switches that came after the live file: they are off. */
-    private static final Set<String> YOUNGER = Set.of("duck_town", "battery", "lucky_islands", "rounds", "snacks");
+    private static final Set<String> YOUNGER = Set.of(
+            "duck_town", "battery", "lucky_islands", "rounds", "snacks", "free_coins", "free_items", "free_missions");
 
     private static Map<String, String> moves() {
         Map<String, String> moves = new LinkedHashMap<>();
@@ -129,6 +130,9 @@ class SpaceConfigUpgradeTest {
         moves.put("flag_wind", "flags.wind");
         moves.put("flag_shop", "flags.shop");
         moves.put("storage", "storage.enabled");
+        moves.put("free_coins", "creative.coins");
+        moves.put("free_items", "creative.items");
+        moves.put("free_missions", "creative.missions");
         return moves;
     }
 
@@ -184,7 +188,8 @@ class SpaceConfigUpgradeTest {
                         "gear",
                         "trade",
                         "flags",
-                        "storage"),
+                        "storage",
+                        "creative"),
                 List.copyOf(upgraded.keySet()));
         assertEquals(
                 "enabled",

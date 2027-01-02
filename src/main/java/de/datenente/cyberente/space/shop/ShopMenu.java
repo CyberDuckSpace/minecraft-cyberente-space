@@ -304,7 +304,7 @@ final class ShopMenu {
     private void buy(Player player, Shelf shelf, ShopOffer offer, int packs, Counter counter) {
         if (!isAllowed(player)) return;
         // Money is worth nothing to somebody who has everything
-        if (player.getGameMode() == GameMode.CREATIVE) {
+        if (player.getGameMode() == GameMode.CREATIVE && !this.till.isFree(player)) {
             this.messages.send(player, "shop.creative");
             return;
         }

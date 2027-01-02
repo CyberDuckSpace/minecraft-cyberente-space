@@ -34,6 +34,7 @@ import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
@@ -206,6 +207,7 @@ public final class MissionModule {
                 this.board,
                 this.leaderPlaces);
         Menus menus = SpaceMenus.missions(services.core(), messages);
+        CreativeFree free = CreativeFree.of(services.features());
         MissionDesk desk = new MissionDesk(
                 logger,
                 tasks,
@@ -220,7 +222,8 @@ public final class MissionModule {
                 runs,
                 admin,
                 compass,
-                storage);
+                storage,
+                free);
         listen(desk.openRewards());
         parties(desk, database, runs, events);
         LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, services.markers(), this.leaderPlaces);
@@ -326,7 +329,7 @@ public final class MissionModule {
         kind(
                 RepairTask.TYPE,
                 RepairTask.factory(messages, places),
-                new SiteWork(sites, new RepairAction(messages, counter, sites)));
+                new SiteWork(sites, new RepairAction(messages, counter, sites, CreativeFree.of(features))));
         kind(
                 SignalTask.TYPE,
                 TaskSettings.Factory.always(new SignalTask(messages, places)),

@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.town.workshop;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.town.goods.TownGoods;
 import de.datenente.cyberente.space.town.inventions.Invention;
@@ -34,7 +35,6 @@ import java.util.List;
 import java.util.Objects;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
-import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -47,11 +47,13 @@ final class InventionBench {
     private final Messages messages;
     private final TownGoods goods;
     private final InventionItems items;
+    private final CreativeFree free;
 
-    InventionBench(Messages messages, TownGoods goods, InventionItems items) {
+    InventionBench(Messages messages, TownGoods goods, InventionItems items, CreativeFree free) {
         this.messages = messages;
         this.goods = goods;
         this.items = items;
+        this.free = free;
     }
 
     /**
@@ -99,8 +101,7 @@ final class InventionBench {
 
     /** All or nothing. */
     Result build(Player player, Invention invention) {
-        boolean isFree = player.getGameMode() == GameMode.CREATIVE;
-        List<Need> needs = isFree ? List.of() : needs(player, invention);
+        List<Need> needs = this.free.items(player) ? List.of() : needs(player, invention);
         List<Component> missing = needs.stream()
                 .filter(need -> !need.isMet())
                 .map(need -> this.messages.text(

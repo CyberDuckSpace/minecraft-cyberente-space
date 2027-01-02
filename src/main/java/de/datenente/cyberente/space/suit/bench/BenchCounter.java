@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.suit.bench;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.shop.ShopTill;
@@ -38,14 +39,13 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
-import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /**
  * Sells modules for Space Coins, moon crystals, Mars ore and glow resin. The money goes through the till of the shop, which also keeps
  * what was handed in until the money is paid. A server without money only takes the crystals and the ore; an ore whose
- * planet is switched off is not asked for. In creative mode everything is free, the prices are only shown.
+ * planet is switched off is not asked for. What is free in creative mode has a switch, its price is only shown.
  */
 final class BenchCounter {
 
@@ -65,18 +65,21 @@ final class BenchCounter {
     private final Map<PlanetOre, OreItem> ores;
     private final Supplier<Optional<MoneyService>> money;
     private final ShopTill till;
+    private final CreativeFree free;
 
     BenchCounter(
             Messages messages,
             SuitPrices prices,
             Map<PlanetOre, OreItem> ores,
             Supplier<Optional<MoneyService>> money,
-            ShopTill till) {
+            ShopTill till,
+            CreativeFree free) {
         this.messages = messages;
         this.prices = prices;
         this.ores = ores;
         this.money = money;
         this.till = till;
+        this.free = free;
     }
 
     // region Price
@@ -134,17 +137,17 @@ final class BenchCounter {
      * @param item a module or a kit
      */
     void buy(Player player, ItemStack item, Price price, ShopTill.Destination destination, ShopTill.Answer answer) {
-        boolean isFree = player.getGameMode() == GameMode.CREATIVE;
-        if (!isFree && price.coins() > 0 && this.money.get().isPresent()) {
+        boolean isFree = this.free.coins(player) || this.free.items(player);
+        if (!this.free.coins(player) && price.coins() > 0 && this.money.get().isPresent()) {
             this.till.buy(player, item, 1, price.coins(), () -> handIn(player, price, answer), destination, answer);
             return;
         }
         boolean needsRoom = destination == ShopTill.Destination.INVENTORY;
         if (needsRoom && player.getInventory().firstEmpty() < 0) {
             answer.accept(player, this.messages.text("suit.bench.full"), false);
-        } else if (isFree || handIn(player, price, answer).isPresent()) {
+        } else if (handIn(player, price, answer).isPresent()) {
             if (!destination.takes(player)) give(player, item);
-            String key = isFree ? "suit.bench.creative" : "suit.bench.traded";
+            String key = isFree ? "creative.free" : "suit.bench.traded";
             answer.accept(player, this.messages.text(key, item.effectiveName()), true);
         }
     }
@@ -158,6 +161,7 @@ final class BenchCounter {
 
     /** All or nothing: empty if something is missing. */
     private Optional<List<ItemStack>> handIn(Player player, Price price, ShopTill.Answer answer) {
+        if (this.free.items(player)) return Optional.of(List.of());
         Map<OreItem, Integer> materials = materials(price);
         List<Component> missing = new ArrayList<>();
         materials.forEach((ore, amount) -> {

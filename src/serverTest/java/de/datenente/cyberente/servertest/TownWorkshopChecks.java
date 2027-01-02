@@ -120,6 +120,7 @@ final class TownWorkshopChecks {
         with("without enough money the ship stays as it is", this::isTooPoor);
         with("a painted ship finds its place in a full inventory", this::paintsInFullInventory);
         with("a paid ship waits until there is room for it", this::waits);
+        with("in creative mode coins and items are free with their switches", this::isFree);
         this.server.check("the services of the workshop are switched off", () -> {
             for (Feature feature : NEEDED.reversed()) this.server.space("disable " + feature.word());
         });
@@ -250,6 +251,29 @@ final class TownWorkshopChecks {
         Thread.sleep(500);
         isTrue(guest.act(() -> items(guest).size()) == 1, "built out of nothing: " + guest.act(() -> items(guest)));
         isTrue(balance(guest) == 50, "it costs money");
+    }
+
+    /** Neither coins nor parts: one after the other, each with its own switch. */
+    private void isFree(TestPlayer guest) throws Exception {
+        guest.act(() -> {
+            guest.player().setGameMode(GameMode.CREATIVE);
+            return true;
+        });
+        String ship = put(guest, guest.act(this::ship));
+        choose(guest, PAINT, ship, "Blau");
+        Thread.sleep(1000);
+        isTrue("white".equals(guest.act(() -> color(inSlot(guest)))), "free without the switch");
+        this.server.space("enable free_coins");
+        choose(guest, PAINT, ship, "Blau");
+        eventually(() -> guest.act(() -> "blue".equals(color(inSlot(guest)))), "not painted for nothing");
+        choose(guest, "Erfindungen bauen", "Quakophon", "Bauen lassen");
+        Thread.sleep(500);
+        isTrue(guest.act(() -> items(guest).size()) == 1, "built although items are not free");
+        this.server.space("enable free_items");
+        click(guest, "Bauen lassen");
+        eventually(() -> guest.act(() -> items(guest).size()) == 2, "not built for nothing");
+        this.server.space("disable free_items");
+        this.server.space("disable free_coins");
     }
 
     private static ItemStack good(TownGood good) {

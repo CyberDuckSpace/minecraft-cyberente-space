@@ -27,10 +27,11 @@ import de.datenente.cyberente.hibernate.database.PlayerDatabase;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.modes.SpaceMode;
-import de.datenente.cyberente.space.storage.RewardStorage;
 import de.datenente.cyberente.space.sounds.SoundGroup;
+import de.datenente.cyberente.space.storage.RewardStorage;
 import de.datenente.cyberente.space.waiting.WaitingRoom;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +71,7 @@ public final class MissionDesk {
     private final MissionOverview overview;
     private final PartyRuns runs;
     private final RewardStorage storage;
+    private final CreativeFree free;
     private final PartyDesk party;
     private final MissionControl control;
     private final MissionCounter counter;
@@ -88,7 +90,8 @@ public final class MissionDesk {
             PartyRuns runs,
             AdminDatabase admin,
             MissionCompass compass,
-            RewardStorage storage) {
+            RewardStorage storage,
+            CreativeFree free) {
         this.steps = new MissionSteps(scheduler, messages);
         this.messages = messages;
         this.database = database;
@@ -97,6 +100,7 @@ public final class MissionDesk {
         this.gear = gear;
         this.runs = runs;
         this.storage = storage;
+        this.free = free;
         this.texts = new MissionTexts(messages, wallet, board.timers(), gear);
         this.rewards = new MissionRewards(
                 logger, this.steps, messages, database, rules, wallet, board, this.texts, mode, storage);
@@ -335,7 +339,9 @@ public final class MissionDesk {
     void deliver(Player player, Assignment shown, Talk talk) {
         if (isAway(player, talk) || isOld(player, shown) || this.steps.isBusy(player.getUniqueId())) return;
         Mission mission = shown.mission();
-        List<MissionStage.Reward> taken = take(player, shown, talk.leader());
+        // What a leader gave along is always handed over
+        boolean isFree = this.free.missions(player) && shown.sender().isEmpty();
+        List<MissionStage.Reward> taken = take(player, shown, talk.leader(), isFree);
         if (taken.isEmpty()) {
             this.messages.send(
                     player, "mission.task.missing", shown.item().orElseThrow().name());
@@ -343,7 +349,7 @@ public final class MissionDesk {
         }
         int amount = taken.stream().mapToInt(MissionStage.Reward::amount).sum();
         UUID uuid = player.getUniqueId();
-        String handIn = this.handIns.hold(player, stacks(taken));
+        String handIn = this.handIns.hold(player, isFree ? List.of() : stacks(taken));
         Consumer<Assignment> more = next -> {
             this.messages.send(
                     player, "mission.task.handed-in", MissionTexts.items(this.messages, taken), next.missing());
@@ -371,15 +377,19 @@ public final class MissionDesk {
         if (!isStarted) this.handIns.giveBack(player, handIn);
     }
 
-    /** Takes what this leader gets and the player has: kind after kind, as long as each is complete. */
-    private static List<MissionStage.Reward> take(Player player, Assignment shown, Leader leader) {
+    /**
+     * Takes what this leader gets and the player has: kind after kind, as long as each is complete.
+     *
+     * @param isFree nothing is taken, and it is always enough
+     */
+    private static List<MissionStage.Reward> take(Player player, Assignment shown, Leader leader, boolean isFree) {
         List<MissionStage.Reward> taken = new ArrayList<>();
         int amount = 0;
         Assignment step = shown;
         while (amount < shown.missing() && step.isReceivedBy(leader)) {
             MissionItem item = step.item().orElseThrow();
             int wanted = step.mission().task().wanted(step);
-            int found = item.take(player.getInventory(), wanted);
+            int found = isFree ? wanted : item.take(player.getInventory(), wanted);
             if (found > 0) taken.add(new MissionStage.Reward(item, found));
             if (found < wanted) break;
             amount += found;

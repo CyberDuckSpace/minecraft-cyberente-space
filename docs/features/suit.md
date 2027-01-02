@@ -38,8 +38,7 @@ drei Stufen.
 
 ## Upgrade-Bank
 
-Kauft und baut ein in einem Schritt, baut Module als Item wieder aus, [rüstet Geräte auf](tools.md#aufrüsten) und repariert sie. Im Kreativmodus kostet nichts etwas, der Preis steht
-trotzdem da.
+Kauft und baut ein in einem Schritt, baut Module als Item wieder aus, [rüstet Geräte auf](tools.md#aufrüsten) und repariert sie. Was im Kreativmodus kostenlos ist: [Schalter](../configuration/switches.md#creative).
 
 - **Wo:** in jeder Hauptstation: Mond im Labor, Mars in der Kuppel, Erde, Nether und End hinter Nova und Vega an der Wand, Verdania im Norden der Kuppel. Dazu eine in der
   [Werkstatt von Quakenburg](duck-town.md#werkstatt). Space Station und Nebenbasen haben keine. Fertige Stationen und Städte bekommen sie einmal je Welt und nur, wo noch Luft ist, sonst [von Hand](../configuration/equipment.md#upgrade-bank-von-hand).

@@ -31,6 +31,7 @@ import de.datenente.cyberente.money.Booking;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
@@ -131,6 +132,7 @@ public final class ShopTill implements Listener {
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final SpaceMode mode;
+    private final CreativeFree free;
 
     /** Orders that are being paid. */
     private final Set<UUID> paying = ConcurrentHashMap.newKeySet();
@@ -138,12 +140,19 @@ public final class ShopTill implements Listener {
     /** Of the open order of each player: it can go on with another click before the first one has ended it. */
     private final Map<UUID, Destination> destinations = new ConcurrentHashMap<>();
 
-    public ShopTill(Counter counter, Logger logger, TaskScheduler scheduler, Messages messages, SpaceMode mode) {
+    public ShopTill(
+            Counter counter,
+            Logger logger,
+            TaskScheduler scheduler,
+            Messages messages,
+            SpaceMode mode,
+            CreativeFree free) {
         this.counter = counter;
         this.logger = logger;
         this.scheduler = scheduler;
         this.messages = messages;
         this.mode = mode;
+        this.free = free;
     }
 
     /** Only for money. */
@@ -180,6 +189,10 @@ public final class ShopTill implements Listener {
         } else {
             Optional<List<ItemStack>> handedIn = handIn.get();
             if (handedIn.isEmpty()) return;
+            if (isFree(player)) {
+                giveAway(player, item, amount, destination, answer);
+                return;
+            }
             ShopOrder order = new ShopOrder(UUID.randomUUID(), item.asOne(), amount, price, handedIn.get());
             this.destinations.put(player.getUniqueId(), destination);
             order.save(player, this.counter.order());
@@ -187,6 +200,22 @@ public final class ShopTill implements Listener {
             WaitingItems.save(player);
             pay(player, service.get(), order, answer);
         }
+    }
+
+    /** In creative mode, with the switch for it. */
+    public boolean isFree(Player player) {
+        return this.free.coins(player);
+    }
+
+    private void giveAway(Player player, ItemStack item, int amount, Destination destination, Answer answer) {
+        if (!destination.takes(player)) put(player, item, amount);
+        WaitingItems.save(player);
+        answer.accept(player, this.messages.text("creative.free", item.effectiveName()), true);
+    }
+
+    private static void put(Player player, ItemStack item, int amount) {
+        for (ItemStack stack : ExtraItems.stacks(item, amount))
+            player.getInventory().addItem(stack);
     }
 
     // region Orders
@@ -273,11 +302,7 @@ public final class ShopTill implements Listener {
         }
         ShopOrder.clear(player, this.counter.order());
         this.destinations.remove(player.getUniqueId());
-        if (!isInPlace) {
-            for (ItemStack stack : ExtraItems.stacks(order.item(), order.amount())) {
-                player.getInventory().addItem(stack);
-            }
-        }
+        if (!isInPlace) put(player, order.item(), order.amount());
         // Now, or a crash would bring the order back although the items may be somewhere in the world already
         WaitingItems.save(player);
         this.logger.info(player.getName() + " bought " + order.amount() + " "

@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.missions.site;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.MissionCounter;
 import de.datenente.cyberente.space.missions.MissionStage;
@@ -42,11 +43,13 @@ public final class RepairAction implements SiteTask.Action {
     private final Messages messages;
     private final MissionCounter counter;
     private final Sites sites;
+    private final CreativeFree free;
 
-    public RepairAction(Messages messages, MissionCounter counter, Sites sites) {
+    public RepairAction(Messages messages, MissionCounter counter, Sites sites, CreativeFree free) {
         this.messages = messages;
         this.counter = counter;
         this.sites = sites;
+        this.free = free;
     }
 
     @Override
@@ -56,7 +59,9 @@ public final class RepairAction implements SiteTask.Action {
 
     @Override
     public void use(Player player, Assignment assignment, Site site, Chunk chunk) {
-        List<MissionStage.Reward> material = ((RepairTask) assignment.mission().task()).material();
+        List<MissionStage.Reward> material = this.free.missions(player)
+                ? List.of()
+                : ((RepairTask) assignment.mission().task()).material();
         PlayerInventory inventory = player.getInventory();
         for (MissionStage.Reward kind : material) {
             int missing = kind.amount() - kind.item().count(inventory);

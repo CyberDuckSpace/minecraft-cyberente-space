@@ -183,7 +183,6 @@
   "town.workshop.paint.no-vehicle": "<gray>Pack dein Fahrzeug ein und bring es mit.</gray>",
   "town.workshop.paint.price": "<gray>Jede Farbe kostet</gray> <gold>{0}</gold><gray>.</gray>",
   "town.workshop.paint.done": "<green>Umlackiert:</green> <white>{1}</white> <gray>für</gray> <gold>{2}</gold><gray>. Du hast noch {3}.</gray>",
-  "town.workshop.paint.free": "<green>Kostenlos im Kreativmodus:</green> <white>{0}</white>",
   "town.workshop.paint.gone": "<red>Das Fahrzeug liegt nicht mehr da, wo es war.</red>",
   "town.workshop.paint.not-enough": "<red>Dafür reicht dein Geld nicht.</red> <gray>Es kostet {0}, du hast {1}. Dein Fahrzeug hast du zurück.</gray>",
   "town.workshop.paint.order-open": "<gray>Der letzte Anstrich trocknet noch, warte einen Moment.</gray>",
@@ -688,6 +687,9 @@
   "feature.tractor-beam": "Traktorstrahl: Rettungsschiff und Frachter ziehen Tiere und Spieler ein wie das UFO",
   "feature.value-upgrades": "Stufen für jeden Wert von Waffen, Geräten und Traktorstrahl an der Upgrade-Bank (braucht suitModules)",
   "feature.weapons": "Waffen: Laser Gun und Lasergewehr, der Gravitationslaser packt auch Monster",
+  "feature.free-coins": "Im Kreativmodus kosten Käufe keine Coins",
+  "feature.free-items": "Im Kreativmodus kosten Bauen, Aufrüsten und Reparieren keine Items",
+  "feature.free-missions": "Im Kreativmodus brauchen Missionen keine Items",
   "feature.world-warps": "Ein Warp zu jeder Welt (/warp)",
   "feature.worlds": "Welten verwalten (/worlds)",
   "feature.zone-wall": "Grenze der geschützten Zonen (blaue Wand und Meldung)",
@@ -1604,6 +1606,7 @@
   "storage.chest.usage": "<yellow>/bases admin chest assign \\<base></yellow> <gray>macht die Kiste vor dir zum Lager,</gray> <yellow>/bases admin chest release</yellow> <gray>wieder zur normalen Kiste.</gray>",
   "storage.grow.done": "<green>Seite {0} hat jetzt {1} Plätze.</green> <gray>Du hast noch {2}.</gray>",
   "storage.grow.failed": "<red>Die Datenbank ist gerade nicht erreichbar.</red> <gray>Versuch es später noch einmal: Schon Bezahltes kostet dann nichts mehr.</gray>",
+  "storage.grow.free": "<green>Seite {0} hat jetzt {1} Plätze.</green> <gray>Kostenlos im Kreativmodus.</gray>",
   "storage.grow.gone": "<red>Das kannst du hier gerade nicht kaufen.</red>",
   "storage.grow.page": "Seite {0} kaufen: <gold>{1}</gold>",
   "storage.grow.question": "<gray>Seite {0} hat dann {1} Plätze. Das kostet einmal</gray> <gold>{2}</gold> <gray>und bleibt für immer.</gray>",
@@ -1636,7 +1639,6 @@
   "suit.bench.better-material": "<yellow>Stufe {0} braucht mindestens {1}</yellow>",
   "suit.bench.bought": "<green>Gekauft:</green> <white>{1}</white> <gray>für</gray> <gold>{2}</gold><gray>. Du hast noch {3}.</gray>",
   "suit.bench.buy": "<green>Stufe {0} kaufen und einbauen</green>",
-  "suit.bench.creative": "<green>Kostenlos im Kreativmodus:</green> <white>{0}</white>",
   "suit.bench.choose-item": "<gray>Was willst du ausbauen? Dahinter: belegte Plätze oder Stufe.</gray>",
   "suit.bench.disabled": "<red>Die Upgrade-Bank ist gerade ausgeschaltet.</red>",
   "suit.bench.free": "<green>kostenlos</green>",
@@ -1756,8 +1758,6 @@
     "Zieht Sachen am Boden aus 7 Blöcken an",
     "Zieht Sachen am Boden aus 10 Blöcken an"
   ],
-  "suit.module.magnet.name": "Magnet",
-  "suit.module.mining.levels": [
   "creative.free": "<green>Kostenlos im Kreativmodus:</green> <white>{0}</white>",
   "sounds.title": "Töne",
   "sounds.changed": "{0} geändert",
@@ -1769,6 +1769,8 @@
   "sounds.beams": "Strahlen",
   "sounds.jetpack": "Jetpack",
   "sounds.warnings": "Warnungen",
+  "suit.module.magnet.name": "Magnet",
+  "suit.module.mining.levels": [
     "Du baust noch 15 % schneller ab",
     "Du baust noch 30 % schneller ab",
     "Du baust noch 50 % schneller ab"

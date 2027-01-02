@@ -34,7 +34,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import net.kyori.adventure.text.Component;
-import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -127,11 +126,6 @@ final class PaintShop {
             return;
         }
         ItemStack painted = this.paint.painted(vehicle.item(), color);
-        if (player.getGameMode() == GameMode.CREATIVE) {
-            player.getInventory().setItem(vehicle.slot(), painted);
-            answer.accept(this.messages.text("town.workshop.paint.free", painted.effectiveName()), true);
-            return;
-        }
         this.till.buy(
                 player,
                 painted,

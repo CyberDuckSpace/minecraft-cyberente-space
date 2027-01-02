@@ -130,3 +130,13 @@ stehen sie wieder da. Items bleiben, lassen sich aber weder hinstellen noch craf
 | Schalter | Braucht | An | Aus |
 |---|---|---|---|
 | `storage` (`enabled`) | – | Kisten und Endertruhen der Stationen öffnen das [Lager](../features/stations.md#lager), fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu | normale Kisten, offene Lager schließen sich, der Inhalt bleibt gespeichert |
+
+## `creative`
+
+Was im Kreativmodus nichts kostet, jeder Schalter für sich. Preise stehen trotzdem da. Was ein anderer Spieler bekommt (Auktion, Abholauftrag, Einsatz), kostet immer.
+
+| Schalter | Braucht | An | Aus |
+|---|---|---|---|
+| `freeCoins` (`coins`) | – | Shop, Flaggen-Shop, Upgrade-Bank, Lackieren und größeres Lager kosten keine Coins | sie kosten wie sonst; Nova und Iris verkaufen nichts |
+| `freeItems` (`items`) | – | Upgrade-Bank und die Erfindungen bei Zahnrad brauchen kein Material | Material wie sonst |
+| `freeMissions` (`missions`) | – | will eine Mission Items oder Material, genügt der Rechtsklick. Geliehenes und Fracht gibt man trotzdem ab | Items wie sonst |

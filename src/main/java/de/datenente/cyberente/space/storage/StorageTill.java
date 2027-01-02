@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.storage;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.storage.Growth.Step;
 import java.util.Optional;
 import java.util.Set;
@@ -52,6 +53,7 @@ final class StorageTill {
     private final StorageDatabase database;
     private final Growth growth;
     private final Supplier<Optional<MoneyService>> money;
+    private final CreativeFree free;
     private final Set<UUID> buying = ConcurrentHashMap.newKeySet();
 
     /** @param money empty while the money is switched off */
@@ -61,13 +63,15 @@ final class StorageTill {
             Messages messages,
             StorageDatabase database,
             Growth growth,
-            Supplier<Optional<MoneyService>> money) {
+            Supplier<Optional<MoneyService>> money,
+            CreativeFree free) {
         this.logger = logger;
         this.scheduler = scheduler;
         this.messages = messages;
         this.database = database;
         this.growth = growth;
         this.money = money;
+        this.free = free;
     }
 
     /** What can be bought next; empty if there is no more or the money is switched off. */
@@ -94,11 +98,12 @@ final class StorageTill {
         }
         // Clicked twice
         if (!this.buying.add(uuid)) return;
+        boolean isFree = this.free.coins(player);
         this.database
                 .startPurchase(uuid, base, step)
                 .thenCompose(key -> key.isEmpty()
                         ? CompletableFuture.completedFuture(this.messages.text("storage.grow.gone"))
-                        : pay(player.getName(), service, new Order(uuid, base, step, key.get())))
+                        : pay(player.getName(), service, new Order(uuid, base, step, key.get(), isFree)))
                 // The money or the room may have arrived or not
                 .exceptionally(error -> this.messages.text("storage.grow.failed"))
                 .thenAccept(result -> {
@@ -107,10 +112,14 @@ final class StorageTill {
                 });
     }
 
-    private record Order(UUID player, String base, Step step, String key) {}
+    private record Order(UUID player, String base, Step step, String key, boolean isFree) {}
 
     private CompletableFuture<Component> pay(String name, MoneyService service, Order order) {
         Step step = order.step();
+        if (order.isFree()) {
+            return finish(name, order)
+                    .thenApply(ignored -> this.messages.text("storage.grow.free", step.page(), step.slots()));
+        }
         return service.withdraw(order.player(), step.price(), REASON, order.key())
                 .thenCompose(booking -> {
                     if (!booking.isDone()) {
@@ -119,17 +128,20 @@ final class StorageTill {
                                 service.text(step.price()),
                                 service.textBoth(booking.balance())));
                     }
-                    return this.database
-                            .finishPurchase(order.player(), order.base(), step, order.key())
-                            .thenApply(ignored -> {
-                                this.logger.info(name + " bought storage in " + order.base() + ": page " + step.page()
-                                        + " has " + step.slots() + " slots, for " + step.price());
-                                return this.messages.text(
-                                        "storage.grow.done",
-                                        step.page(),
-                                        step.slots(),
-                                        service.textShort(booking.balance()));
-                            });
+                    return finish(name, order)
+                            .thenApply(ignored -> this.messages.text(
+                                    "storage.grow.done",
+                                    step.page(),
+                                    step.slots(),
+                                    service.textShort(booking.balance())));
                 });
+    }
+
+    private CompletableFuture<Void> finish(String name, Order order) {
+        Step step = order.step();
+        return this.database
+                .finishPurchase(order.player(), order.base(), step, order.key())
+                .thenAccept(ignored -> this.logger.info(name + " bought storage in " + order.base() + ": page "
+                        + step.page() + " has " + step.slots() + " slots, for " + (order.isFree() ? 0 : step.price())));
     }
 }

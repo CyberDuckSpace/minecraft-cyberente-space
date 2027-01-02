@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.town.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.missions.FieldWork;
@@ -79,7 +80,8 @@ public final class TownMissions {
         kind(
                 TownRepairTask.TYPE,
                 TownRepairTask.factory(messages, spots),
-                new TownRepairWork(this.services.scheduler(), messages, this.missions));
+                new TownRepairWork(
+                        this.services.scheduler(), messages, this.missions, CreativeFree.of(this.services.features())));
         errands.addTo(actions);
         actions.before(ResidentRole.MISSIONS, this::visit);
         towns.onReady(town -> town.layout().spots(TownLayout.Kind.HALL).stream()
