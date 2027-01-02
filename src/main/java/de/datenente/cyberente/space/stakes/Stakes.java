@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.race.money;
+package de.datenente.cyberente.space.stakes;
 
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Cashier.Outcome;
@@ -40,9 +40,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Takes the stakes before a race and pays them out after it. Whatever fails, every stake goes to exactly one place: into the
- * pot, or back to its player. A stake belongs to a race that this server runs, or it is given back; so after a crash,
- * when no race runs, all of them are ({@link #goOn}). From any thread.
+ * Takes the stakes before a game and pays them out after it. Whatever fails, every stake goes to exactly one place: into the
+ * pot, or back to its player. A stake belongs to a game that this server runs, or it is given back; so after a crash,
+ * when no game runs, all of them are ({@link #goOn}). So there is only one of these on a server. From any thread.
  */
 public final class Stakes {
 
@@ -52,14 +52,14 @@ public final class Stakes {
     private final StakeBook book;
     private final Cashier cashier;
 
-    /** Stakes of races that are not over; all others are given back. */
+    /** Stakes of games that are not over; all others are given back. */
     private final Set<UUID> inUse = ConcurrentHashMap.newKeySet();
 
-    /** What is in the pots, by race and player. */
-    private final Map<UUID, Map<UUID, Stake>> pots = new ConcurrentHashMap<>();
+    /** What is in the pots, by game and player. */
+    private final Map<GameId, Map<UUID, Stake>> pots = new ConcurrentHashMap<>();
 
-    /** Races that are over but not paid out. */
-    private final Map<UUID, Pending> pending = new ConcurrentHashMap<>();
+    /** Games that are over but not paid out. */
+    private final Map<GameId, Pending> pending = new ConcurrentHashMap<>();
 
     public Stakes(StakeBook book, Cashier cashier) {
         this.book = book;
@@ -71,11 +71,11 @@ public final class Stakes {
      * Everybody pays. Never fails: whoever could not pay for any reason has another outcome than {@link Outcome#PAID} and
      * gets back what was taken after all.
      */
-    public CompletableFuture<Map<UUID, Outcome>> collect(UUID race, Collection<UUID> players, long amount) {
+    public CompletableFuture<Map<UUID, Outcome>> collect(GameId game, Collection<UUID> players, long amount) {
         Map<UUID, Stake> pot = new ConcurrentHashMap<>();
-        this.pots.put(race, pot);
+        this.pots.put(game, pot);
         Map<UUID, CompletableFuture<Outcome>> payments = new HashMap<>();
-        for (UUID player : players) payments.put(player, pay(Stake.of(race, player, amount), pot));
+        for (UUID player : players) payments.put(player, pay(Stake.of(game, player, amount), pot));
         return CompletableFuture.allOf(payments.values().toArray(CompletableFuture<?>[]::new))
                 .thenApply(ignored -> {
                     Map<UUID, Outcome> outcomes = new HashMap<>();
@@ -91,7 +91,7 @@ public final class Stakes {
             if (receipt.outcome() == Outcome.PAID) {
                 pot.put(stake.player(), stake);
                 // Cancelled while they paid
-                boolean isOver = this.pots.get(stake.race()) != pot;
+                boolean isOver = this.pots.get(stake.game()) != pot;
                 if (isOver && pot.remove(stake.player(), stake)) giveBack(stake);
             } else {
                 this.inUse.remove(stake.id());
@@ -121,17 +121,17 @@ public final class Stakes {
     // endregion
 
     // region End
-    /** Before the start somebody does not drive after all. */
-    public CompletableFuture<Void> giveBack(UUID race, UUID player) {
-        return Optional.ofNullable(this.pots.get(race))
+    /** Before the start somebody does not play after all. */
+    public CompletableFuture<Void> giveBack(GameId game, UUID player) {
+        return Optional.ofNullable(this.pots.get(game))
                 .map(pot -> pot.remove(player))
                 .map(this::giveBack)
                 .orElseGet(() -> CompletableFuture.completedFuture(null));
     }
 
-    /** The race does not take place, or nobody has arrived. */
-    public CompletableFuture<Void> giveBackAll(UUID race) {
-        Map<UUID, Stake> pot = this.pots.remove(race);
+    /** The game does not take place, or nobody has won. */
+    public CompletableFuture<Void> giveBackAll(GameId game) {
+        Map<UUID, Stake> pot = this.pots.remove(game);
         if (pot == null) return CompletableFuture.completedFuture(null);
         return CompletableFuture.allOf(pot.values().stream().map(this::giveBack).toArray(CompletableFuture<?>[]::new));
     }
@@ -146,22 +146,18 @@ public final class Stakes {
     }
 
     /**
-     * The race is over.
+     * The game is over.
      *
-     * @param ranking who arrived, the first one first
-     * @param drivers how many started
-     * @param prize what the server adds
      * @param onPaid gets what everybody has won, once; later if the database is away
      */
-    public CompletableFuture<Void> settle(
-            UUID race, List<UUID> ranking, int drivers, long prize, Consumer<Map<UUID, Long>> onPaid) {
-        if (ranking.isEmpty()) return giveBackAll(race);
-        Map<UUID, Stake> pot = this.pots.remove(race);
+    public CompletableFuture<Void> settle(GameId game, GameResult result, Consumer<Map<UUID, Long>> onPaid) {
+        if (result.winners().isEmpty()) return giveBackAll(game);
+        Map<UUID, Stake> pot = this.pots.remove(game);
         List<UUID> stakes =
                 pot == null ? List.of() : pot.values().stream().map(Stake::id).toList();
-        if (stakes.isEmpty() && prize <= 0) return CompletableFuture.completedFuture(null);
-        Pending end = new Pending(new Settlement(race, stakes, ranking, drivers, prize), onPaid);
-        this.pending.put(race, end);
+        if (stakes.isEmpty() && result.prize() <= 0) return CompletableFuture.completedFuture(null);
+        Pending end = new Pending(new Settlement(game, stakes, result), onPaid);
+        this.pending.put(game, end);
         return settle(end);
     }
 
@@ -169,7 +165,7 @@ public final class Stakes {
         return this.book
                 .settle(end.settlement())
                 .thenCompose(gains -> {
-                    if (!this.pending.remove(end.settlement().race(), end)) {
+                    if (!this.pending.remove(end.settlement().game(), end)) {
                         return CompletableFuture.<Void>completedFuture(null);
                     }
                     end.settlement().stakes().forEach(this.inUse::remove);

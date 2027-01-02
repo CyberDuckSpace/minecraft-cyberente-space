@@ -21,30 +21,39 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.race.money;
+package de.datenente.cyberente.space.stakes;
 
-import de.datenente.cyberente.space.payments.Cashier.Charge;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
-/** What somebody pays to drive along. */
-record Stake(UUID id, UUID race, UUID player, long amount) {
+/** Where the stakes are written down. Every step is one transaction and can be repeated. */
+interface StakeBook {
 
-    private static final String REASON = "Race stake";
+    /** @param isPaying whether it is not known yet if the money is taken */
+    record Open(Stake stake, boolean isPaying) {}
 
-    static Stake of(UUID race, UUID player, long amount) {
-        return new Stake(UUID.randomUUID(), race, player, amount);
-    }
+    /** Notes that it is about to be paid. */
+    CompletableFuture<Boolean> reserve(Stake stake);
 
-    Charge charge() {
-        return new Charge(this.player, this.amount, REASON, key());
-    }
+    /** Whether it is still not known if it is paid. */
+    CompletableFuture<Boolean> isPaying(Stake stake);
 
-    private String key() {
-        return "space:race:" + this.id;
-    }
+    CompletableFuture<Void> paid(Stake stake);
 
-    /** Of the payout when they get it back. */
-    String backKey() {
-        return key() + ":back";
-    }
+    CompletableFuture<Void> refused(Stake stake);
+
+    /** The player gets it back, if it is paid and still in the pot. */
+    CompletableFuture<Void> giveBack(Stake stake);
+
+    /**
+     * The pot goes to the winners, if the stakes are still in it.
+     *
+     * @return what everybody gets, also if it was done before
+     */
+    CompletableFuture<Map<UUID, Long>> settle(Settlement settlement);
+
+    /** Those of this server that are neither returned nor spent. */
+    CompletableFuture<List<Open>> open();
 }

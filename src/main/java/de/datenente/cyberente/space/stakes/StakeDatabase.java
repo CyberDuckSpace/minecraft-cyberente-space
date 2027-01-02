@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.race.money;
+package de.datenente.cyberente.space.stakes;
 
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.space.payments.Payouts;
@@ -42,10 +42,7 @@ import org.jspecify.annotations.Nullable;
 public final class StakeDatabase implements HibernateDatabase, StakeBook {
 
     /** Tables it needs there. */
-    public static final List<Class<?>> ENTITIES = List.of(SQLRaceStake.class);
-
-    private static final String BACK = "Race cancelled";
-    private static final String WON = "Race won";
+    public static final List<Class<?>> ENTITIES = List.of(SQLStake.class);
 
     private final PluginDatabase database;
     private final Payouts payouts;
@@ -83,11 +80,12 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
     // region Pay
     @Override
     public CompletableFuture<Boolean> reserve(Stake stake) {
-        return supplyAsync("note a race stake of " + stake.player(), session -> {
-            SQLRaceStake row = new SQLRaceStake();
+        return supplyAsync("note a stake of " + stake.player(), session -> {
+            SQLStake row = new SQLStake();
             row.setScope(this.scope);
             row.setId(stake.id().toString());
-            row.setRace(stake.race().toString());
+            row.setRace(stake.game().id().toString());
+            row.setKind(stake.game().kind());
             row.setPlayerUuid(stake.player().toString());
             row.setAmount(stake.amount());
             row.setServer(this.server);
@@ -101,7 +99,7 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
     @Override
     public CompletableFuture<Boolean> isPaying(Stake stake) {
         return supplyAsync(
-                "look for a race stake",
+                "look for a stake",
                 session -> lock(session, stake.id(), StakeState.PAYING).isPresent());
     }
 
@@ -116,30 +114,35 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
     }
 
     private CompletableFuture<Void> change(Stake stake, StakeState next) {
-        return supplyAsync("note that a race stake is " + next, session -> {
+        return supplyAsync("note that a stake is " + next, session -> {
             lock(session, stake.id(), StakeState.PAYING).ifPresent(row -> row.setState(next));
             return null;
         });
     }
 
-    private Optional<SQLRaceStake> lock(Session session, UUID stake, StakeState expected) {
+    private Optional<SQLStake> lock(Session session, UUID stake, StakeState expected) {
         return Optional.ofNullable(find(session, stake)).filter(row -> row.getState() == expected);
     }
 
     /** Locked until the end of the transaction. */
-    private @Nullable SQLRaceStake find(Session session, UUID stake) {
+    private @Nullable SQLStake find(Session session, UUID stake) {
         return session.find(
-                SQLRaceStake.class, new SQLRaceStake.Key(this.scope, stake.toString()), LockModeType.PESSIMISTIC_WRITE);
+                SQLStake.class, new SQLStake.Key(this.scope, stake.toString()), LockModeType.PESSIMISTIC_WRITE);
     }
     // endregion
 
     // region End
     @Override
     public CompletableFuture<Void> giveBack(Stake stake) {
-        return supplyAsync("give a race stake back to " + stake.player(), session -> {
+        return supplyAsync("give a stake back to " + stake.player(), session -> {
             lock(session, stake.id(), StakeState.PAID).ifPresent(row -> {
                 row.setState(StakeState.RETURNED);
-                this.payouts.add(session, stake.player(), stake.amount(), BACK, stake.backKey());
+                this.payouts.add(
+                        session,
+                        stake.player(),
+                        stake.amount(),
+                        stake.game().kind().back(),
+                        stake.backKey());
             });
             return null;
         });
@@ -147,11 +150,11 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
 
     @Override
     public CompletableFuture<Map<UUID, Long>> settle(Settlement settlement) {
-        return supplyAsync("pay out the race " + settlement.race(), session -> {
+        return supplyAsync("pay out the game " + settlement.game().id(), session -> {
             long pot = 0;
             // Always in the same order: two tries at once must not wait for each other
             for (UUID stake : settlement.stakes().stream().sorted().toList()) {
-                SQLRaceStake row = find(session, stake);
+                SQLStake row = find(session, stake);
                 boolean isInPot =
                         row != null && (row.getState() == StakeState.PAID || row.getState() == StakeState.SPENT);
                 if (!isInPot) continue;
@@ -159,7 +162,8 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
                 pot += row.getAmount();
             }
             Map<UUID, Long> gains = settlement.gains(pot);
-            gains.forEach((player, gain) -> this.payouts.add(session, player, gain, WON, settlement.key(player)));
+            gains.forEach((player, gain) -> this.payouts.add(
+                    session, player, gain, settlement.game().kind().won(), settlement.key(player)));
             return gains;
         });
     }
@@ -167,12 +171,12 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
     @Override
     public CompletableFuture<List<Open>> open() {
         return supplyAsync(
-                "look for open race stakes",
+                "look for open stakes",
                 session -> session
                         .createSelectionQuery(
-                                "FROM SQLRaceStake row WHERE row.scope = :scope AND row.server = :server"
+                                "FROM SQLStake row WHERE row.scope = :scope AND row.server = :server"
                                         + " AND row.state IN (:states)",
-                                SQLRaceStake.class)
+                                SQLStake.class)
                         .setParameter("scope", this.scope)
                         .setParameter("server", this.server)
                         .setParameterList("states", List.of(StakeState.PAYING, StakeState.PAID))

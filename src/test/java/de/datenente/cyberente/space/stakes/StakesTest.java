@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.race.money;
+package de.datenente.cyberente.space.stakes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,6 +36,7 @@ import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Cashier.Outcome;
 import de.datenente.cyberente.space.payments.Payouts;
+import de.datenente.cyberente.space.race.money.PotShares;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -83,7 +84,7 @@ class StakesTest {
         /** By their key: a second one with the same key is no second payout. */
         private final Map<String, Long> payouts = new HashMap<>();
 
-        private final Map<UUID, Long> prizes = new HashMap<>();
+        private final Map<GameId, Long> prizes = new HashMap<>();
 
         private void change(Stake stake, StakeState from, StakeState to) {
             Row row = this.rows.get(stake.id());
@@ -131,7 +132,7 @@ class StakesTest {
                 }
                 Map<UUID, Long> gains = settlement.gains(pot);
                 gains.forEach((player, gain) -> this.payouts.putIfAbsent(settlement.key(player), gain));
-                this.prizes.put(settlement.race(), settlement.prize());
+                this.prizes.put(settlement.game(), settlement.result().prize());
                 return gains;
             });
         }
@@ -201,6 +202,11 @@ class StakesTest {
         });
     }
 
+    /** As a race ends. */
+    private static GameResult race(List<UUID> arrived, int drivers, long prize) {
+        return new GameResult(arrived, PotShares.among(drivers), prize);
+    }
+
     private long payouts() {
         return this.book.payouts.values().stream().mapToLong(Long::longValue).sum();
     }
@@ -211,10 +217,10 @@ class StakesTest {
 
     @Test
     void theFirstThreeShareThePot() {
-        UUID race = UUID.randomUUID();
+        GameId race = GameId.next(StakeKind.RACE);
         Map<UUID, Outcome> paid = this.stakes.collect(race, PLAYERS, STAKE).join();
         assertEquals(4, paid.values().stream().filter(Outcome.PAID::equals).count());
-        this.stakes.settle(race, PLAYERS, 4, 10, this.told::add);
+        this.stakes.settle(race, race(PLAYERS, 4, 10), this.told::add);
         assertEquals(List.of(Map.of(PLAYERS.get(0), 66L, PLAYERS.get(1), 33L, PLAYERS.get(2), 11L)), this.told);
         assertEquals(110, payouts());
     }
@@ -222,30 +228,30 @@ class StakesTest {
     @Test
     void whoHasTooLittleDoesNotDrive() {
         this.balances.put(PLAYERS.getFirst(), STAKE - 1);
-        UUID race = UUID.randomUUID();
+        GameId race = GameId.next(StakeKind.RACE);
         Map<UUID, Outcome> paid = this.stakes.collect(race, PLAYERS, STAKE).join();
         assertEquals(Outcome.NOT_ENOUGH, paid.get(PLAYERS.getFirst()));
-        this.stakes.settle(race, PLAYERS.subList(1, 3), 3, 0, this.told::add);
+        this.stakes.settle(race, race(PLAYERS.subList(1, 3), 3, 0), this.told::add);
         assertEquals(3 * STAKE, payouts());
     }
 
     @Test
     void whoLeavesBeforeTheStartIsNotInThePot() {
-        UUID race = UUID.randomUUID();
+        GameId race = GameId.next(StakeKind.RACE);
         this.stakes.collect(race, PLAYERS, STAKE).join();
         this.stakes.giveBack(race, PLAYERS.getFirst());
         this.stakes.giveBack(race, PLAYERS.getFirst());
         assertEquals(STAKE, payouts());
-        this.stakes.settle(race, PLAYERS.subList(1, 4), 3, 0, this.told::add);
+        this.stakes.settle(race, race(PLAYERS.subList(1, 4), 3, 0), this.told::add);
         assertEquals(4 * STAKE, payouts());
         assertEquals(3 * STAKE, this.book.sum(StakeState.SPENT));
     }
 
     @Test
     void ifNobodyArrivesAllGetItBack() {
-        UUID race = UUID.randomUUID();
+        GameId race = GameId.next(StakeKind.RACE);
         this.stakes.collect(race, PLAYERS, STAKE).join();
-        this.stakes.settle(race, List.of(), 4, PRIZE, this.told::add);
+        this.stakes.settle(race, race(List.of(), 4, PRIZE), this.told::add);
         assertEquals(4 * STAKE, this.book.sum(StakeState.RETURNED));
         assertEquals(4 * STAKE, payouts());
         assertTrue(this.told.isEmpty());
@@ -254,7 +260,7 @@ class StakesTest {
     /** As when the races are switched off. */
     @Test
     void whoPaysForACancelledRaceGetsItBack() {
-        UUID race = UUID.randomUUID();
+        GameId race = GameId.next(StakeKind.RACE);
         int[] questions = {0};
         this.fate = () -> {
             if (++questions[0] == 5) this.stakes.giveBackAll(race);
@@ -267,7 +273,7 @@ class StakesTest {
 
     @Test
     void aCrashGivesEverythingBack() {
-        this.stakes.collect(UUID.randomUUID(), PLAYERS, STAKE).join();
+        this.stakes.collect(GameId.next(StakeKind.RACE), PLAYERS, STAKE).join();
         this.stakes.goOn();
         assertEquals(0, payouts(), "the race still runs");
         this.stakes = server();
@@ -278,10 +284,10 @@ class StakesTest {
 
     @Test
     void theWinnersAreToldOnceEvenIfTheDatabaseIsAway() {
-        UUID race = UUID.randomUUID();
+        GameId race = GameId.next(StakeKind.RACE);
         this.stakes.collect(race, PLAYERS, STAKE).join();
         this.fate = () -> Fate.LOST;
-        this.stakes.settle(race, PLAYERS, 4, PRIZE, this.told::add);
+        this.stakes.settle(race, race(PLAYERS, 4, PRIZE), this.told::add);
         assertTrue(this.told.isEmpty());
         this.fate = () -> Fate.OK;
         this.stakes.goOn();
@@ -305,7 +311,7 @@ class StakesTest {
     }
 
     private void race(Random random) {
-        UUID race = UUID.randomUUID();
+        GameId race = GameId.next(StakeKind.RACE);
         List<UUID> players = new ArrayList<>(PLAYERS.subList(0, random.nextInt(2, 5)));
         Map<UUID, Outcome> paid = this.stakes.collect(race, players, STAKE).join();
         players.removeIf(player -> paid.get(player) != Outcome.PAID);
@@ -317,7 +323,7 @@ class StakesTest {
             default -> {
                 Collections.shuffle(players, random);
                 List<UUID> arrived = players.subList(0, random.nextInt(players.size() + 1));
-                this.stakes.settle(race, arrived, players.size(), PRIZE, this.told::add);
+                this.stakes.settle(race, race(arrived, players.size(), PRIZE), this.told::add);
             }
         }
         if (random.nextBoolean()) this.stakes.goOn();
@@ -334,24 +340,23 @@ class StakesTest {
     }
 
     @Test
-    void theSharesAreAlwaysTheWholePot() {
-        assertEquals(List.of(70L, 30L), PotShares.split(100, 2, 2));
-        assertEquals(List.of(60L, 30L, 10L), PotShares.split(100, 3, 3));
-        assertEquals(List.of(60L, 30L, 10L), PotShares.split(100, 8, 8));
-        assertEquals(List.of(70L, 30L), PotShares.split(100, 5, 2), "nobody was third");
-        assertEquals(List.of(100L), PotShares.split(100, 2, 1));
-        for (long pot = 0; pot < 60; pot++) {
-            for (int finishers = 1; finishers <= 8; finishers++) {
-                List<Long> shares = PotShares.split(pot, 8, finishers);
-                assertEquals(pot, shares.stream().mapToLong(Long::longValue).sum());
-            }
-        }
+    void winnersOfARoundShareThePotEqually() {
+        GameId round = GameId.next(StakeKind.ROUND);
+        this.stakes.collect(round, PLAYERS, STAKE).join();
+        this.stakes.settle(round, GameResult.equal(PLAYERS.subList(0, 3)), this.told::add);
+        assertEquals(List.of(Map.of(PLAYERS.get(0), 34L, PLAYERS.get(1), 33L, PLAYERS.get(2), 33L)), this.told);
+        assertEquals(4 * STAKE, payouts());
     }
 
     @Test
-    void theServerAddsAtMostHundredCoins() {
-        assertEquals(0, PrizeMoney.of(5000, 1));
-        assertEquals(16, PrizeMoney.of(810, 2));
-        assertEquals(PrizeMoney.MAX, PrizeMoney.of(9000, 8));
+    void equalSharesAreTheWholePot() {
+        for (long pot = 0; pot < 60; pot++) {
+            for (int winners = 1; winners <= 8; winners++) {
+                List<Long> shares = PotSplit.EQUAL.split(pot, winners);
+                assertEquals(winners, shares.size());
+                assertEquals(pot, shares.stream().mapToLong(Long::longValue).sum());
+                assertTrue(shares.getFirst() - shares.getLast() <= 1);
+            }
+        }
     }
 }

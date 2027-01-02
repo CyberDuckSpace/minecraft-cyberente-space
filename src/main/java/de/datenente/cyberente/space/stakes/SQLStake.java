@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.race.money;
+package de.datenente.cyberente.space.stakes;
 
 import de.datenente.cyberente.hibernate.DataOf;
 import de.datenente.cyberente.hibernate.Scoped;
@@ -40,18 +40,20 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
-/** A {@link Stake}. The row stays after the race. */
+/** A {@link Stake}. The row stays after the game. */
 @Getter
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(
-        name = "space_race_stakes",
-        indexes = @Index(name = "ix_space_race_stakes_open", columnList = "scope, server, state"))
-@IdClass(SQLRaceStake.Key.class)
+@Table(name = SQLStake.TABLE, indexes = @Index(name = "ix_space_race_stakes_open", columnList = "scope, server, state"))
+@IdClass(SQLStake.Key.class)
 @DataOf(DataKind.BANK)
-public class SQLRaceStake implements Scoped {
+public class SQLStake implements Scoped {
+
+    /** From the time when there were only races, as the column with the game. */
+    static final String TABLE = "space_race_stakes";
 
     /** Both columns together. */
     public record Key(String scope, String id) implements Serializable {}
@@ -68,13 +70,18 @@ public class SQLRaceStake implements Scoped {
     @Column(nullable = false, length = 36)
     private String race;
 
+    /** Missing in rows from before there were rounds: a race. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 16)
+    private @Nullable StakeKind kind;
+
     @Column(nullable = false, length = 36)
     private String playerUuid;
 
     @Column(nullable = false)
     private long amount;
 
-    /** The server where the race is: with a bank each has money of its own. */
+    /** The server where the game is: with a bank each has money of its own. */
     @Column(nullable = false, length = 36)
     private String server;
 
@@ -87,6 +94,9 @@ public class SQLRaceStake implements Scoped {
 
     Stake stake() {
         return new Stake(
-                UUID.fromString(this.id), UUID.fromString(this.race), UUID.fromString(this.playerUuid), this.amount);
+                UUID.fromString(this.id),
+                new GameId(this.kind == null ? StakeKind.RACE : this.kind, UUID.fromString(this.race)),
+                UUID.fromString(this.playerUuid),
+                this.amount);
     }
 }
