@@ -73,8 +73,9 @@ public final class ChargeLook {
         List<Component> lines = without(present);
         if (lines.size() != present.size()) item.setData(DataComponentTypes.LORE, ItemLore.lore(lines));
         if (kind.hasDurability() || !item.hasData(DataComponentTypes.MAX_DAMAGE)) return;
-        item.resetData(DataComponentTypes.DAMAGE);
-        item.resetData(DataComponentTypes.MAX_DAMAGE);
+        // Not reset: a gun can be a crossbow inside, which has both by itself
+        item.unsetData(DataComponentTypes.DAMAGE);
+        item.unsetData(DataComponentTypes.MAX_DAMAGE);
     }
 
     private static List<Component> lore(ItemStack item) {

@@ -54,7 +54,10 @@ import org.jspecify.annotations.Nullable;
 public class HandTool implements LeveledItem {
 
     /** Does nothing on its own. Without the resource pack it still looks like a tool. */
-    static final Material MATERIAL = Material.BREEZE_ROD;
+    public static final Material MATERIAL = Material.BREEZE_ROD;
+
+    /** What a gun is instead in the hand of a Java player: only a crossbow is held with both arms. */
+    public static final Material AIMED = Material.CROSSBOW;
 
     /** From the eyes to the hand (blocks). */
     private static final double FORWARD = 0.7;
@@ -170,7 +173,7 @@ public class HandTool implements LeveledItem {
 
     public final boolean is(@Nullable ItemStack item) {
         return item != null
-                && item.getType() == MATERIAL
+                && (item.getType() == MATERIAL || item.getType() == AIMED)
                 && item.getPersistentDataContainer().has(this.key);
     }
 

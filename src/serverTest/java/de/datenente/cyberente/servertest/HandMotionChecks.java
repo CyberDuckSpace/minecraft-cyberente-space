@@ -26,10 +26,14 @@ package de.datenente.cyberente.servertest;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.guns.GunHold;
 import de.datenente.cyberente.space.guns.LaserGun;
 import de.datenente.cyberente.space.mining.MiningDrill;
 import de.datenente.cyberente.space.mining.MiningLaser;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -37,12 +41,16 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDamageAbortEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.CrossbowMeta;
+import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * What others are told about a device in the hand of a player: recoil and work for the resource pack, and in the end the item
@@ -104,6 +112,82 @@ final class HandMotionChecks {
             } finally {
                 for (Feature feature : NEEDED) this.server.space("disable " + feature.word());
             }
+        });
+    }
+
+    /** The servers of the tests have no resource pack, so the listener is one of the checks. */
+    void twoHands() {
+        this.server.check("guns are held like a loaded crossbow", () -> {
+            this.server.space("enable guns");
+            LaserGun guns = new LaserGun(this.server.texts());
+            CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
+            PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
+            GunHold hold = new GunHold(scheduler, guns::is, core.getBedrockPlayers()::isBedrock, () -> true);
+            try (TestPlayer java = TestPlayer.joined(this.server, "JavaHolder");
+                    TestPlayer bedrock = TestPlayer.onBedrock(this.server, "BedrockHolder")) {
+                Location floor = java.act(() -> BatteryChecks.prepare(java.player()));
+                java.teleport(floor);
+                bedrock.teleport(floor.clone().add(1, 0, 1));
+                eventually(
+                        () -> java.act(() -> java.player().getTrackedBy().contains(bedrock.player())
+                                && bedrock.player().getTrackedBy().contains(java.player())),
+                        "nobody sees the player");
+                this.server.getServer().getPluginManager().registerEvents(hold, this.server);
+                takesUp(guns, java, bedrock);
+                takesUp(guns, bedrock, java);
+                isNoCrossbow(java);
+            } finally {
+                HandlerList.unregisterAll(hold);
+                scheduler.shutdown();
+                this.server.space("disable guns");
+            }
+        });
+    }
+
+    /** Only in the hand of a Java player it is a crossbow, but Java sees it at everybody. */
+    private void takesUp(LaserGun guns, TestPlayer player, TestPlayer other) throws Exception {
+        eventually(() -> BatteryChecks.give(LaserGun.ID) != null, "no gun");
+        boolean isJava = player.player().getName().startsWith("Java");
+        ItemStack gun = BatteryChecks.give(LaserGun.ID);
+        player.act(() -> {
+            player.player().getInventory().setItemInMainHand(gun);
+            player.tick();
+            return true;
+        });
+        // The next tick of the player tells the others
+        eventually(
+                () -> player.act(() -> {
+                    player.tick();
+                    ItemStack held = player.player().getInventory().getItemInMainHand();
+                    List<ItemStack> seen = other.handsOf(player.player());
+                    return guns.is(held)
+                            && (held.getType() == Material.CROSSBOW) == isJava
+                            && !seen.isEmpty()
+                            && seen.getLast().getType() == Material.CROSSBOW
+                            && ((CrossbowMeta) seen.getLast().getItemMeta()).hasChargedProjectiles();
+                }),
+                "not held like a crossbow, Java: " + isJava);
+        player.act(() -> {
+            ItemStack held = player.player().getInventory().getItemInMainHand();
+            isTrue(held.lore().equals(gun.lore()), "another text");
+            isTrue(!held.hasData(DataComponentTypes.MAX_DAMAGE), "a bar");
+            isTrue(isJava || held.equals(gun), "the item has changed");
+            return true;
+        });
+    }
+
+    /** It shoots as a gun, and neither arrows nor enchantments come with it. */
+    private void isNoCrossbow(TestPlayer player) throws Exception {
+        player.act(() -> {
+            Player user = player.player();
+            ItemStack held = user.getInventory().getItemInMainHand();
+            click(user, Action.RIGHT_CLICK_AIR, null);
+            isTrue(user.hasCooldown(held), "no shot");
+            PlayerInteractEvent other = new PlayerInteractEvent(
+                    user, Action.RIGHT_CLICK_AIR, held, null, BlockFace.SELF, EquipmentSlot.OFF_HAND);
+            other.callEvent();
+            isTrue(other.useItemInHand() == Event.Result.DENY, "the other hand shoots an arrow");
+            return true;
         });
     }
 

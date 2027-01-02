@@ -25,6 +25,9 @@ Mit `guns`, aus dem Shop oder dem Missionsleiter, das Lasergewehr auch von der [
   Den eigenen Schuss zeigt das Pack allein. Für andere Java-Spieler in Sichtweite schickt `tools/HandMotion` ein Bild des Items mit einer Zahl
   ([Vertrag](https://github.com/CyberDuckSpace/minecraft-cyberente-resource-pack/blob/master/docs/development.md#bewegung-der-geräte)), am Item selbst ändert sich nichts.
   Auf Bedrock braucht das Pack ab 6.5.0 auch für den eigenen Schuss Hilfe: `BedrockSignals` startet Pausen, die zu keinem Item gehören. Von anderen sieht Bedrock nur Blitz und Rückstoß, nicht das Aufladen.
+- **Haltung (mit Resource Pack ab 7.2.0):** Waffen hält man mit beiden Armen nach vorne wie eine geladene Armbrust. Java kann das nur mit einer echten: In der Hand eines Java-Spielers
+  wird die Waffe zur Armbrust, die aussieht wie vorher (`guns/GunHold`, `GunBody`). Bedrock-Spieler behalten die Böenrute, dort hebt das Pack die Arme. Einen Pfeil schießt sie nie,
+  auch nicht aus der linken Hand, sie nimmt keine Verzauberungen einer Armbrust an und brennt nicht im Ofen (`CrossbowGuard`).
 - **Gravitationslaser:** packt mit `gravityLaser` auch Monster bis 1,5 Blöcke Breite und 3 Blöcke Höhe. Keine Bosse, Wärter, Shulker, Reiter, angeleinte oder von anderen
   stillgelegte. Nach 10 Sekunden lässt er los. Im Strahl greift das Monster nicht an.
 - **Schleudern:** Der Schaden kommt vom Tempo beim Aufprall, höchstens 6 Herzen, und zählt für den Spieler. In oder aus geschützten Zonen kommt kein Monster. Schwere Fracht schiebt ein

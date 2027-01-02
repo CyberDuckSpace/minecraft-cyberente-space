@@ -109,7 +109,8 @@ final class MissionSetup {
                 rules,
                 new GunModule.Tracks(upgrades.laserGun(), upgrades.laserRifle()),
                 crystal,
-                this.battery);
+                this.battery,
+                this.gear.pack()::isAtLeast);
         CombatGear gear = new CombatGear(
                 this.context.plugin(),
                 this.context.core(),

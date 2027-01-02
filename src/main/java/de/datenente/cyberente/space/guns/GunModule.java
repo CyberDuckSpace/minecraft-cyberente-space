@@ -38,17 +38,24 @@ import de.datenente.cyberente.space.tools.CraftingGuard;
 import de.datenente.cyberente.space.tools.HandMotion;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import de.datenente.cyberente.space.upgrades.Track;
+import de.datenente.cyberente.updater.Version;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
+import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jspecify.annotations.Nullable;
 
 /** Puts the laser gun and the heavy laser rifle together. */
 public final class GunModule {
 
     /** What the levels of the guns bring. */
     public record Tracks(Track<GunPower> laserGun, Track<GunPower> laserRifle) {}
+
+    /** The first pack that holds guns with both arms. */
+    private static final Version TWO_HANDS = Version.of(7, 2, 0);
 
     private final LaserGun gun;
     private final LaserRifle rifle;
@@ -58,6 +65,7 @@ public final class GunModule {
      * @param rules who may be hit where
      * @param crystal a moon crystal, for the recipe
      * @param power their batteries
+     * @param pack whether players get at least this version of the resource pack
      */
     public GunModule(
             JavaPlugin plugin,
@@ -68,12 +76,16 @@ public final class GunModule {
             HitRules rules,
             Tracks levels,
             ItemStack crystal,
-            DevicePower power) {
+            DevicePower power,
+            Predicate<Version> pack) {
         this.gun = new LaserGun(messages);
         this.rifle = new LaserRifle(messages);
         this.enabled = features.when(Feature.GUNS);
         PluginManager events = plugin.getServer().getPluginManager();
-        HandMotion motion = new HandMotion(scheduler, core.getBedrockPlayers()::isBedrock);
+        List<Predicate<@Nullable ItemStack>> ours = List.of(this.gun::is, this.rifle::is);
+        Predicate<@Nullable ItemStack> isGun = item -> ours.stream().anyMatch(rule -> rule.test(item));
+        GunHold hold = new GunHold(scheduler, isGun, core.getBedrockPlayers()::isBedrock, () -> pack.test(TWO_HANDS));
+        HandMotion motion = new HandMotion(scheduler, core.getBedrockPlayers()::isBedrock, hold::shown);
         LaserBolts bolts = new LaserBolts(plugin, scheduler, core.getBedrockPacks());
         LaserShot shot = new LaserShot(rules, bolts, GunStyle.LASER_GUN);
         LaserShot heavyShot = new LaserShot(rules, bolts, GunStyle.LASER_RIFLE);
@@ -100,7 +112,9 @@ public final class GunModule {
                         this.enabled))) {
             events.registerEvents(listener, plugin);
         }
-        events.registerEvents(new CraftingGuard(List.of(this.gun::is, this.rifle::is)), plugin);
+        for (Listener listener : List.of(hold, new CrossbowGuard(isGun), new CraftingGuard(ours))) {
+            events.registerEvents(listener, plugin);
+        }
         core.getExtraItems().add(LaserGun.ID, this.enabled, this.gun::create);
         core.getExtraItems().add(LaserRifle.ID, this.enabled, this.rifle::create);
         this.rifle.registerRecipe(plugin, crystal);
