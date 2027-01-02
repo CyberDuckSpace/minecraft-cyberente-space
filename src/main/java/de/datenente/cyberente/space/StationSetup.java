@@ -42,6 +42,7 @@ import de.datenente.cyberente.space.moon.air.AirListener;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.RoomAir;
 import de.datenente.cyberente.space.moon.station.StationAir;
+import de.datenente.cyberente.space.moon.station.StationFittings;
 import de.datenente.cyberente.space.moon.station.StationTunnel;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.race.world.RaceGenerator;
@@ -71,6 +72,7 @@ final class StationSetup {
                 this.context.logger(),
                 this.context.scheduler(),
                 this.moon.station(),
+                new StationFittings(this.moon.lasers(), this.context.messages()),
                 features.when(Feature.STATION),
                 features.when(Feature.MARS));
         pads.addRooms(this.context.rooms());

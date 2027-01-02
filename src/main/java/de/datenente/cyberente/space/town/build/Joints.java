@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.StringJoiner;
 
 /** Joins fences and panes with what is next to them: blocks are placed without physics, so nothing does that later. */
-final class Joints {
+public final class Joints {
 
     private record Side(String name, BlockPos step) {}
 
@@ -45,6 +45,7 @@ final class Joints {
             "lily_pad",
             "chain",
             "rod",
+            "torch",
             "campfire",
             "candle",
             "potted",
@@ -58,7 +59,7 @@ final class Joints {
 
     private Joints() {}
 
-    static Map<BlockPos, String> join(Map<BlockPos, String> blocks) {
+    public static Map<BlockPos, String> join(Map<BlockPos, String> blocks) {
         Map<BlockPos, String> joined = new HashMap<>(blocks);
         blocks.forEach((pos, block) -> {
             if (isJoining(block)) joined.put(pos, block + sides(blocks, pos, block));

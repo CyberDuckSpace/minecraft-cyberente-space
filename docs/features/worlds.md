@@ -9,8 +9,8 @@ Survival-Welt (`MOON`) mit Hügeln, Kratern in drei Größen, Tiefenschiefer mit
 - **Leiste oben:** zeigt statt der Uhrzeit die Tag- oder Nachtseite (wechselt alle 1000 Blöcke von West nach Ost, die Station liegt auf der Tagseite).
 - **Biome:** Hochland (auch um 0/0), Mare (flacher Basalt), Eiskrater (Eis als Wasserquelle) und Kristallfeld (Amethystnadeln), alle mit schwarzem Himmel und Sternen.
 - **Strukturen** in neuen Chunks, mit Beutetruhen außer beim Monolith: `/locate structure cyberente:moon_lander`, `moon_probe`, `moon_outpost`, `moon_monolith`, `moon_grotto`.
-- **Station:** Einmal pro Mondwelt entsteht am Welt-Spawn eine große Raumstation (Kuppel, Gewächshaus, Labor, Quartier, Garage, Abwehr-Laser), sonst auf dem nächsten freien Platz
-  (Koordinaten im Log).
+- **[Station](stations.md#hauptstation):** Einmal pro Mondwelt entsteht am Welt-Spawn eine große, helle Raumstation (Kuppeln, Kristallkuppel, Sternwarte, Landefeld, zwei Abwehr-Laser), sonst auf dem nächsten
+  freien Platz (Koordinaten im Log).
 - **Landebahn** daneben (Radius 20, fünf Landeplätze, vier Lichtmasten), mit einem Gang in die Station. Gebautes von Spielern wird nie ersetzt.
 - **Erze** im Tiefenschiefer, im Schnitt rund 1000 Blöcke je Chunk, davon 80 Mondkristall-Erz. Gold, Redstone, Lapis, Diamanten, Smaragde und Mondkristalle liegen vor allem tief.
 - **Mondkühe** mit Glashelm erscheinen in der Nähe von Spielern, erwachsene auch mit Raumanzug (mit Pack Tanks und Antenne, auf Bedrock nur mit Pack). Etwa jede vierte läuft rückwärts.
@@ -29,7 +29,7 @@ in geschützten Zonen passiert nichts, Bauten und Fahrzeuge bleiben ganz, Tiere 
 Von der [Werkbank](../recipes.md) (`lasers`), nur auf dem Mond. Er steht wie ein Leuchtfeuer auf 3×3 Metallblöcken mit freiem Himmel und schützt 64 Blöcke im Umkreis. Rechtsklick zeigt den Status und
 blendet die Grenze ein und aus.
 
-In der Station steht er auf einem Turm zwischen Kuppel, Labor und Garage; sein Umkreis deckt die ganze Station ohne die Flügel und die Mitte des Landeplatzes. Gerät und Schild am Fuß des Turms zeigen
+In der Station steht er auf einem Turm zwischen Kuppel, Labor und Garage, ein zweiter im Nordwesten deckt die Flügel (nicht in Stationen von früher). Gerät und Schild am Fuß des Turms zeigen
 dasselbe wie ein Rechtsklick oben.
 
 Mit `defense` schießen Laser auch auf [Monster, Raketen und andere Spieler](stations.md#abwehr-laser).
@@ -40,8 +40,8 @@ Mit `moonMonsters` kommen sie nur auf der Nachtseite, wenige auf einmal, und wei
 
 ## Mars
 
-Welt (`MARS`) aus rotem Sandstein mit Kratern, eigenem Erz, höheren Sprüngen (nicht in [dichten Räumen](stations.md#luft)) und Survival-Modus. Eine kleine Station mit Landeplatz entsteht einmal pro
-Welt am Spawn oder auf dem nächsten freien Platz; steht sie am Spawn, liegt der Welt-Spawn danach in ihrer Kuppel.
+Welt (`MARS`) aus rotem Sandstein mit Kratern, eigenem Erz, höheren Sprüngen (nicht in [dichten Räumen](stations.md#luft)) und Survival-Modus. Eine rote [Festung](stations.md#hauptstation) mit Landeplatz entsteht einmal
+pro Welt am Spawn oder auf dem nächsten freien Platz; steht sie am Spawn, liegt der Welt-Spawn danach in ihrer Kuppel.
 
 **Erze:** im Schnitt rund 750 Blöcke je Chunk, davon 110 Marserz, sonst am meisten Eisen, dazu Quarz. Wertvolles liegt vor allem tief. Nur in neuen Chunks.
 

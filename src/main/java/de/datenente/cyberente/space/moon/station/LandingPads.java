@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.moon.station;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
+import de.datenente.cyberente.space.moon.station.StationMarker.Version;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +43,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.event.EventHandler;
@@ -74,11 +74,15 @@ public final class LandingPads implements Listener {
     /** East, west, north, south: the garage opens to the south. */
     private static final int[][] DIRECTIONS = {{1, 0}, {-1, 0}, {0, -1}, {0, 1}};
 
+    /** A large station has wings in the west and north. */
+    private static final int[][] FREE_DIRECTIONS = {{1, 0}, {0, 1}};
+
     private final Logger logger;
     private final TaskScheduler scheduler;
     private final StationChunks chunks;
     private final StationMarker marker = new StationMarker("landing_pad");
     private final MoonStation moonStation;
+    private final StationFittings fittings;
     private final BooleanSupplier onMoon;
     private final BooleanSupplier onMars;
 
@@ -95,24 +99,26 @@ public final class LandingPads implements Listener {
             Logger logger,
             TaskScheduler scheduler,
             MoonStation moonStation,
+            StationFittings fittings,
             BooleanSupplier onMoon,
             BooleanSupplier onMars) {
         this.logger = logger;
         this.scheduler = scheduler;
         this.chunks = new StationChunks(scheduler);
         this.moonStation = moonStation;
+        this.fittings = fittings;
         this.onMoon = onMoon;
         this.onMars = onMars;
         moonStation.onReady(this::startOnMoon);
     }
 
-    /** What is built where. */
-    private record Plan(Terrain terrain, PadBlueprint.Building building) {}
+    /** The pad of the moon, which looks the same beside all stations. */
+    private static final StationLayout MOON_PAD =
+            new StationLayout(PadBlueprint.pad().blocks(), MOON_TERRAIN, pos -> false, Map.of(), List.of());
 
-    private static Plan planFor(World world) {
-        return isMars(world)
-                ? new Plan(MARS_TERRAIN, PadBlueprint.station())
-                : new Plan(MOON_TERRAIN, PadBlueprint.pad());
+    /** What is built in a world. */
+    private static StationLayout layout(World world, Version version) {
+        return isMars(world) ? StationLayout.mars(version) : MOON_PAD;
     }
 
     public static boolean isMars(World world) {
@@ -123,7 +129,7 @@ public final class LandingPads implements Listener {
     /** The places for UFOs on the finished pad of a world, the best first. On the global region. */
     public List<Location> landing(World world) {
         return this.marker.read(world).filter(Entry::done).stream()
-                .flatMap(entry -> planFor(world).building().landing().stream()
+                .flatMap(entry -> PadBlueprint.landing(isMars(world)).stream()
                         .map(place -> new Location(
                                 world,
                                 entry.site().x() + place.x() + 0.5,
@@ -212,13 +218,13 @@ public final class LandingPads implements Listener {
     /** The station of a moon world is finished, maybe since long ago. On the global region. */
     private void startOnMoon(World world) {
         if (!this.onMoon.getAsBoolean()) return;
-        this.moonStation.site(world).ifPresent(station -> start(world, besides(station)));
+        this.moonStation.entry(world).ifPresent(station -> start(world, besides(station.site(), station.isLarge())));
     }
 
-    static List<StationSite> besides(StationSite station) {
+    static List<StationSite> besides(StationSite station, boolean isLarge) {
         List<StationSite> sites = new ArrayList<>();
         for (int distance : MOON_DISTANCES) {
-            for (int[] direction : DIRECTIONS) {
+            for (int[] direction : isLarge ? FREE_DIRECTIONS : DIRECTIONS) {
                 sites.add(new StationSite(
                         station.x() + direction[0] * distance, station.z() + direction[1] * distance, false));
             }
@@ -233,10 +239,10 @@ public final class LandingPads implements Listener {
             return;
         }
         if (!this.working.add(world.getUID())) return;
-        Plan plan = planFor(world);
+        StationLayout plan = layout(world, entry == null ? Version.NEWEST : entry.version());
         Map<BlockPos, BlockData> blocks;
         try {
-            blocks = MoonStation.parse(plan.building().blocks());
+            blocks = MoonStation.parse(plan.blocks());
         } catch (IllegalArgumentException ex) {
             this.working.remove(world.getUID());
             this.logger.log(Level.SEVERE, "The landing pad has an invalid block, nothing was built", ex);
@@ -256,19 +262,16 @@ public final class LandingPads implements Listener {
                 : this.marker
                         .read(world)
                         .filter(Entry::done)
-                        .map(entry ->
-                                new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms.marsStation(entry))));
+                        .map(entry -> new StationRooms.Rooms(
+                                entry.site(),
+                                entry.floor(),
+                                StationLayout.mars(entry).rooms())));
     }
 
     /** Players must not take finished pads and the small station apart. */
     public void protect(StationZone zone) {
-        Map<BlockPos, Material> pad = StationZone.solid(PadBlueprint.pad().blocks());
-        Map<BlockPos, Material> small = StationZone.solid(PadBlueprint.station().blocks());
-        Map<BlockPos, Material> before =
-                StationZone.solid(PadBlueprint.station(false).blocks());
         zone.add(world -> this.marker.read(world).filter(Entry::done).stream()
-                .map(entry -> new StationZone.Building(
-                        entry, !isMars(world) ? pad : entry.hasStorageRoom() ? small : before)));
+                .map(entry -> StationZone.Building.of(entry, layout(world, entry.version()))));
     }
 
     /** On the global region. */
@@ -283,7 +286,8 @@ public final class LandingPads implements Listener {
     }
 
     /** Takes the first site without player blocks. */
-    private void search(World world, Plan plan, Map<BlockPos, BlockData> blocks, List<StationSite> sites, int index) {
+    private void search(
+            World world, StationLayout plan, Map<BlockPos, BlockData> blocks, List<StationSite> sites, int index) {
         if (index >= sites.size()) {
             this.working.remove(world.getUID());
             this.logger.warning("No free place for the landing pad in world " + world.getName()
@@ -299,7 +303,7 @@ public final class LandingPads implements Listener {
     }
 
     /** Hands the surveyed site to {@code next} on an async thread. */
-    private void survey(World world, Plan plan, StationSite site, Consumer<StationSurvey> next) {
+    private void survey(World world, StationLayout plan, StationSite site, Consumer<StationSurvey> next) {
         int minHeight = world.getMinHeight();
         int maxHeight = world.getMaxHeight();
         this.chunks.snapshots(world, site.chunks(plan.terrain())).whenComplete((snapshots, error) -> {
@@ -317,14 +321,21 @@ public final class LandingPads implements Listener {
         });
     }
 
-    private void build(World world, Plan plan, Map<BlockPos, BlockData> blocks, StationSurvey survey, Entry entry) {
+    private void build(
+            World world, StationLayout plan, Map<BlockPos, BlockData> blocks, StationSurvey survey, Entry entry) {
         Map<ChunkPos, List<StationChunks.Placement>> placements = survey.placements(entry.floor(), blocks);
         this.scheduler.runGlobal(() -> {
             this.marker.write(world, entry);
-            this.chunks.place(world, placements, chunk -> {}).whenComplete((ignored, error) -> {
-                if (error != null) failed(world, error);
-                else this.scheduler.runGlobal(() -> finish(world, entry));
-            });
+            this.chunks
+                    .place(
+                            world,
+                            placements,
+                            chunk -> this.fittings.fit(
+                                    chunk, entry, plan, placements.get(new ChunkPos(chunk.getX(), chunk.getZ()))))
+                    .whenComplete((ignored, error) -> {
+                        if (error != null) failed(world, error);
+                        else this.scheduler.runGlobal(() -> finish(world, entry));
+                    });
         });
     }
 

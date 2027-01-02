@@ -75,6 +75,8 @@ public final class StationPads {
     static List<BlockPos> onMars(Map<BlockPos, String> blocks) {
         List<BlockPos> taken = taken(AirBlueprint.marsStation(), StationBench.MARS);
         taken.addAll(List.of(
+                // In a large station there is the way to its wings
+                new BlockPos(0, 1, PadBlueprint.DOME_Z + 6),
                 PadBlueprint.STATION_SPAWN,
                 PadBlueprint.STATION_LEADER,
                 PadBlueprint.STATION_SHOP,
@@ -118,10 +120,10 @@ public final class StationPads {
             blocks = base.blocks();
             floors = onPlanet(base);
         } else if (station.planet() == Planet.MARS) {
-            blocks = PadBlueprint.station(station.entry().hasStorageRoom()).blocks();
+            blocks = StationLayout.mars(station.entry()).blocks();
             floors = onMars(blocks);
         } else {
-            blocks = StationBlueprint.create(station.entry().hasStorageRoom());
+            blocks = StationLayout.moon(station.entry()).blocks();
             floors = onMoon(blocks);
         }
         return new PadBuilder.Building("the station", station.middle(), blocks, floors);

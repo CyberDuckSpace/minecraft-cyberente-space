@@ -102,6 +102,20 @@ final class StationBlueprint {
 
     /** @param hasStorageRoom false for a station from before there was one */
     static Map<BlockPos, String> create(boolean hasStorageRoom) {
+        StationBlueprint station = withRooms(hasStorageRoom);
+        station.solarPanels(OUTPOST_DISTANCE, -OUTPOST_DISTANCE);
+        station.solarPanels(-OUTPOST_DISTANCE, -OUTPOST_DISTANCE);
+        station.solarPanels(-OUTPOST_DISTANCE, OUTPOST_DISTANCE);
+        station.canvas.foundation();
+        return station.canvas.blocks();
+    }
+
+    /** What the large station begins with: the same rooms, but nothing around them except the tower. */
+    static Map<BlockPos, String> core() {
+        return withRooms(true).canvas.blocks();
+    }
+
+    private static StationBlueprint withRooms(boolean hasStorageRoom) {
         StationBlueprint station = new StationBlueprint();
         station.shell();
         station.hub();
@@ -111,12 +125,8 @@ final class StationBlueprint {
         station.garage();
         if (hasStorageRoom) StorageRoom.MOON.addTo(station.canvas);
         else StorageCorner.MOON.addTo(station.canvas);
-        station.solarPanels(OUTPOST_DISTANCE, -OUTPOST_DISTANCE);
-        station.solarPanels(-OUTPOST_DISTANCE, -OUTPOST_DISTANCE);
-        station.solarPanels(-OUTPOST_DISTANCE, OUTPOST_DISTANCE);
         LaserTower.addTo(station.canvas);
-        station.canvas.foundation();
-        return station.canvas.blocks();
+        return station;
     }
 
     /** Up to 0.2.7 the stonecutter stood where the tunnel may start. */
@@ -234,9 +244,12 @@ final class StationBlueprint {
 
     // region Outside
     private void solarPanels(int x, int z) {
-        this.canvas.fill(new BlockPos(x, 1, z), new BlockPos(x, 3, z), PILLAR);
-        this.canvas.fill(
-                new BlockPos(x - 3, 4, z - 2), new BlockPos(x + 3, 4, z + 2), "daylight_detector[inverted=false]");
+        addSolarPanels(this.canvas, x, z);
+    }
+
+    static void addSolarPanels(StationCanvas canvas, int x, int z) {
+        canvas.fill(new BlockPos(x, 1, z), new BlockPos(x, 3, z), PILLAR);
+        canvas.fill(new BlockPos(x - 3, 4, z - 2), new BlockPos(x + 3, 4, z + 2), "daylight_detector[inverted=false]");
     }
     // endregion
 }

@@ -107,7 +107,8 @@ class StationBlueprintTest {
             assertTrue(
                     Math.hypot(pos.x() - laser.x(), pos.z() - laser.z()) <= MoonLasers.RANGE, "out of range: " + pos);
         }
-        StationSite pad = LandingPads.besides(new StationSite(0, 0, true)).getFirst();
+        StationSite pad =
+                LandingPads.besides(new StationSite(0, 0, true), false).getFirst();
         assertTrue(Math.hypot(pad.x() - laser.x(), pad.z() - laser.z()) <= MoonLasers.RANGE);
     }
 

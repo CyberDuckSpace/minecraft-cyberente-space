@@ -111,7 +111,17 @@ Mit `bases`, für Mond und Mars. Gebaut wird nur auf natürlichem Boden: Blöcke
 
 ### Hauptstation
 
-Eine fertige Station bekommt einmal zwei **Flügel**, auch in vorhandenen Welten: hinter einer Eisentür eine Kuppel (Radius 10) mit Garten und drei Räume (innen 13×13), am Lufterzeuger der Station.
+Neue Stationen auf Mond und Mars entstehen auf einmal (`moon/station/StationLayout`), jede Welt merkt sich die Bauweise. Leiter, Händler, Kisten, Bank, Ladeplatte und Lufterzeuger stehen, wo sie immer standen.
+
+| Welt | Bauplan | Aussehen | Dazu |
+|---|---|---|---|
+| Mond | `LargeMoonStation` | weiß und blau, Glaskuppeln | beide Flügel, Kristallkuppel, Sternwarte mit Teleskop, Solarfeld, Antenne, zwei kleine Landefelder, zweiter Laserturm |
+| Mars | `MarsFortress`, `FortressWall` | rote Festung, 149×66 | drei Flügel (mit Krankenstation, Waffenkammer und Halle), Mauer mit Wehrgang und Türmen, Zaun davor, zwei Lasertürme, Übungsplatz, Parkplatz |
+
+- **Tore auf dem Mars:** zwei neben dem Landeplatz, eins im Süden, 5 breit mit Zauntoren. Zu Fuß geht es auch durch die Kuppel und die Halle.
+- **Schilder** über den Türen sagen, wohin es geht (`station.sign.*` in `messages.json`).
+
+Stationen von früher bleiben, wie sie sind. Sie bekommen mit `bases` einmal zwei **Flügel**: hinter einer Eisentür eine Kuppel (Radius 10) mit Garten und drei Räume (innen 13×13), am Lufterzeuger der Station.
 
 | Welt | Flügel | Räume | Wo |
 |---|---|---|---|
@@ -120,7 +130,7 @@ Eine fertige Station bekommt einmal zwei **Flügel**, auch in vorhandenen Welten
 | Mars | Wohnen | Gewächshaus, Schlafraum, Küche | südlich der Kuppel |
 | Mars | Betrieb | Werkstatt, Kontrollraum, Lager | vom Wohnflügel nach Westen, sonst Osten |
 
-Danach kommt neben den Landeplatz eine **Startbahn** (61×9) mit einem kurzen Weg dorthin, auf dem Mond südlich, auf dem Mars nördlich davon, sonst auf den anderen Seiten. Geschützt ist sie wie die
+Neben den Landeplatz kommt mit `bases` eine **Startbahn** (61×9) mit einem kurzen Weg dorthin, auf dem Mond südlich, auf dem Mars nördlich davon, sonst auf den anderen Seiten. Geschützt ist sie wie die
 Station. Code: `BaseDirectory.airfield`.
 
 Ist auf allen Plätzen gebaut, fehlen Flügel oder Bahn. Das Log nennt den Block im Weg, der nächste Start versucht es wieder.

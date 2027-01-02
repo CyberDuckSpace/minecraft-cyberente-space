@@ -53,6 +53,21 @@ final class LaserTower {
     private static final String WARNING = "red_concrete";
     private static final String METAL = "iron_block";
 
+    /**
+     * What is made to work once it is built.
+     *
+     * @param laser on top
+     * @param sign above the console
+     */
+    record Place(BlockPos laser, BlockPos console, BlockPos sign) {
+
+        Place plus(BlockPos way) {
+            return new Place(this.laser.plus(way), this.console.plus(way), this.sign.plus(way));
+        }
+    }
+
+    static final Place PLACE = new Place(LASER, CONSOLE, SIGN);
+
     private final StationCanvas canvas;
 
     private LaserTower(StationCanvas canvas) {

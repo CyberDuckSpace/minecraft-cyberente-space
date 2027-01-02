@@ -29,7 +29,7 @@ package de.datenente.cyberente.space.moon.station;
  */
 enum RoomStyle {
     /** A kitchen and two tables. */
-    MESS("smooth_quartz") {
+    MESS("smooth_quartz", "station.sign.mess") {
         @Override
         void furnish(Furniture room) {
             room.set(-5, 1, -END, "smoker[facing=south,lit=false]");
@@ -50,7 +50,7 @@ enum RoomStyle {
             }
         }
     },
-    DORMITORY("birch_planks") {
+    DORMITORY("birch_planks", "station.sign.dormitory") {
         @Override
         void furnish(Furniture room) {
             room.row(-5, 5, 1, 0, room.palette().color() + "_carpet");
@@ -63,7 +63,7 @@ enum RoomStyle {
             }
         }
     },
-    WORKSHOP("light_gray_concrete") {
+    WORKSHOP("light_gray_concrete", "station.sign.workshop") {
         @Override
         void furnish(Furniture room) {
             room.set(-5, 1, -END, "crafting_table");
@@ -80,7 +80,7 @@ enum RoomStyle {
         }
     },
     /** The chests of the station, more than in the first rooms. */
-    STOREROOM("gray_concrete") {
+    STOREROOM("gray_concrete", "station.sign.storeroom") {
         @Override
         void furnish(Furniture room) {
             for (int x : new int[] {-5, -3}) {
@@ -93,7 +93,7 @@ enum RoomStyle {
             room.row(0, 1, 1, END, "yellow_concrete");
         }
     },
-    GREENHOUSE("grass_block[snowy=false]") {
+    GREENHOUSE("grass_block[snowy=false]", "station.sign.greenhouse") {
         @Override
         void furnish(Furniture room) {
             field(room, -5, "wheat[age=3]", "carrots[age=3]");
@@ -103,7 +103,7 @@ enum RoomStyle {
         }
     },
     /** Desks in front of screens. */
-    CONTROL("light_gray_concrete") {
+    CONTROL("light_gray_concrete", "station.sign.control") {
         @Override
         void furnish(Furniture room) {
             for (int side : new int[] {-1, 1}) {
@@ -123,7 +123,7 @@ enum RoomStyle {
             room.set(-3, 2, END, "lightning_rod[facing=up,powered=false,waterlogged=false]");
         }
     },
-    MEDBAY("white_concrete") {
+    MEDBAY("white_concrete", "station.sign.medbay") {
         @Override
         void furnish(Furniture room) {
             for (int x = -5; x <= 4; x += 3) {
@@ -140,6 +140,49 @@ enum RoomStyle {
             room.set(4, 0, 3, "red_concrete");
             room.set(4, 0, 5, "red_concrete");
         }
+    },
+    /** Racks along the walls, and something to aim at. */
+    ARMORY("gray_concrete", "station.sign.armory") {
+        @Override
+        void furnish(Furniture room) {
+            for (int wall : new int[] {-END, END}) {
+                String facing = wall < 0 ? "south" : "north";
+                room.row(-5, 2, 1, wall, "polished_blackstone_bricks");
+                room.row(-5, 2, 3, wall, "polished_blackstone_bricks");
+                for (int x = -5; x <= 1; x += 3) {
+                    room.set(x, 2, wall, "iron_block");
+                    room.set(x + 1, 2, wall, "lightning_rod[facing=up,powered=false,waterlogged=false]");
+                }
+                room.set(4, 1, wall, "anvil[facing=east]");
+                room.set(5, 1, wall, "grindstone[face=floor,facing=" + facing + "]");
+            }
+            room.set(END, 2, -3, "target[power=0]");
+            room.set(END, 2, 3, "target[power=0]");
+            room.row(-3, 1, 0, 3, "red_concrete");
+            room.row(-3, 1, 0, -3, "red_concrete");
+        }
+    },
+    /** A table with a map, and banners: here missions are talked about. */
+    HALL("gray_concrete", "station.sign.hall") {
+        @Override
+        void furnish(Furniture room) {
+            for (int side : new int[] {-1, 1}) {
+                for (int z = 3; z <= 4; z++) {
+                    room.row(-2, 2, 1, side * z, COUNTER);
+                }
+                room.row(-1, 1, 2, side * 3, room.palette().color() + "_carpet");
+                room.set(-2, 2, side * 4, PLANT);
+                room.set(2, 2, side * 4, StationCanvas.LAMP);
+                for (int x = -2; x <= 2; x += 2) room.seat(x, side * 5, side < 0 ? "north" : "south");
+                String facing = side < 0 ? "south" : "north";
+                for (int x : new int[] {-5, 5}) {
+                    room.set(x, 3, side * END, room.palette().color() + "_wall_banner[facing=" + facing + "]");
+                    room.set(x, 1, side * END, "bookshelf");
+                }
+            }
+            room.row(-5, 5, 0, -1, room.palette().color() + "_concrete");
+            room.row(-5, 5, 0, 1, room.palette().color() + "_concrete");
+        }
     };
 
     /** Half the outer width of a room and the height of its roof. */
@@ -154,9 +197,16 @@ enum RoomStyle {
     private static final String PLANT = "potted_fern";
 
     private final String floor;
+    private final String sign;
 
-    RoomStyle(String floor) {
+    /** @param sign the key of the text on the sign to it */
+    RoomStyle(String floor, String sign) {
         this.floor = floor;
+        this.sign = sign;
+    }
+
+    String sign() {
+        return this.sign;
     }
 
     String floor() {

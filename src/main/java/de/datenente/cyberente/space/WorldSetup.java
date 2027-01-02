@@ -60,6 +60,7 @@ import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.OuterRing;
 import de.datenente.cyberente.space.moon.station.RoomAir;
+import de.datenente.cyberente.space.moon.station.StationFittings;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.station.ZoneBorder;
@@ -186,7 +187,11 @@ final class WorldSetup {
         core.getSummonables().add("moon_cow", features.when(Feature.COWS), cows::spawn);
         core.getSummonables().add("meteoroid", features.when(Feature.METEOROIDS), meteoroids::summon);
 
-        MoonStation station = new MoonStation(this.context.logger(), tasks, lasers, features.when(Feature.STATION));
+        MoonStation station = new MoonStation(
+                this.context.logger(),
+                tasks,
+                new StationFittings(lasers, this.context.messages()),
+                features.when(Feature.STATION));
         this.context.listen(station);
         station.addRooms(this.context.rooms());
         station.protect(zone);

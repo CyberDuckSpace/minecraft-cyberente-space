@@ -41,6 +41,8 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -52,6 +54,8 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Chest;
 import org.bukkit.block.Container;
+import org.bukkit.block.Sign;
+import org.bukkit.block.TileState;
 import org.bukkit.entity.Item;
 import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.inventory.ItemStack;
@@ -83,6 +87,9 @@ final class BaseChecks {
     private static final int WEST_GATE = -39;
 
     private static final int NORTH_GATE = -42;
+
+    /** See StationMarker.Version. */
+    private static final int SMALL = 2;
 
     private final SpaceServerTest server;
     private final RoomAir air = new RoomAir(() -> true);
@@ -119,9 +126,21 @@ final class BaseChecks {
                         "bases in " + world);
             }
         });
-        this.server.check("finished stations get their wings, but not where players have built", () -> {
-            int[] station = mark(moon, "moon_station");
-            Location house = new Location(world(moon), station[0] + 5, station[1] + 3, station[2] - 60);
+        this.server.check("a station that an older version began is finished as a small one", () -> {
+            create();
+            beginSmall();
+            this.server.built(() -> isDone(NEW_WORLD, "moon_station"), "no station");
+            int[] station = mark(NEW_WORLD, "moon_station");
+            isTrue(station[station.length - 1] == SMALL, "another version: " + station[station.length - 1]);
+            Location crystals = new Location(world(NEW_WORLD), station[0] + 31, station[1] + 2, station[2] - 28);
+            load(crystals);
+            isTrue(type(crystals) != Material.AMETHYST_BLOCK, "there is a dome of the large one");
+            this.server.built(() -> isDone(NEW_WORLD, "landing_pad"), "no pad");
+        });
+        this.server.check("small stations get their wings, but not where players have built", () -> {
+            String old = NEW_WORLD;
+            int[] station = mark(old, "moon_station");
+            Location house = new Location(world(old), station[0] + 5, station[1] + 3, station[2] - 60);
             load(house);
             this.server.at(house, () -> {
                 house.getBlock().setType(Material.BRICKS);
@@ -132,10 +151,9 @@ final class BaseChecks {
                 return true;
             });
             this.server.space("enable bases");
-            this.server.built(() -> isDone(moon, "wing_supply"), "no first wing on the moon");
-            this.server.built(() -> isDone(mars, "wing_living") && isDone(mars, "wing_operations"), "no wings on Mars");
-            Location gate = new Location(world(moon), station[0], station[1] + 1, station[2] + NORTH_GATE);
-            isTrue(mark(moon, "wing_science") == null, "a wing on the house");
+            this.server.built(() -> isDone(old, "wing_supply"), "no first wing on the moon");
+            Location gate = new Location(world(old), station[0], station[1] + 1, station[2] + NORTH_GATE);
+            isTrue(mark(old, "wing_science") == null, "a wing on the house");
             isTrue(type(house) == Material.BRICKS, "the house is gone");
             isTrue(type(gate) != Material.IRON_DOOR, "a door to nowhere");
 
@@ -145,14 +163,34 @@ final class BaseChecks {
             });
             this.server.space("disable bases");
             this.server.space("enable bases");
-            this.server.built(() -> isDone(moon, "wing_science"), "no second wing");
+            this.server.built(() -> isDone(old, "wing_science"), "no second wing");
             isTrue(type(gate) == Material.IRON_DOOR, "no door");
+            isTrue(mark(moon, "wing_supply") == null, "the large station grew");
         });
-        this.server.check("every room of the wings has air", () -> {
+        this.server.check("the large stations work with their lasers and signs", () -> {
+            int[] station = mark(moon, "moon_station");
+            works(new Location(world(moon), station[0] + 17, station[1] + 14, station[2] + 17));
+            works(new Location(world(moon), station[0] - 25, station[1] + 14, station[2] - 28));
+            reads(new Location(world(moon), station[0] - 31, station[1] + 4, station[2] + 7), "Sternwarte");
+            int[] fortress = mark(mars, "landing_pad");
+            for (int x : new int[] {-18, 18}) {
+                works(new Location(world(mars), fortress[0] + x, fortress[1] + 14, fortress[2] + 26));
+            }
+            reads(new Location(world(mars), fortress[0] + 26, fortress[1] + 5, fortress[2] + 11), "Marsfestung");
+            Location gate = new Location(world(mars), fortress[0] + 26, fortress[1] + 1, fortress[2] + 12);
+            isTrue(type(gate) == Material.CRIMSON_FENCE_GATE && isProtected(gate), "no gate");
+        });
+        this.server.check("every room of the large stations has air", () -> {
             wings(moon);
+            for (int[] room : new int[][] {{28, -28}, {31, -14}, {-31, 14}, {-34, 31}}) {
+                breathes(world(moon), mark(moon, "moon_station"), room[0], room[1]);
+            }
             int[] middle = mark(mars, "landing_pad");
-            // See StationWing: south of the dome, and west of that
-            int[][] rooms = {{3, 47}, {0, 64}, {20, 44}, {-20, 44}, {-38, 47}, {-41, 24}, {-41, 64}, {-61, 44}};
+            // See MarsFortress: south of the dome, and on both sides of that
+            int[][] rooms = {
+                {3, 47}, {0, 64}, {20, 44}, {-20, 44}, {-38, 47}, {-41, 24}, {-41, 64}, {-61, 44}, {41, 24}, {41, 64},
+                {61, 44}
+            };
             for (int[] room : rooms) breathes(world(mars), middle, room[0], room[1]);
         });
         this.server.check("the wings are protected", () -> {
@@ -174,6 +212,45 @@ final class BaseChecks {
                         SpaceServerTest.warps().find("base_aurora").isEmpty()
                                 && SpaceServerTest.warps().find("base_olympus").isEmpty(),
                         "it is there already"));
+    }
+
+    private void works(Location laser) throws Exception {
+        load(laser);
+        isTrue(
+                this.server.at(
+                        laser,
+                        () -> laser.getBlock().getState(false) instanceof TileState state
+                                && state.getPersistentDataContainer().has(key("moon_laser"))),
+                "no laser at " + laser);
+    }
+
+    private void reads(Location sign, String text) throws Exception {
+        load(sign);
+        String found = this.server.at(
+                sign,
+                () -> sign.getBlock().getState() instanceof Sign written
+                        ? written.getSide(org.bukkit.block.sign.Side.FRONT).lines().stream()
+                                .map(PlainTextComponentSerializer.plainText()::serialize)
+                                .collect(Collectors.joining(" "))
+                        : "no sign");
+        isTrue(found.contains(text), found);
+    }
+
+    /**
+     * As if the server had stopped while an older version built the station of the new world. On Folia the world is there from
+     * the start, so this comes before the station is switched on.
+     */
+    void beginSmall() throws Exception {
+        World world = world(NEW_WORLD);
+        Location spawn = this.server.onServer(world::getSpawnLocation);
+        load(spawn);
+        int floor = this.server.at(spawn, () -> world.getHighestBlockYAt(spawn));
+        this.server.onServer(() -> {
+            if (world.getPersistentDataContainer().has(key("moon_station"))) return false;
+            int[] mark = {spawn.getBlockX(), floor, spawn.getBlockZ(), 1, 0};
+            world.getPersistentDataContainer().set(key("moon_station"), PersistentDataType.INTEGER_ARRAY, mark);
+            return true;
+        });
     }
 
     /** After {@link #stations}: the menus of the moon station and of a side base that nobody has visited. */
@@ -251,9 +328,9 @@ final class BaseChecks {
     // endregion
 
     // region New world
-    /** The usual case: everything is on when the world is made. */
+    /** It is there since {@link #stations}. */
     void newWorld() {
-        this.server.check("a new moon gets its station with wings and side bases", () -> {
+        this.server.check("the other moon gets its wings and side bases", () -> {
             create();
             for (String part : List.of("moon_station", "landing_pad", "wing_supply", "wing_science")) {
                 this.server.built(() -> isDone(NEW_WORLD, part), "no " + part);
@@ -413,7 +490,7 @@ final class BaseChecks {
 
     boolean isDone(String world, String key) throws Exception {
         int[] mark = mark(world, key);
-        return mark != null && mark[4] != 0;
+        return mark != null && mark[4] > 0;
     }
 
     /** How many finished side bases have a pad: a ring of yellow around a lamp in front of the door. */

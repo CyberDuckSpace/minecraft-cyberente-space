@@ -84,7 +84,7 @@ class TerrainTest {
     /** The pad stands beside the station, whose own blocks are all in its flat area. */
     @Test
     void thePadBesideTheStationTouchesNoneOfItsBlocks() {
-        List<StationSite> sites = LandingPads.besides(new StationSite(10, -20, true));
+        List<StationSite> sites = LandingPads.besides(new StationSite(10, -20, true), false);
         assertEquals(new StationSite(10 + STATION.reach() + PadBlueprint.PAD_RADIUS, -20, false), sites.getFirst());
         for (StationSite site : sites) {
             double distance = Math.hypot(site.x() - 10, site.z() + 20);

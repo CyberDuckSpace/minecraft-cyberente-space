@@ -59,6 +59,32 @@ public final class StationCanvas {
         this.blocks.put(new BlockPos(x, y, z), block);
     }
 
+    /** All of another blueprint. */
+    void add(Map<BlockPos, String> blueprint) {
+        this.blocks.putAll(blueprint);
+    }
+
+    /** Another material for the blocks that are there, both corners included. */
+    void replace(BlockPos from, BlockPos to, Map<String, String> materials) {
+        for (int x = from.x(); x <= to.x(); x++) {
+            for (int y = from.y(); y <= to.y(); y++) {
+                for (int z = from.z(); z <= to.z(); z++) {
+                    this.blocks.computeIfPresent(
+                            new BlockPos(x, y, z), (pos, block) -> materials.getOrDefault(block, block));
+                }
+            }
+        }
+    }
+
+    /** Only where nothing is so far, both corners included: for ways between buildings. */
+    void fillFree(BlockPos from, BlockPos to, String block) {
+        for (int x = from.x(); x <= to.x(); x++) {
+            for (int y = from.y(); y <= to.y(); y++) {
+                for (int z = from.z(); z <= to.z(); z++) this.blocks.putIfAbsent(new BlockPos(x, y, z), block);
+            }
+        }
+    }
+
     /** Fills a box, both corners included; the first corner has the smaller coordinates. */
     public void fill(BlockPos from, BlockPos to, String block) {
         for (int x = from.x(); x <= to.x(); x++) {

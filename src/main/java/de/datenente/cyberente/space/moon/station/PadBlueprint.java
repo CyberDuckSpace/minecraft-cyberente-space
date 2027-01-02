@@ -95,12 +95,20 @@ final class PadBlueprint {
 
     private PadBlueprint() {}
 
+    /** Where UFOs come down on the pad of the moon or of a station on Mars, the best first. */
+    static List<BlockPos> landing(boolean isMars) {
+        int north = isMars ? STATION_PAD_Z : 0;
+        return PARKING.stream()
+                .map(place -> place.plus(new BlockPos(0, 0, north)))
+                .toList();
+    }
+
     /** Only the pad. */
     static Building pad() {
         PadBlueprint pad = new PadBlueprint();
         pad.pad(0);
         pad.canvas.foundation();
-        return new Building(pad.canvas.blocks(), PARKING);
+        return new Building(pad.canvas.blocks(), landing(false));
     }
 
     /** The pad with a small dome beside it. */
@@ -118,10 +126,7 @@ final class PadBlueprint {
         if (hasStorageRoom) StorageRoom.MARS.addTo(station.canvas);
         else StorageCorner.MARS.addTo(station.canvas);
         station.canvas.foundation(Palette.MARS.ground());
-        List<BlockPos> landing = PARKING.stream()
-                .map(place -> new BlockPos(place.x(), place.y(), place.z() + STATION_PAD_Z))
-                .toList();
-        return new Building(station.canvas.blocks(), landing);
+        return new Building(station.canvas.blocks(), landing(true));
     }
 
     // region Pad

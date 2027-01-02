@@ -42,7 +42,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class TunnelBlueprintTest {
 
     static final int DISTANCE =
-            LandingPads.besides(new StationSite(0, 0, true)).getFirst().x();
+            LandingPads.besides(new StationSite(0, 0, true), false).getFirst().x();
 
     static AirScanTest.Site site(int x, int z, int rise) {
         Map<BlockPos, String> blocks = new HashMap<>(StationBlueprint.create());

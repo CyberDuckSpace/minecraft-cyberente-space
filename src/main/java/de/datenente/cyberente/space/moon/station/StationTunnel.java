@@ -198,7 +198,10 @@ public final class StationTunnel {
         StationZone.Building hub = new StationZone.Building(
                 plan.station(),
                 StationZone.solid(
-                        StationBlueprint.createWithOldLab(plan.station().hasStorageRoom())));
+                        plan.station().isLarge()
+                                ? StationLayout.moon(plan.station()).blocks()
+                                : StationBlueprint.createWithOldLab(
+                                        plan.station().hasStorageRoom())));
         StationZone.Building pad = new StationZone.Building(
                 plan.pad(), StationZone.solid(PadBlueprint.pad().blocks()));
         return plan.blocks().keySet().stream()

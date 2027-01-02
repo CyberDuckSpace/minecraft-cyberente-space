@@ -50,9 +50,8 @@ record StationWing(String id, List<Place> places, boolean isExtension) {
     /** From the door to the middle of the ground. */
     private static final int MIDDLE_X = 20;
 
-    private static final int MOON_WALL = StationBlueprint.ROOM_DISTANCE + StationBlueprint.ROOM_HALF;
-    private static final int MOON_NORTH_WALL =
-            StationBlueprint.GREENHOUSE_DISTANCE + StationBlueprint.GREENHOUSE_RADIUS;
+    static final int MOON_WALL = StationBlueprint.ROOM_DISTANCE + StationBlueprint.ROOM_HALF;
+    static final int MOON_NORTH_WALL = StationBlueprint.GREENHOUSE_DISTANCE + StationBlueprint.GREENHOUSE_RADIUS;
 
     /**
      * One place for a wing. Everything is relative to the middle of the station and its floor.
@@ -70,7 +69,7 @@ record StationWing(String id, List<Place> places, boolean isExtension) {
             Map<BlockPos, Material> solid,
             Map<BlockPos, Material> crops) {
 
-        private static Place of(BlockFace direction, BlockPos gate, Gate wall, Rooms rooms, Palette palette) {
+        static Place of(BlockFace direction, BlockPos gate, Gate wall, Rooms rooms, Palette palette) {
             Turn turn = Turn.outwards(direction);
             Map<BlockPos, String> blocks = new HashMap<>(turn.blocks(WingBlueprint.create(wall, rooms, palette), gate));
             // It moves out of the way, as for the tunnel
@@ -82,7 +81,7 @@ record StationWing(String id, List<Place> places, boolean isExtension) {
         }
 
         /** Where a wing on one side of this one begins: in the outer wall of its room there. */
-        private BlockPos sideWall(int side) {
+        BlockPos sideWall(int side) {
             BlockPos wall = new BlockPos(WingBlueprint.DOME_X, 0, side * WingBlueprint.SIDE_REACH);
             return Turn.outwards(this.direction).place(wall).plus(this.gate);
         }

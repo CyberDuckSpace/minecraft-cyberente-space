@@ -612,6 +612,9 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     private void checkStations() {
+        if (FOLIA) {
+            check("a station of an older version is begun", () -> new BaseChecks(this).beginSmall());
+        }
         check("Mars gets its station with a landing pad", () -> landingPad("test_mars", "mars", "orange_bed"));
         check("Mars has its ore and the moon does not", this::marsOre);
         check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));
@@ -1361,7 +1364,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     private boolean isFinished(World world, NamespacedKey mark) throws Exception {
         int[] pad = onServer(() -> world.getPersistentDataContainer().get(mark, PersistentDataType.INTEGER_ARRAY));
-        return pad != null && pad[4] != 0;
+        return pad != null && pad[4] > 0;
     }
 
     static Marker spawnRoot(Location place, String model) {

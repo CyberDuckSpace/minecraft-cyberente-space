@@ -207,7 +207,12 @@ public final class Runways {
     private void survey(Job job, Consumer<StationSurvey> next) {
         World world = job.world();
         StationSite station = stationSite(world, job.pad());
-        Terrain stationGround = LandingPads.isMars(world) ? LandingPads.MARS_TERRAIN : MoonStation.TERRAIN;
+        Terrain stationGround = LandingPads.isMars(world)
+                ? StationLayout.mars(job.pad()).terrain()
+                : this.station
+                        .entry(world)
+                        .map(entry -> StationLayout.moon(entry).terrain())
+                        .orElse(MoonStation.TERRAIN);
         this.chunks
                 .survey(world, job.site(), job.terrain(), (dx, dz) -> job.isKept(station, stationGround, dx, dz))
                 .thenAccept(next)

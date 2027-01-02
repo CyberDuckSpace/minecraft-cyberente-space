@@ -134,8 +134,7 @@ public final class StationAir {
                                     world,
                                     this.inStation,
                                     entry,
-                                    StationZone.solid(PadBlueprint.station(entry.hasStorageRoom())
-                                            .blocks()),
+                                    StationLayout.mars(entry).solid(),
                                     AirBlueprint.marsStation()));
         }
         if (!MoonRules.isMoon(world)) return Optional.empty();
@@ -145,7 +144,7 @@ public final class StationAir {
                             world,
                             this.inStation,
                             entry,
-                            StationZone.solid(StationBlueprint.create(entry.hasStorageRoom())),
+                            StationLayout.moon(entry).solid(),
                             AirBlueprint.moonStation()));
         }
         return isDone(this.inTunnel, world) || !this.tunnel.isFinished(world) ? Optional.empty() : inTunnel(world);
@@ -158,7 +157,7 @@ public final class StationAir {
         int x = pad.site().x() - hub.site().x();
         int z = pad.site().z() - hub.site().z();
         return TunnelBlueprint.create(x, z, pad.floor() - hub.floor()).map(blocks -> {
-            Map<BlockPos, String> both = new HashMap<>(StationBlueprint.create(hub.hasStorageRoom()));
+            Map<BlockPos, String> both = new HashMap<>(StationLayout.moon(hub).blocks());
             both.putAll(blocks);
             AirBlueprint air = AirBlueprint.tunnel(TunnelBlueprint.direction(x, z));
             return new Job(world, this.inTunnel, hub, StationZone.solid(both), air);

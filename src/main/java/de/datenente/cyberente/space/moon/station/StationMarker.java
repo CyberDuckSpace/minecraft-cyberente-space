@@ -37,13 +37,6 @@ public final class StationMarker {
 
     private static final int FIELDS = 5;
 
-    // The last field
-    private static final int UNFINISHED = 0;
-    /** From before there was a {@link StorageRoom}. */
-    private static final int FINISHED_WITHOUT_STORAGE_ROOM = 1;
-
-    private static final int FINISHED = 2;
-
     private final NamespacedKey key;
 
     /** @param name of the building, for its mark on the world */
@@ -51,38 +44,67 @@ public final class StationMarker {
         this.key = SpaceKeys.of(name);
     }
 
+    /** How a main station is built. A finished one stays as it is; its number is saved in the world. */
+    public enum Version {
+        /** From before there was a {@link StorageRoom}. */
+        WITHOUT_STORAGE_ROOM,
+        /** From before there was the large one: its wings are added later. */
+        SMALL,
+        /** With all wings and more, see {@link StationLayout}. */
+        LARGE;
+
+        /** How new ones are built. */
+        static final Version NEWEST = LARGE;
+
+        /** All that older worlds say about one that is not finished. */
+        private static final int UNFINISHED = 0;
+
+        private static Version of(int state) {
+            return state == UNFINISHED ? SMALL : values()[Math.min(Math.abs(state), values().length) - 1];
+        }
+
+        /** In the last field: below zero until it is finished. */
+        private int state(boolean done) {
+            return done ? ordinal() + 1 : -ordinal() - 1;
+        }
+    }
+
     /**
      * The station of a world.
      *
      * @param floor its height
      * @param done whether it is finished
-     * @param hasStorageRoom whether it is built with a {@link StorageRoom}, only for main stations; one that is not finished
-     *     is built on the way it is now
+     * @param version only for main stations
      */
-    public record Entry(StationSite site, int floor, boolean done, boolean hasStorageRoom) {
+    public record Entry(StationSite site, int floor, boolean done, Version version) {
 
         public Entry(StationSite site, int floor, boolean done) {
-            this(site, floor, done, true);
+            this(site, floor, done, Version.NEWEST);
         }
 
         public Entry finished() {
-            return new Entry(this.site, this.floor, true, this.hasStorageRoom);
+            return new Entry(this.site, this.floor, true, this.version);
+        }
+
+        public boolean hasStorageRoom() {
+            return this.version != Version.WITHOUT_STORAGE_ROOM;
+        }
+
+        boolean isLarge() {
+            return this.version == Version.LARGE;
         }
     }
 
     public Optional<Entry> read(World world) {
         int[] data = world.getPersistentDataContainer().get(this.key, PersistentDataType.INTEGER_ARRAY);
         if (data == null || data.length != FIELDS) return Optional.empty();
-        return Optional.of(new Entry(
-                new StationSite(data[0], data[2], data[3] != 0),
-                data[1],
-                data[4] != UNFINISHED,
-                data[4] != FINISHED_WITHOUT_STORAGE_ROOM));
+        return Optional.of(
+                new Entry(new StationSite(data[0], data[2], data[3] != 0), data[1], data[4] > 0, Version.of(data[4])));
     }
 
     public void write(World world, Entry entry) {
         StationSite site = entry.site();
-        int state = !entry.done() ? UNFINISHED : entry.hasStorageRoom() ? FINISHED : FINISHED_WITHOUT_STORAGE_ROOM;
+        int state = entry.version().state(entry.done());
         int[] data = {site.x(), entry.floor(), site.z(), site.atSpawn() ? 1 : 0, state};
         world.getPersistentDataContainer().set(this.key, PersistentDataType.INTEGER_ARRAY, data);
     }

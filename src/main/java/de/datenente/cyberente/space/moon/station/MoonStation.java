@@ -24,10 +24,9 @@
 package de.datenente.cyberente.space.moon.station;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.space.moon.laser.LaserPos;
-import de.datenente.cyberente.space.moon.laser.MoonLasers;
 import de.datenente.cyberente.space.moon.station.StationChunks.Placement;
 import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
+import de.datenente.cyberente.space.moon.station.StationMarker.Version;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.HashMap;
@@ -68,7 +67,7 @@ public final class MoonStation implements Listener {
     /** The world and its spawn are ready by then. */
     private static final long START_DELAY_TICKS = 100L;
 
-    /** The flat ground below the station and the slope around it. */
+    /** The flat ground below a small station and the slope around it; also that of a large one in the east, where the pad is. */
     static final Terrain TERRAIN = Terrain.moon(StationBlueprint.RADIUS, 12);
 
     /** From the middle of the hub to the middle of the garage, southwards. */
@@ -81,7 +80,7 @@ public final class MoonStation implements Listener {
     private final TaskScheduler scheduler;
     private final StationMarker marker;
     private final StationChunks chunks;
-    private final MoonLasers lasers;
+    private final StationFittings fittings;
 
     /** Whether new stations are built at the moment. */
     private final BooleanSupplier enabled;
@@ -91,9 +90,9 @@ public final class MoonStation implements Listener {
 
     private final List<Consumer<World>> readyListeners = new CopyOnWriteArrayList<>();
 
-    public MoonStation(Logger logger, TaskScheduler scheduler, MoonLasers lasers, BooleanSupplier enabled) {
+    public MoonStation(Logger logger, TaskScheduler scheduler, StationFittings fittings, BooleanSupplier enabled) {
         this.enabled = enabled;
-        this.lasers = lasers;
+        this.fittings = fittings;
         this.logger = logger;
         this.scheduler = scheduler;
         this.marker = new StationMarker("moon_station");
@@ -116,18 +115,14 @@ public final class MoonStation implements Listener {
         rooms.add(world -> this.marker
                 .read(world)
                 .filter(Entry::done)
-                .map(entry -> new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms.moonStation(entry))));
+                .map(entry -> new StationRooms.Rooms(
+                        entry.site(), entry.floor(), StationLayout.moon(entry).rooms())));
     }
 
     /** Players must not take finished stations apart. */
     public void protect(StationZone zone) {
-        Map<BlockPos, String> station = StationBlueprint.create();
-        Map<BlockPos, Material> blocks = StationZone.solid(station);
-        Map<BlockPos, Material> before = StationZone.solid(StationBlueprint.create(false));
-        Map<BlockPos, Material> crops = StationZone.crops(station);
         zone.add(world -> this.marker.read(world).filter(Entry::done).stream()
-                .map(entry -> new StationZone.Building(
-                        entry.site(), entry.floor(), entry.hasStorageRoom() ? blocks : before, crops)));
+                .map(entry -> StationZone.Building.of(entry, StationLayout.moon(entry))));
     }
 
     /** On the global region. */
@@ -202,9 +197,10 @@ public final class MoonStation implements Listener {
         }
         if (!this.enabled.getAsBoolean()) return;
 
+        Version version = entry == null ? Version.NEWEST : entry.version();
         Map<BlockPos, BlockData> station;
         try {
-            station = parse(StationBlueprint.create());
+            station = parse(StationLayout.moon(version).blocks());
         } catch (IllegalArgumentException ex) {
             this.logger.log(Level.SEVERE, "The moon station has an invalid block, nothing was built", ex);
             return;
@@ -236,7 +232,7 @@ public final class MoonStation implements Listener {
             return;
         }
         StationSite site = sites.get(index);
-        survey(world, site, survey -> {
+        survey(world, site, Version.NEWEST, survey -> {
             OptionalInt floor = survey.freeFloor();
             if (floor.isEmpty()) {
                 search(world, station, sites, index + 1);
@@ -253,24 +249,25 @@ public final class MoonStation implements Listener {
 
     /** Goes on after a restart; the blocks there are the unfinished station, so they are not checked. */
     private void resume(World world, Map<BlockPos, BlockData> station, Entry entry) {
-        survey(world, entry.site(), survey -> {
+        survey(world, entry.site(), entry.version(), survey -> {
             Map<ChunkPos, List<Placement>> plan = survey.placements(entry.floor(), station);
             this.scheduler.runGlobal(() -> build(world, plan, entry));
         });
     }
 
     /** Hands the surveyed site to {@code next} on an async thread. */
-    private void survey(World world, StationSite site, Consumer<StationSurvey> next) {
+    private void survey(World world, StationSite site, Version version, Consumer<StationSurvey> next) {
+        Terrain terrain = StationLayout.moon(version).terrain();
         int minHeight = world.getMinHeight();
         int maxHeight = world.getMaxHeight();
-        this.chunks.snapshots(world, site.chunks(TERRAIN)).whenComplete((snapshots, error) -> {
+        this.chunks.snapshots(world, site.chunks(terrain)).whenComplete((snapshots, error) -> {
             if (error != null) {
                 failed(world, error);
                 return;
             }
             this.scheduler.runAsync(() -> {
                 try {
-                    next.accept(new StationSurvey(site, TERRAIN, snapshots, minHeight, maxHeight));
+                    next.accept(new StationSurvey(site, terrain, snapshots, minHeight, maxHeight));
                 } catch (RuntimeException ex) {
                     failed(world, ex);
                 }
@@ -283,18 +280,12 @@ public final class MoonStation implements Listener {
     private void build(World world, Map<ChunkPos, List<Placement>> plan, Entry entry) {
         this.logger.info("Building the moon station in world " + world.getName() + " at " + coordinates(entry));
         BlockPos chest = place(entry, StationBlueprint.STARTER_CHEST);
-        BlockPos laser = place(entry, LaserTower.LASER);
-        List<BlockPos> consoles = List.of(place(entry, LaserTower.CONSOLE), place(entry, LaserTower.SIGN));
+        StationLayout layout = StationLayout.moon(entry);
         this.chunks
                 .place(world, plan, chunk -> {
                     ChunkPos here = new ChunkPos(chunk.getX(), chunk.getZ());
                     if (ChunkPos.of(chest).equals(here)) fillChest(chunk, chest);
-                    if (ChunkPos.of(laser).equals(here)) this.lasers.install(block(chunk, laser));
-                    consoles.stream()
-                            .filter(console -> ChunkPos.of(console).equals(here))
-                            .forEach(console -> this.lasers.installConsole(
-                                    block(chunk, console),
-                                    new LaserPos(world.getUID(), laser.x(), laser.y(), laser.z())));
+                    this.fittings.fit(chunk, entry, layout, plan.get(here));
                 })
                 .whenComplete((ignored, error) -> {
                     if (error != null) failed(world, error);

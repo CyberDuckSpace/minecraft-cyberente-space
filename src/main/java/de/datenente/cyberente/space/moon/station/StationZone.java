@@ -98,6 +98,11 @@ public final class StationZone implements Listener {
             boolean isMain,
             @Nullable BlockPos area) {
 
+        /** A main station as it was built. */
+        static Building of(StationMarker.Entry station, StationLayout layout) {
+            return new Building(station.site(), station.floor(), layout.solid(), layout.crops());
+        }
+
         /** Just a part of the world, both corners included; {@code from} has the smaller coordinates. */
         public static Building area(BlockPos from, BlockPos to) {
             return new Building(

@@ -33,11 +33,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
+import de.datenente.cyberente.space.moon.station.StationMarker.Version;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import org.bukkit.World;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -222,15 +224,19 @@ class StorageRoomTest {
     @ValueSource(booleans = {true, false})
     void onlyNewStationsHaveTheRoom(boolean isMoon) {
         BlockPos inside = room(isMoon).middle().up(1);
-        Entry before = new Entry(new StationSite(0, 0, true), 64, true, false);
+        Entry before = new Entry(new StationSite(0, 0, true), 64, true, Version.WITHOUT_STORAGE_ROOM);
         Entry now = new Entry(new StationSite(0, 0, true), 64, true);
-        assertTrue((isMoon ? StationRooms.moonStation(now) : StationRooms.marsStation(now)).test(inside));
-        assertFalse((isMoon ? StationRooms.moonStation(before) : StationRooms.marsStation(before)).test(inside));
+        assertTrue(rooms(isMoon, now).test(inside));
+        assertFalse(rooms(isMoon, before).test(inside));
         Map<BlockPos, String> old = isMoon
                 ? StationBlueprint.create(false)
                 : PadBlueprint.station(false).blocks();
         assertFalse(old.containsKey(inside.plus(new BlockPos(2, 0, 0))));
         assertTrue(all(old, "trapped_chest").isEmpty());
+    }
+
+    private static Predicate<BlockPos> rooms(boolean isMoon, Entry station) {
+        return (isMoon ? StationLayout.moon(station) : StationLayout.mars(station)).rooms();
     }
 
     /** Worlds from before remember their station with a 1. */
@@ -253,13 +259,20 @@ class StorageRoomTest {
         marker.write(world, before);
         assertEquals(1, saved[0][4]);
 
-        // Half built by an older version: it is built on the new way
+        // Half built by an older version: it goes on as it began
         saved[0] = new int[] {5, 60, -7, 1, 0};
         Entry half = marker.read(world).orElseThrow();
         assertFalse(half.done());
         marker.write(world, half.finished());
         Entry after = marker.read(world).orElseThrow();
         assertTrue(after.done());
-        assertTrue(after.hasStorageRoom());
+        assertEquals(Version.SMALL, after.version());
+
+        Entry large = new Entry(new StationSite(5, -7, true), 60, false);
+        marker.write(world, large);
+        assertEquals(large, marker.read(world).orElseThrow());
+        marker.write(world, large.finished());
+        assertEquals(Version.LARGE, marker.read(world).orElseThrow().version());
+        assertTrue(marker.read(world).orElseThrow().done());
     }
 }

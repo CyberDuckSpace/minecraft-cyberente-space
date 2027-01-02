@@ -216,7 +216,7 @@
       "title": "Mond",
       "lines": [
         { "type": "section", "text": "Was gibt es hier?" },
-        "Station mit Luna und ihren Missionen",
+        "Station mit Luna und ihren Missionen, Labor, Krankenstation und Sternwarte",
         "<white>Mondkristalle</white> im Gestein, nur hier",
         "Viele Erze: Je tiefer, desto mehr wertvolle.",
         "Krater, Höhlen und Truhen zum Finden",
@@ -362,7 +362,9 @@
       "title": "Mars",
       "lines": [
         { "type": "section", "text": "Was gibt es hier?" },
-        "Station mit Landeplatz und <white>Ares</white> mit seinen Missionen",
+        "Festung mit Landeplatz und <white>Ares</white> mit seinen Missionen",
+        "Hinein kommst du durch die Kuppel oder die Tore. Rechtsklick öffnet sie, sie halten Monster ab.",
+        "Mit dem Auto: durch das Tor im Süden oder neben dem Landeplatz",
         "<white>Marserz</white> im roten Gestein, nur hier",
         "Viele Erze: Je tiefer, desto mehr wertvolle.",
         "Du springst höher als auf der Erde.",

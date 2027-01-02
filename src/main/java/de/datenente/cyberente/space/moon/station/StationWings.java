@@ -205,8 +205,7 @@ public final class StationWings {
         List<StationWing> wings = wingsOf(world);
         if (entry == null || wings.isEmpty()) return Optional.empty();
         if (LandingPads.isMars(world)) {
-            Map<BlockPos, Material> blocks = StationZone.solid(
-                    PadBlueprint.station(entry.hasStorageRoom()).blocks());
+            Map<BlockPos, Material> blocks = StationLayout.mars(entry).solid();
             return Optional.of(new Base(world, entry, Optional.empty(), wings, LandingPads.MARS_TERRAIN, blocks));
         }
         Optional<BlockFace> pad = this.pads
@@ -214,7 +213,7 @@ public final class StationWings {
                 .map(place -> TunnelBlueprint.direction(
                         place.site().x() - entry.site().x(),
                         place.site().z() - entry.site().z()));
-        Map<BlockPos, Material> blocks = StationZone.solid(StationBlueprint.create(entry.hasStorageRoom()));
+        Map<BlockPos, Material> blocks = StationLayout.moon(entry).solid();
         return Optional.of(new Base(world, entry, pad, wings, MoonStation.TERRAIN, blocks));
     }
     // endregion
@@ -230,6 +229,11 @@ public final class StationWings {
     /** On the global region. */
     private void start(World world) {
         if (!this.enabled.getAsBoolean()) return;
+        if (entry(world).filter(Entry::isLarge).isPresent()) {
+            // It was built with all of them
+            this.doneListeners.forEach(listener -> listener.accept(world));
+            return;
+        }
         if (!this.working.add(world.getUID())) {
             this.again.add(world.getUID());
             return;
