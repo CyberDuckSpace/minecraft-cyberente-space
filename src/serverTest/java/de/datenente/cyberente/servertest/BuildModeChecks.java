@@ -320,11 +320,12 @@ final class BuildModeChecks {
         isTrue(
                 admin.act(() -> !admin.player().getInventory().contains(Material.NETHER_STAR)),
                 "it is in the inventory");
-        runs(admin, "build");
+        // Before the end of the mode: then he may pick it up again
         this.server.at(place, () -> {
             lying.remove();
             return true;
         });
+        runs(admin, "build");
         hasOwn(admin);
     }
 
