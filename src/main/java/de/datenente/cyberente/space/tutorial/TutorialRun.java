@@ -86,6 +86,9 @@ final class TutorialRun implements Consumer<TaskHandle> {
     private final TourProgress progress;
 
     private boolean isTravelling;
+    /** From then on he is in the station, until he goes away. */
+    private boolean hasArrived;
+
     private boolean isOver;
     private @Nullable TutorialStop skipped;
     private Guides.@Nullable Guide guide;
@@ -243,14 +246,15 @@ final class TutorialRun implements Consumer<TaskHandle> {
                                 this.guest,
                                 () -> {
                                     if (this.isOver) return;
-                                    if (Boolean.TRUE.equals(isThereNow)) arrive(stop, path);
+                                    if (hasLeft()) end(End.LEFT);
+                                    else if (Boolean.TRUE.equals(isThereNow)) arrive(stop, path);
                                     else end(End.STOPPED);
                                 },
                                 null));
     }
 
     private CompletableFuture<Boolean> move(Location target, boolean isFlight) {
-        if (this.isOver) return CompletableFuture.completedFuture(false);
+        if (this.isOver || hasLeft()) return CompletableFuture.completedFuture(false);
         this.guest.leaveVehicle();
         if (isFlight) BeforeTutorial.takeOff(this.guest);
         return this.guest.teleportAsync(target, TeleportCause.PLUGIN);
@@ -264,6 +268,7 @@ final class TutorialRun implements Consumer<TaskHandle> {
 
     private void arrive(TutorialStop stop, @Nullable CameraPath path) {
         this.isTravelling = false;
+        this.hasArrived = true;
         if (this.guide != null) this.services.guides().show(this.guest, this.guide);
         if (path == null) {
             BeforeTutorial.land(this.guest);
@@ -277,7 +282,8 @@ final class TutorialRun implements Consumer<TaskHandle> {
 
     /** At the end of a flight. */
     private void touchDown(TutorialStop stop) {
-        if (this.isOver || this.flight == null) return;
+        // On Folia somebody may have taken him away a moment ago: nobody brings him back
+        if (this.isOver || this.flight == null || hasLeft()) return;
         this.isTravelling = true;
         this.flight = null;
         this.guest
@@ -325,7 +331,7 @@ final class TutorialRun implements Consumer<TaskHandle> {
 
     /** Whether he has gone somewhere else. On the way here he may still be in another world. */
     boolean hasLeft() {
-        return !this.isTravelling && !this.guest.getWorld().equals(this.lobby);
+        return this.hasArrived && !this.guest.getWorld().equals(this.lobby);
     }
 
     void end(End how) {
