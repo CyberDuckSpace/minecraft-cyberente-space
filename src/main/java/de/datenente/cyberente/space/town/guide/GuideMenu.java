@@ -30,12 +30,11 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.preferences.Setting;
 import de.datenente.cyberente.preferences.SettingStore;
 import de.datenente.cyberente.space.npc.NpcViewers;
+import de.datenente.cyberente.space.tour.TourQuestions;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
 import de.datenente.cyberente.space.town.residents.Townsfolk;
 import de.datenente.cyberente.space.town.times.PondTimes;
-import java.util.List;
 import java.util.function.Consumer;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
@@ -52,6 +51,7 @@ final class GuideMenu {
     private final NpcViewers viewers;
     private final DuckSpeech speech;
     private final TourGuide tours;
+    private final TourQuestions<TourStop> questions;
     private final PondTimes times;
 
     GuideMenu(
@@ -68,6 +68,9 @@ final class GuideMenu {
         this.viewers = viewers;
         this.speech = speech;
         this.tours = tours;
+        this.questions = new TourQuestions<>(
+                menus, messages, viewers.bedrock(), () -> speech.name(Townsfolk.FRIDOLIN), tours, tours.memory());
+        tours.onClick(this.questions::clicked, this.questions::hit);
         this.times = times;
     }
 
@@ -107,83 +110,18 @@ final class GuideMenu {
     /** Starts the tour, or ends the one he is on. */
     MenuEntry tour(Player player) {
         return this.tours.isGuiding(player)
-                ? MenuEntry.of(this.messages.text("town.guide.menu.stop"), Material.BARRIER, this::askToStop)
+                ? MenuEntry.of(this.messages.text("town.guide.menu.stop"), Material.BARRIER, this.questions::askToStop)
                 : MenuEntry.of(this.messages.text("town.guide.menu.start"), Material.FEATHER, this::startTour);
     }
 
     /** The first tour begins at once, later ones where the player wants. */
     void startTour(Player player) {
         if (this.tours.isGuiding(player)) return;
-        if (TourMemory.knowsTour(player) && this.tours.isInTown(player)) chooseStop(player);
-        else start(player, null);
-    }
-
-    private void start(Player player, @Nullable TourStop first) {
-        // On Bedrock a tap is a hit: there both are offered at once
-        boolean isBedrock = this.viewers.bedrock().test(player);
-        this.tours.start(
-                player,
-                first,
-                isBedrock ? this::askWhatNow : this::askToSkip,
-                isBedrock ? this::askWhatNow : this::askToStop);
-    }
-
-    private void chooseStop(Player player) {
-        Menu.Builder menu = Menu.list(this.messages.text("town.guide.from.title"));
-        TourMemory.next(player)
-                .ifPresent(next -> menu.button(MenuEntry.of(
-                        this.messages.text("town.guide.from.next", name(next)),
-                        Material.LIME_DYE,
-                        clicker -> start(clicker, next))));
-        menu.button(MenuEntry.of(
-                this.messages.text("town.guide.from.start"), Material.FEATHER, clicker -> start(clicker, null)));
-        for (TourStop stop : TourStop.values()) {
-            menu.button(MenuEntry.of(name(stop), Material.MAP, clicker -> start(clicker, stop)));
+        if (this.tours.memory().knowsTour(player) && this.tours.isInTown(player)) {
+            this.questions.chooseStop(player, this.tours.memory().stops());
+        } else {
+            this.tours.start(player, null);
         }
-        this.menus.show(player, menu.oneColumn().build());
-    }
-
-    private Component name(TourStop stop) {
-        return this.messages.text(stop.nameKey());
-    }
-
-    /** Before the tour is broken off. */
-    private void askToStop(Player player) {
-        if (!this.tours.isGuiding(player)) return;
-        List<Component> body = TourMemory.next(player)
-                .map(next -> List.of(this.messages.text("town.guide.ask.text", name(next))))
-                .orElse(List.of());
-        MenuEntry yes = MenuEntry.of(this.messages.text("town.guide.ask.yes"), Material.BARRIER, this.tours::stop);
-        this.menus.show(player, Menu.question(this.messages.text("town.guide.ask.title"), body, yes, goOn()));
-    }
-
-    /** Before a stop is left out. */
-    private void askToSkip(Player player) {
-        TourStop stop = TourMemory.next(player).orElse(null);
-        if (!this.tours.isGuiding(player) || stop == null) return;
-        MenuEntry yes = MenuEntry.of(
-                this.messages.text("town.guide.skip.yes"), Material.ARROW, clicker -> this.tours.skip(clicker, stop));
-        this.menus.show(
-                player, Menu.question(this.messages.text("town.guide.skip.title", name(stop)), List.of(), yes, goOn()));
-    }
-
-    /** Skipping or stopping; the click on one of them is followed by its question. */
-    private void askWhatNow(Player player) {
-        if (!this.tours.isGuiding(player)) return;
-        this.menus.show(
-                player,
-                Menu.list(this.speech.name(Townsfolk.FRIDOLIN))
-                        .button(goOn())
-                        .button(MenuEntry.of(
-                                this.messages.text("town.guide.menu.skip"), Material.ARROW, this::askToSkip))
-                        .button(MenuEntry.of(
-                                this.messages.text("town.guide.menu.stop"), Material.BARRIER, this::askToStop))
-                        .oneColumn()
-                        .build());
-    }
-
-    private MenuEntry goOn() {
-        return MenuEntry.of(this.messages.text("town.guide.ask.no"), Material.FEATHER, clicker -> {});
     }
 
     private void openTimes(Player player, @Nullable Consumer<Player> back) {

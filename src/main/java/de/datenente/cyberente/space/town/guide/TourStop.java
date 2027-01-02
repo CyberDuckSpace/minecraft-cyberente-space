@@ -23,11 +23,12 @@
  */
 package de.datenente.cyberente.space.town.guide;
 
+import de.datenente.cyberente.space.tour.TourStep;
 import java.util.Arrays;
 import java.util.Optional;
 
 /** What Fridolin tells about at a stop of the tour. */
-enum TourStop {
+enum TourStop implements TourStep {
     POND("tour_pond", "town.guide.stop.pond", "town.guide.place.pond"),
     HARBOUR("tour_harbour", "town.guide.stop.harbour", "town.guide.place.harbour"),
     WORKSHOP("tour_workshop", "town.guide.stop.workshop", "town.guide.place.workshop"),
@@ -44,11 +45,14 @@ enum TourStop {
         this.nameKey = nameKey;
     }
 
-    String spot() {
+    /** The spot in the layout of the town. */
+    @Override
+    public String id() {
         return this.spot;
     }
 
-    String nameKey() {
+    @Override
+    public String nameKey() {
         return this.nameKey;
     }
 

@@ -43,8 +43,10 @@ import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.guards.GuardModule;
 import de.datenente.cyberente.space.lobby.LobbySetup;
+import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Missions;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MainStations;
@@ -60,10 +62,12 @@ import de.datenente.cyberente.space.shop.FlagShop;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.storage.StorageModule;
+import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.cable.CableCars;
 import de.datenente.cyberente.space.town.times.PondTimes;
+import de.datenente.cyberente.space.tutorial.TutorialModule;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.space.worlds.WorldChanges;
@@ -114,6 +118,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable ShopModule shop;
 
     private @Nullable FlagModule flags;
+    private @Nullable TutorialModule tutorial;
 
     // region Lifecycle
     @Override
@@ -254,6 +259,20 @@ public final class CyberEnteSpace extends JavaPlugin {
         FlagModule flagModule = extraSetup.flags();
         this.flags = flagModule;
         FlagShop.open(this, shared, taskScheduler, messages, features, npcs, flagModule);
+        TutorialModule tutorialModule = new TutorialModule(new TutorialModule.Services(
+                this,
+                taskScheduler,
+                messages,
+                features,
+                SpaceMenus.travel(shared, messages),
+                services.getQuickMenu(),
+                services.getTravelFade(),
+                viewers.bedrock(),
+                SpaceMode.of(shared),
+                new SuitItems(messages, suitSetup.rules()),
+                vehicleModule.lentCars(),
+                missionModule));
+        this.tutorial = tutorialModule;
         Command worldsCommand = worlds.management(flagModule::removeWorld);
         Command sidebarCommand = extraSetup.sidebars(missionModule.board());
         BaseActions baseActions =
@@ -269,6 +288,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 worldsCommand,
                 sidebarCommand,
                 lobby.returnCommand(),
+                tutorialModule.command(),
                 games.command(),
                 new BuildCommand(this.buildMode, messages)));
         commands.registerQuietly(List.of(
@@ -286,6 +306,11 @@ public final class CyberEnteSpace extends JavaPlugin {
         Shutdown end = new Shutdown(getLogger());
         if (this.scheduler != null) end.now("tasks", this.scheduler::shutdown);
         if (this.cableCars != null) end.now("cable cars", this.cableCars::close);
+        // Before the cars: somebody may sit in one
+        if (this.tutorial != null && this.core != null) {
+            boolean isFolia = this.core.getPlatform().isFolia();
+            end.now("tutorial", () -> this.tutorial.close(isFolia));
+        }
         // Then the items of players: what is still at the mouse later goes back into the inventory by itself
         if (this.shop != null) end.now("shop", this.shop::close);
         if (this.suits != null) end.now("suit bench", this.suits::closeBench);

@@ -15,7 +15,7 @@ Die Texte stehen nur in `src/main/resources/storage/help.json`, im Spiel zeigt s
 | `earth` | `erde`, `nether`, `end` | Erde, Nether und End |
 | `duck_town` | `quakenburg`, `enten`, `fridolin` | Quakenburg, `/bases quakenburg` |
 | `verdania` | – | Verdania, Leuchtharz und Tiere |
-| `space_station` | `lobby` | Space Station, `/return` |
+| `space_station` | `lobby` | Space Station, `/return`, `/tutorial` |
 | `lucky_islands` | `lucky`, `inseln` | Lucky-Block-Inseln, `/game lucky`, Runden mit Einsatz |
 | `missions` | `mission`, `missionen` | Missionen, Level, Party |
 | `suit` | `raumanzug` | Raumanzug, Module, Upgrade-Bank |

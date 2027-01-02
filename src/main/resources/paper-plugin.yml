@@ -68,6 +68,9 @@ permissions:
   cyberente.return:
     description: Erlaubt /return - aus der Space Station an die letzte Position zurück.
     default: true
+  cyberente.tutorial:
+    description: Erlaubt /tutorial - das Tutorial in der Space Station starten und fortsetzen.
+    default: true
   cyberente.game:
     description: Erlaubt /game - alle Spiele ansehen und verlassen. Jedes Spiel hat dazu seine eigene Permission.
     default: true

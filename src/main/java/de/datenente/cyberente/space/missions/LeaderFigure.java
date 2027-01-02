@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
+import java.util.function.Consumer;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Villager;
@@ -39,6 +41,12 @@ final class LeaderFigure {
 
     /** Lets the figure appear, not saved with the world. On the region of the place. */
     Entity spawn(Leader leader, Location place) {
+        Component tag = this.messages.text("mission.leader.tag", leader.name(this.messages));
+        return spawn(leader, place, tag, figure -> {});
+    }
+
+    /** @param before what else it needs before it is in the world */
+    Entity spawn(Leader leader, Location place, Component name, Consumer<Entity> before) {
         return place.getWorld().spawn(place, Villager.class, figure -> {
             figure.setPersistent(false);
             figure.setAI(false);
@@ -49,8 +57,9 @@ final class LeaderFigure {
             figure.setAdult();
             figure.setVillagerType(type(leader.home()));
             figure.setProfession(Villager.Profession.CARTOGRAPHER);
-            figure.customName(this.messages.text("mission.leader.tag", leader.name(this.messages)));
+            figure.customName(name);
             figure.setCustomNameVisible(true);
+            before.accept(figure);
         });
     }
 

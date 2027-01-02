@@ -150,8 +150,24 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
         for (String command : List.of(
-                "space", "vehicle", "mission", "mis", "miss", "game", "race", "recipes", "worlds", "sidebar", "return",
-                "build", "shop", "bases", "suit", "auction", "town")) {
+                "space",
+                "vehicle",
+                "mission",
+                "mis",
+                "miss",
+                "game",
+                "race",
+                "recipes",
+                "worlds",
+                "sidebar",
+                "return",
+                "build",
+                "shop",
+                "bases",
+                "suit",
+                "auction",
+                "town",
+                "tutorial")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -259,7 +275,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     @Override
     protected Set<String> needs(String group) {
         return switch (group) {
-            case "terrain", "planets", "lucky", "recipes" -> Set.of("worlds");
+            case "terrain", "planets", "lucky", "recipes", "tutorial" -> Set.of("worlds");
             case "games" -> Set.of("lucky");
             case "town", "planet-pads" -> Set.of("planets");
             case "life-verdania" -> Set.of("terrain", "planets");
@@ -460,6 +476,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     private void checkWorlds() {
         group("worlds", this::checkLobbies);
+        group("tutorial", () -> new TutorialChecks(this).run());
         LifeChecks life = new LifeChecks(this);
         group("terrain", () -> {
             for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));

@@ -113,6 +113,7 @@ public final class LobbyExpansion {
             joinGames(lobby);
         });
         this.trainingHall = extension(Part.TRAINING, lobby -> {
+            labelTraining(lobby);
             furnished.accept(lobby);
             this.outerRing.start(lobby);
         });
@@ -193,6 +194,17 @@ public final class LobbyExpansion {
     void labelRounds() {
         this.scheduler.runGlobal(() ->
                 Bukkit.getWorlds().stream().filter(LobbyGenerator::isLobby).forEach(this::labelRounds));
+    }
+
+    /** The signs of a hall from the time before the tutorial still say that it is to come. On the global region. */
+    private void labelTraining(World lobby) {
+        if (!LobbyExtension.isFinished(lobby, Part.TRAINING.key())) return;
+        Map<BlockPos, List<String>> signs = Part.TRAINING.blueprint().signs();
+        signs.keySet().forEach(pos -> {
+            Location place = LobbyGenerator.standing(lobby, pos);
+            lobby.getChunkAtAsync(place)
+                    .thenAccept(chunk -> this.scheduler.runAt(place, () -> label(Map.of(pos, signs.get(pos)), chunk)));
+        });
     }
 
     /** @param signs the keys of their lines */

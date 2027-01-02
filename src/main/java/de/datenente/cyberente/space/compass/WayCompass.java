@@ -27,11 +27,11 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.Gear;
 import de.datenente.cyberente.space.missions.gear.GearSweep;
+import de.datenente.cyberente.space.missions.gear.OwnInventory;
 import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -43,7 +43,6 @@ import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -53,12 +52,10 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jspecify.annotations.Nullable;
@@ -409,40 +406,12 @@ public final class WayCompass implements Listener {
     /** It can only be moved around in the own inventory. */
     @EventHandler(ignoreCancelled = true)
     public void onClick(InventoryClickEvent event) {
-        boolean isMoved = touched(event).anyMatch(WayCompass::isCompass);
-        if (isMoved && !staysInOwnInventory(event)) event.setCancelled(true);
-    }
-
-    private static Stream<ItemStack> touched(InventoryClickEvent event) {
-        PlayerInventory inventory = event.getWhoClicked().getInventory();
-        ItemStack swapped = switch (event.getClick()) {
-            case NUMBER_KEY -> inventory.getItem(event.getHotbarButton());
-            case SWAP_OFFHAND -> inventory.getItemInOffHand();
-            default -> null;
-        };
-        return Stream.of(event.getCurrentItem(), event.getCursor(), swapped).filter(Objects::nonNull);
-    }
-
-    private static boolean staysInOwnInventory(InventoryClickEvent event) {
-        InventoryView view = event.getView();
-        boolean isCraftingGrid = event.getClickedInventory() == view.getTopInventory();
-        // A bundle would take it in
-        return hasNoContainer(view)
-                && !isCraftingGrid
-                && touched(event).noneMatch(item -> Tag.ITEMS_BUNDLES.isTagged(item.getType()));
-    }
-
-    private static boolean hasNoContainer(InventoryView view) {
-        return view.getTopInventory().getType() == InventoryType.CRAFTING;
+        if (OwnInventory.isLeft(event, WayCompass::isCompass)) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onDrag(InventoryDragEvent event) {
-        if (!isCompass(event.getOldCursor())) return;
-        int above = event.getView().getTopInventory().getSize();
-        if (!hasNoContainer(event.getView()) || event.getRawSlots().stream().anyMatch(slot -> slot < above)) {
-            event.setCancelled(true);
-        }
+        if (OwnInventory.isLeft(event, WayCompass::isCompass)) event.setCancelled(true);
     }
     // endregion
 }

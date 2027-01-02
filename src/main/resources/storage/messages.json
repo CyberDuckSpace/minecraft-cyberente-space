@@ -416,6 +416,8 @@
   "command.game-recipes.usage-admin": "/game recipes admin reshuffle <welt> [seed] | disable <welt>",
   "command.return.about": "Von der Space Station an deine letzte Position zurück",
   "command.return.usage": "/return",
+  "command.tutorial.about": "Orion und die anderen Leiter zeigen dir die Space Station",
+  "command.tutorial.usage": "/tutorial",
   "command.shop.description": "Raumschiffe, Ausrüstung und Sachen für Missionen kaufen",
   "command.shop.usage-admin": "/shop admin reset|npc",
   "command.shop.usage-base": "/shop [base <basis>]",
@@ -639,6 +641,7 @@
   "feature.lasers": "Abwehr-Laser",
   "feature.space-station": "Space Station (Welt mit Schutz)",
   "feature.space-station-home": "Space Station als Heimat: Beitritt, Tod, /spawn",
+  "feature.tutorial": "Tutorial für neue Spieler in der Space Station (/tutorial)",
   "feature.lucky-block": "Lucky Block: Spiel auf Inseln in eigener Welt (/game lucky)",
   "feature.rounds": "Runden mit Einsatz in den Minispielen (/game lucky round, /game recipes round)",
   "feature.mars": "Mars",
@@ -781,7 +784,7 @@
   "space-station.trade.auction": "<dark_aqua><bold>Auktionshaus</bold></dark_aqua>",
   "space-station.bases.title": "<dark_aqua><bold>Basen</bold></dark_aqua>",
   "space-station.training.title": "<dark_aqua><bold>Ausbildung</bold></dark_aqua>",
-  "space-station.training.soon": "<dark_blue><bold>Bald: Ausbildung</bold></dark_blue>",
+  "space-station.training.sign": "<dark_blue><bold>Ausbildung</bold></dark_blue>",
   "space-station.training.for-whom": "<dark_blue>für neue Piloten</dark_blue>",
   "space-station.rounds.soon": "<dark_blue><bold>Bald:</bold></dark_blue>",
   "space-station.rounds.title": "<dark_blue>Runden mit Einsatz</dark_blue>",
@@ -913,6 +916,7 @@
   "menu.flag.size": "Größe",
   "menu.flag.title": "Flaggen",
   "menu.shop": "Shop",
+  "menu.tutorial": "Tutorial",
   "menu.vehicle": "Fahrzeuge",
   "menu.worlds": "Welten",
   "mission.admin.already-accepted": "<yellow>{0}</yellow> <gray>hat {1} schon angenommen.</gray>",
@@ -1910,6 +1914,76 @@
   "town.guide.stop.workshop": "Hier tüftelt Professor Zahnrad. Wenn es knallt, war es Absicht. Sagt er.",
   "town.guide.stopped": "<gray>Die Führung ist zu Ende.</gray>",
   "town.guide.waiting": "Hier bin ich! Ich warte auf dich.",
+  "tutorial.busy": "<gray>Gerade lernen hier schon viele. Versuch es gleich noch einmal mit</gray> <yellow>/tutorial</yellow><gray>.</gray>",
+  "tutorial.finished": "<green>Tutorial geschafft!</green> <gray>Mit</gray> <yellow>/tutorial</yellow> <gray>siehst du alles noch einmal.</gray>",
+  "tutorial.hint.go-on": "<gray>Du warst mitten im Tutorial.</gray> <click:run_command:'/tutorial'><yellow>/tutorial</yellow></click> <gray>geht weiter mit: {0}</gray>",
+  "tutorial.hint.new": "<gray>Neu: Orion zeigt dir die Space Station.</gray> <click:run_command:'/tutorial'><yellow>/tutorial</yellow></click> <gray>startet das Tutorial.</gray>",
+  "tutorial.how-to.bedrock": "<yellow>Tippen</yellow> <gray>auf den, der spricht: überspringen oder aufhören</gray>",
+  "tutorial.how-to.java": "<yellow>Rechtsklick</yellow> <gray>auf den, der spricht: überspringen</gray> <dark_gray>\u00B7</dark_gray> <yellow>Schlag</yellow> <gray>aufhören</gray> <dark_gray>\u00B7</dark_gray> <yellow>Schleichen</yellow> <gray>Flug beenden</gray>",
+  "tutorial.no-station": "<red>Die Space Station ist gerade nicht da.</red>",
+  "tutorial.not-now": "<red>Das Tutorial geht gerade nicht.</red> <gray>Versuch es gleich noch einmal.</gray>",
+  "tutorial.pack.coins": "<green>Fürs Tutorial:</green> <gold>{0}</gold>",
+  "tutorial.pack.food": "<green>Startpaket:</green> <gray>{0} Brote</gray>",
+  "tutorial.pack.no-room": "<gray>Der Rest kommt, sobald du Platz im Inventar hast.</gray>",
+  "tutorial.pack.suit": "<green>Startpaket:</green> <gray>ein Raumanzug und {0} Brote</gray>",
+  "tutorial.place.earth": "Die Erde",
+  "tutorial.place.farewell": "Abschluss",
+  "tutorial.place.mars": "Der Mars",
+  "tutorial.place.menu": "Das Menü",
+  "tutorial.place.moon": "Der Mond",
+  "tutorial.place.station": "Rundflug",
+  "tutorial.place.suit": "Der Raumanzug",
+  "tutorial.place.vehicle": "Fahrzeuge",
+  "tutorial.place.verdania": "Verdania und mehr",
+  "tutorial.place.welcome": "Ankunft",
+  "tutorial.says": "{0}<gray>: {1}</gray>",
+  "tutorial.skipped": "<gray>Alles klar, weiter zum nächsten Halt.</gray>",
+  "tutorial.stop.earth": [
+    "Gaia hier! Über dir hängt die Erde. Dort kannst du bauen, was du willst.",
+    "In meiner Station findest du Betten, ein Lager und mich."
+  ],
+  "tutorial.stop.farewell": [
+    "Das war deine Ausbildung. Gut gemacht, Rekrut!",
+    "Missionen bekommst du bei mir und den anderen Leitern. Viel Spaß im All!"
+  ],
+  "tutorial.stop.mars": [
+    "Und das ist der Mars: roter Sand, tiefe Krater, eigenes Erz.",
+    "In der Marsstation wartet Arbeit auf dich. Komm vorbei!"
+  ],
+  "tutorial.stop.menu": ["Fast alles erreichst du über das Menü. Probier es gleich aus."],
+  "tutorial.stop.moon": [
+    "Da sind wir wieder! Das ist mein Mond. Dort springst du höher als zu Hause.",
+    "Such nach Mondkristallen. In der Mondstation nehme ich sie dir ab."
+  ],
+  "tutorial.stop.station": [
+    "Das ist die Space Station. Hier passiert dir nichts.",
+    "In den Hallen findest du den Handel, die Basen und die Ausbildung.",
+    "An den Landeplätzen außen starten Raumschiffe zu den Planeten."
+  ],
+  "tutorial.stop.suit": [
+    "Hallo, ich bin Luna! Ohne Raumanzug gehe ich nie auf den Mond.",
+    "Er schützt dich, und du baust damit schneller ab."
+  ],
+  "tutorial.stop.vehicle": [
+    "Ares, vom Mars. Zu Fuß kommst du da nicht weit!",
+    "Autos und Boote baust du an der Werkbank oder kaufst sie im Shop."
+  ],
+  "tutorial.stop.verdania": [
+    "Ich bin Silva. Auf Verdania leuchtet nachts der ganze Dschungel.",
+    "Das sind noch nicht alle Welten. Mit /bases siehst du, wohin du reisen kannst."
+  ],
+  "tutorial.stop.welcome": [
+    "Willkommen an Bord, Rekrut! Ich bin Orion.",
+    "Ich zeige dir die Space Station. Das dauert nur ein paar Minuten."
+  ],
+  "tutorial.stopped": "<gray>Das Tutorial ist zu Ende. Mit</gray> <yellow>/tutorial</yellow> <gray>machst du später weiter.</gray>",
+  "tutorial.task.chat": "<yellow>Aufgabe:</yellow> {0}",
+  "tutorial.task.done": "Sehr gut!",
+  "tutorial.task.later": "Kein Problem, das kannst du später ausprobieren.",
+  "tutorial.task.menu": "Öffne mit <yellow>/menu</yellow> das Menü und klicke auf <yellow>Tutorial</yellow>.",
+  "tutorial.task.suit": "Öffne dein Inventar und zieh den geliehenen Raumanzug an.",
+  "tutorial.task.vehicle": "Steig in das orange Auto: klicke es an.",
+  "tutorial.waiting": "{0}<gray>: Hier bin ich! Ich warte auf dich.</gray>",
   "town.resident.anton.lines": [
     "Nachts passe ich auf. Mit geschlossenen Augen hört man besser.",
     "Alles ruhig! Bis auf das Quaken. Und das bin ich."
