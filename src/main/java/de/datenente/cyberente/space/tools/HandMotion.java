@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.tools;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -69,14 +71,21 @@ public final class HandMotion {
 
     private final TaskScheduler scheduler;
     private final Predicate<Player> isBedrock;
+    private final UnaryOperator<ItemStack> onJava;
 
     /** The last thing somebody did; it ends everything before. */
     private final Map<UUID, Object> turns = new ConcurrentHashMap<>();
 
     /** @param isBedrock who plays on Bedrock */
     public HandMotion(TaskScheduler scheduler, Predicate<Player> isBedrock) {
+        this(scheduler, isBedrock, UnaryOperator.identity());
+    }
+
+    /** @param onJava the item as Java players see it in the hand of somebody else */
+    public HandMotion(TaskScheduler scheduler, Predicate<Player> isBedrock, UnaryOperator<ItemStack> onJava) {
         this.scheduler = scheduler;
         this.isBedrock = isBedrock;
+        this.onJava = onJava;
     }
 
     /** @param pause until the next shot (ticks) */
@@ -120,8 +129,9 @@ public final class HandMotion {
         int kicked = FIRST_TICK + 2 * KICK_TICKS;
         for (int tick : new int[] {FIRST_TICK, FIRST_TICK + KICK_TICKS, kicked, (kicked + pause) / 2}) {
             float left = 1 - (float) (tick - FIRST_TICK) / pause;
-            boolean isLater = steps.isEmpty() || tick > steps.getLast().delay();
-            if (isLater && tick < pause) steps.add(new Step(tick, left));
+            // The flash also of a gun that is ready again before it
+            if (steps.isEmpty()) steps.add(new Step(tick, WORKS));
+            else if (tick > steps.getLast().delay() && tick < pause) steps.add(new Step(tick, left));
         }
         steps.add(new Step(Math.max(pause, FIRST_TICK + 1), REST));
         return steps;
@@ -160,11 +170,13 @@ public final class HandMotion {
         Collection<Player> others = player.getTrackedBy();
         if (others.isEmpty()) return;
         ItemStack shown = number == REST ? held : moving(held, look, number);
+        ItemStack onJava = this.onJava.apply(held);
+        if (number != REST) onJava = moving(onJava, look, number);
         // Everything between a shot and the end looks the same on Bedrock
         ItemStack onBedrock = number == WORKS ? shown : held;
         for (Player other : others) {
             boolean isOnBedrock = this.isBedrock.test(other);
-            if (!isOnBedrock) other.sendEquipmentChange(player, EquipmentSlot.HAND, shown);
+            if (!isOnBedrock) other.sendEquipmentChange(player, EquipmentSlot.HAND, onJava);
             else if (isForBedrock) other.sendEquipmentChange(player, EquipmentSlot.HAND, onBedrock);
         }
     }
@@ -177,10 +189,17 @@ public final class HandMotion {
     /** Only what is needed for the look: it is sent often. */
     private static ItemStack moving(ItemStack held, List<String> look, float number) {
         ItemStack shown = ItemStack.of(held.getType());
-        shown.copyDataFrom(held, type -> type == DataComponentTypes.ITEM_MODEL);
+        shown.copyDataFrom(held, HandMotion::isSeen);
         shown.setData(
                 DataComponentTypes.CUSTOM_MODEL_DATA,
                 CustomModelData.customModelData().addStrings(look).addFloat(number));
         return shown;
+    }
+
+    /** The look and how it is held. */
+    private static boolean isSeen(DataComponentType type) {
+        return type == DataComponentTypes.ITEM_MODEL
+                || type == DataComponentTypes.CHARGED_PROJECTILES
+                || ArmSwing.types().contains(type);
     }
 }

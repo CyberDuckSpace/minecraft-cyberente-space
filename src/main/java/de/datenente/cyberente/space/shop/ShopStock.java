@@ -95,7 +95,7 @@ final class ShopStock {
                 .flatMap(group -> Stream.concat(
                         Stream.of(group.icon()), group.offers().stream().map(ShopOffer::item)))
                 .distinct()
-                .filter(item -> !this.items.isKnown(item))
+                .filter(item -> GroupSymbol.of(item).isEmpty() && !this.items.isKnown(item))
                 .collect(Collectors.joining(", "));
         if (unknown.isEmpty()) return;
         this.logger.info("Items in " + ShopConfig.FILE_NAME + " that do not exist here and are not shown: " + unknown);

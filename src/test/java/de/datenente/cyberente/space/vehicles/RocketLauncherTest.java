@@ -48,7 +48,7 @@ class RocketLauncherTest {
     private final Messages messages = mock();
     private final Player pilot = mock();
 
-    /** In a protected place: a cross each time, the text only now and then, and the next try soon. */
+    /** Without a rocket: a cross each time, the text only now and then, and the next try soon. */
     @Test
     void aRefusedRocketShowsACross() {
         GunSight sight = mock();
@@ -56,7 +56,7 @@ class RocketLauncherTest {
         when(this.ship.place()).thenAnswer(call -> new Location(null, 0, 0, 0));
         when(this.ship.guns().rockets()).thenReturn(this.rockets);
         when(this.ship.guns().messages()).thenReturn(this.messages);
-        when(this.rockets.launch(any(), any(), any(), any())).thenReturn(Rockets.Launch.PROTECTED);
+        when(this.rockets.launch(any(), any(), any(), any())).thenReturn(Rockets.Launch.NO_AMMUNITION);
         VehicleTool tool = new RocketLauncher(this.ship, sight, RocketLauncher.WINGS).tool();
         try (MockedStatic<EmptyShot> shots = mockStatic(EmptyShot.class)) {
             for (int tick : new int[] {0, 1, ShotRefusal.PAUSE, ShotRefusal.TELL_PAUSE}) {
@@ -65,6 +65,6 @@ class RocketLauncherTest {
             }
             shots.verify(() -> EmptyShot.show(eq(this.pilot), any()), times(3));
         }
-        verify(this.messages, times(2)).send(this.pilot, "rocket.protected");
+        verify(this.messages, times(2)).send(this.pilot, "rocket.no-ammunition");
     }
 }

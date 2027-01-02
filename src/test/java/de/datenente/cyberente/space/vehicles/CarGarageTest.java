@@ -148,4 +148,16 @@ class CarGarageTest {
         when(this.player.getListeningPluginChannels()).thenReturn(Set.of("minecraft:brand", "cyberente:cars"));
         assertEquals(CarView.MOD, this.viewers.viewOf(this.player));
     }
+
+    /** Blocks are better than a model that is missing. */
+    @Test
+    void withAnOlderPackANewModelIsOfBlocks() {
+        this.pack = true;
+        CarModel duck = CarModelsTest.MODELS.get("duckboat").orElseThrow();
+        CarModel car = CarModelsTest.MODELS.orDefault("sports");
+        assertEquals(CarView.BLOCKS, this.viewers.viewOf(this.player, duck));
+        assertEquals(CarView.PACK, this.viewers.viewOf(this.player, car));
+        CarViewers newer = new CarViewers(new BedrockPlayers(LOGGER), viewer -> this.pack, since -> true);
+        assertEquals(CarView.PACK, newer.viewOf(this.player, duck));
+    }
 }

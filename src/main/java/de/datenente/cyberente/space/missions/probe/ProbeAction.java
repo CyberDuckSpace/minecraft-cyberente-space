@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.missions.site.Site;
 import de.datenente.cyberente.space.missions.site.SiteBlocks;
 import de.datenente.cyberente.space.missions.site.SiteTask;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import org.bukkit.Chunk;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -60,7 +61,8 @@ public final class ProbeAction implements SiteTask.Action {
     public void use(Player player, Assignment assignment, Site site, Chunk chunk) {
         if (!this.gear.hand(player, assignment.item().orElseThrow().create(1))) return;
         this.messages.send(player, "mission.probe.found");
-        player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.BLOCKS, 0.8f, 1.6f);
+        SoundGroup.MISSIONS.play(
+                player, player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.BLOCKS, 0.8f, 1.6f);
         SiteBlocks.clear(site, chunk);
     }
 }

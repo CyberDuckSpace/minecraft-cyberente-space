@@ -30,7 +30,9 @@ import de.datenente.cyberente.space.town.residents.Ducks;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import org.bukkit.Bukkit;
@@ -84,6 +86,7 @@ final class Duckling {
     private final Ducks ducks;
     private final Player owner;
     private final BooleanSupplier hasModel;
+    private final Function<Player, Optional<Location>> rides;
     private final Chicken chick;
     private final ItemDisplay model;
     private final List<ItemStack> frames;
@@ -93,8 +96,15 @@ final class Duckling {
     private int ticks;
     private int behind;
 
+    /** It sits beside its owner in something that moves. */
+    private boolean isRiding;
+
+    /** And does not stand beside its owner again yet. */
+    private boolean hasGotOff;
+
     /** On the thread of the owner, where he stands. */
-    Duckling(Ducks ducks, Player owner, BooleanSupplier hasModel) {
+    Duckling(Ducks ducks, Player owner, BooleanSupplier hasModel, Function<Player, Optional<Location>> rides) {
+        this.rides = rides;
         this.ducks = ducks;
         this.owner = owner;
         this.hasModel = hasModel;
@@ -186,10 +196,15 @@ final class Duckling {
             fetch(goal);
             return true;
         }
-        if (this.ticks % LOOK_TICKS == 0) {
-            follow(goal);
-            updateViewers();
+        boolean looks = this.ticks % LOOK_TICKS == 0;
+        if (looks) updateViewers();
+        Location seat = this.rides.apply(this.owner).orElse(null);
+        if (seat != null) {
+            ride(seat);
+            return true;
         }
+        if (this.isRiding) getOff();
+        if (looks) follow(goal);
         show();
         return true;
     }
@@ -212,7 +227,7 @@ final class Duckling {
     private void follow(Location goal) {
         double distance = this.chick.getLocation().distance(goal);
         this.behind = distance > FAR ? this.behind + 1 : 0;
-        if (distance > LOST || this.behind > PATIENCE) {
+        if (distance > LOST || this.behind > PATIENCE || this.hasGotOff) {
             fetch(goal);
         } else if (distance > CLOSE) {
             this.chick.getPathfinder().moveTo(this.owner, distance > FAR ? RUNNING : WALKING);
@@ -224,9 +239,33 @@ final class Duckling {
     /** Not while the owner falls or flies: it would only fall, too. */
     private void fetch(Location goal) {
         if (this.ticks % LOOK_TICKS != 0 || !hasGround()) return;
+        this.hasGotOff = false;
         Location place = goal.clone();
         place.setPitch(0);
         this.ducks.scheduler().runOn(this.chick, () -> this.chick.teleportAsync(place), null);
+    }
+
+    /** It moves with its owner, and does not fall. */
+    private void ride(Location seat) {
+        if (!this.isRiding) {
+            this.isRiding = true;
+            this.chick.getPathfinder().stopPathfinding();
+            hold(true);
+        }
+        this.chick.teleportAsync(seat);
+        show(seat, 0);
+    }
+
+    /** With the next look it is where its owner is. */
+    private void getOff() {
+        this.isRiding = false;
+        this.hasGotOff = true;
+        hold(false);
+    }
+
+    private void hold(boolean isHeld) {
+        this.chick.setAware(!isHeld);
+        this.chick.setGravity(!isHeld);
     }
 
     private boolean hasGround() {
@@ -248,14 +287,19 @@ final class Duckling {
         Location here = this.chick.getLocation();
         here.setYaw(this.chick.getBodyYaw());
         here.setPitch(0);
-        double way = here.getWorld() == this.shown.getWorld() ? here.distance(this.shown) : LOST;
-        boolean moves = way > MOVES;
-        int next = moves ? this.frame % WALK_FRAMES + 1 : 0;
+        show(here, moves(here) ? this.frame % WALK_FRAMES + 1 : 0);
+    }
+
+    private boolean moves(Location here) {
+        return here.getWorld() != this.shown.getWorld() || here.distance(this.shown) > MOVES;
+    }
+
+    private void show(Location here, int next) {
         if (next != this.frame) {
             this.frame = next;
             this.model.setItemStack(this.frames.get(next));
         }
-        if (!moves && here.getYaw() == this.shown.getYaw()) return;
+        if (!moves(here) && here.getYaw() == this.shown.getYaw()) return;
         this.shown = here;
         this.model.teleportAsync(here);
     }

@@ -48,10 +48,13 @@ hinter einer langen Mauer, steht es im Log, und es bleibt der Warp `quakenburg`;
 je Welt und auch in eine schon fertige Stadt: nur wo der Boden wie gebaut ist und darüber Luft. Ihr eigenes Aussehen braucht Pack 6.4.0, vorher sieht sie aus wie auf dem Mond.
 
 **Nachrüsten:** Fertige Städte aus 2.7.0 bekommen die Teichbahn einmal nach (`TownRefit`, Merker `quakenburg_cable_car` an der Welt). `CableCar.refits` nennt die Teile:
-zwei Kabinen aus Blöcken weg, je Station Leiter, Glocke und Zäune dazu. Ein Teil wird nur im Ganzen geändert und nur, wenn jeder Block noch wie gebaut ist; sonst bleibt es, und im Log
+zwei Kabinen aus Blöcken weg, je Station Leiter, Glocke und Zäune dazu. Städte bis 3.1.0 bekommen danach die Vorsprünge (`CableCar.ledges`, `quakenburg_cable_ledge`) und die
+Briefkästen (`LetterBoxes`, `quakenburg_letter_boxes`). Jeder Schritt läuft einmal je Welt. Ein Teil wird nur im Ganzen geändert und nur, wenn jeder Block noch wie gebaut ist; sonst bleibt es, und im Log
 steht eine Warnung. Hängt noch eine alte Kabine im Weg, fährt die Gondel nicht, bis ein Admin sie mit `/build` abbaut.
 
-Briefkästen hängen an jedem Haus. `TownDraft.add` setzt nur, wo noch nichts ist, und bricht sonst ab: So schneidet nichts Neues in etwas Altes. Alles ist
+**Briefkästen** hängen an 15 Häusern: ein leeres gemeißeltes Bücherregal auf einem Zaun. Früher waren es Bienenstöcke, an denen InteractionVisualizer Honig anzeigte.
+
+`TownDraft.add` setzt nur, wo noch nichts ist, und bricht sonst ab: So schneidet nichts Neues in etwas Altes. Alles ist
 ein eigener Entwurf; nichts darf eine bekannte Entenstadt nachbauen oder darauf anspielen.
 
 ## Orte
@@ -73,7 +76,8 @@ macht aus einem Ort des `TownLayout` eine Stelle in der Welt. Mittelpunkt und Bo
 | `TOUR` | Halt der Führung, in ihrer Reihenfolge | `tour_<ort>` | ja |
 | `REPAIR` | vor etwas, das kaputtgehen kann | `repair_clock`, `repair_pump`, `repair_crane` | ja |
 | `HIDE` | Versteck, für Spieler zu Fuß erreichbar | `hide_<n>` | nein |
-| `BUOY` | Boje; je zwei in der Reihenfolge des Rennens sind ein Tor | `buoy_<n>` | nein |
+| `LETTER_BOX` | Briefkasten, der Block selbst | `letter_box_<n>` | nein |
+| `BUOY` | Boje; je zwei sind ein Tor, das letzte liegt hinter dem Start ([Teichrennen](#teichrennen)) | `buoy_<n>` | nein |
 | `CROSSING` | nur Ecke oder Kreuzung der Wege | `way_<n>` | ja |
 
 Wege (`Way`) sind gerade und gehen in beide Richtungen: `WALK` zu Fuß, `SWIM` im Wasser, `DOOR` durch eine Haustür. Türen öffnen sich nicht von selbst.
@@ -139,24 +143,47 @@ anderen Halt. Höchstens acht Führungen laufen gleichzeitig.
 Kostenlos über den Teich, 32 Blöcke in 12 Sekunden. Code: `town/cable/`.
 
 - **Rufen:** Rechtsklick auf ein Schild unten am Turm oder auf die Glocke oben. Ist die Gondel unterwegs, merkt sie es sich und kommt danach.
-- **Fahren:** Klick auf die Gondel, vier Plätze. 4 Sekunden nach dem Ersten geht es los, voll nach einer. Drüben steigen alle auf den Bahnsteig aus.
+- **Fahren:** Klick auf die Gondel, vier Plätze. 4 Sekunden nach dem Ersten geht es los, voll nach einer. Drüben steigen alle auf den Vorsprung neben der Gondel aus.
 - **Nie im Wasser:** Wer unterwegs aussteigt oder sie verliert (`/kill`, Schalter aus), steht auf dem näheren Bahnsteig. Wer dabei den Server verlässt oder beim Stopp darin sitzt,
   merkt sich seinen Bahnsteig (`cable_car_exit` am Spieler) und steht beim Wiederkommen dort. Tote und Teleportierte bleiben, wo sie sind (`RiderExits`).
+- **Vorsprung:** An beiden Stationen führt vom Bahnsteig ein Steg neben die Gondel, zwei Blöcke breit und oben offen, auch für Größere. Ein Klick auf Zaun oder Tor genügt zum Einsteigen.
+- **Enten:** Jeder Sitz hat einen Platz auf dem Boden (`GondolaModel.companion`). Das Aufzieh-Entchen fährt dort mit; später nehmen ihn auch Haustiere (`CableCars.companionPlace`).
 - **Aufbau:** Ein unsichtbares Schwein ohne Schwerkraft trägt die Gondel aus `BlockDisplay`s (`GondolaModel`, ohne Pack), vier weitere sind die Sitze, eine `Interaction` nimmt die Klicks an.
   Bedrock zeigt keine `BlockDisplay`s: Dort sitzt jeder in einer eigenen Lore, die nur Bedrock sieht.
 - **Unsichtbare** (`/vanish`) können weder rufen noch einsteigen: Die Gondel würde sie verraten.
 - **Takt:** `CableTrip` und `CableMotion` rechnen ohne Server. Die Gondel gibt es nur, solange ihre Station geladen ist. Steht etwas im Weg, bleibt sie stehen und lässt alle aussteigen.
 - **Nichts bleibt übrig:** Gondel und Tafel werden nicht gespeichert und tragen die Kennung dieses Starts (`TownFixtures`, `cyberente:town_fixture`).
 
+## Quak-Klicker
+
+Neben dem ersten Steg schwebt ein großer Keks (`town/clicker/QuackClicker`), auch in Städten, die schon stehen.
+
+- **Schlagen** (Bedrock: antippen): ein Teichkeks mehr. Die Zahl steht über der Hotbar, alle 100 klingelt es.
+- **Nur eine Zahl:** Ins Inventar kommt nichts. Sie steht am Spieler (`quack_clicker`), also je Server.
+- **Bedrock** sieht einen kleinen Keks, ein Pack braucht es nicht.
+
+## Teichrennen
+
+Mit dem Entenboot allein auf Zeit, als Mission oder gegeneinander. Code: `town/pond/`.
+
+- **Wo:** Hafenmeister Fiete, Fridolins Menü oder `/bases quakenburg race`. Dafür reicht `duckTown`, der Schalter `races` ist egal.
+- **Strecke** (`PondCourse`): Tor 1, 2, 3 in den Hafen, über 2 und 1 zurück, um die Entenstatue (letztes Bojenpaar) und wieder durch Tor 1 ins Ziel. Von welcher Seite man durch ein Tor fährt, ist egal.
+- **Wohin als Nächstes** (`PondView`): ein großer Pfeil vor dem Spieler (nur Java), ein Schild über dem nächsten Tor, grüne Funken auf den Bojen und oben eine Leiste mit Pfeil, Tor, Runde und Zeit.
+  Alles sieht nur der Fahrer selbst.
+- **Gegeneinander:** bis zu 8, 1 bis 3 Runden, mit Einsatz. Warteraum, Countdown, Topf, Ergebnis und Rückweg sind die der [Autorennen](races.md), nur der Ort (`PondGround`) ist ein anderer.
+  Boote stoßen nicht zusammen, deshalb passen mehrere Rennen auf den Teich.
+- **Entenboot** (`duckboat`): in `vehicle-models.json` mit `"town": true`, gibt es nur geliehen, als Item und im Shop nicht. Fährt 29 km/h. Das Modell hat das Pack ab 7.2.0; mit einem älteren
+  sieht Java Blöcke und Bedrock ein Rennboot.
+
 ## Bestzeiten
 
-Jede Runde der Mission „Teichrennen“ zählt, je Spieler die beste. Sie stehen neben der [Strecke der Autorennen](races.md) in `space_race_times`, unter der Kennung `quakenburg_pond_1`
-(`town/times/PondTimes`). Wer eine Boje versetzt, zählt sie hoch, dann beginnen die Zeiten von vorn. Die fünf besten zeigt eine Tafel am Steg des Rennens und der Knopf „Bestzeiten auf dem
-Teich“ in Fridolins Menü. Der Schalter `races` ist dafür egal.
+Jede Runde auf dem Teich zählt, je Spieler die beste. Sie stehen neben der [Strecke der Autorennen](races.md) in `space_race_times`, unter der Kennung `quakenburg_pond_2`
+(`town/times/PondTimes`; `…_1` war die kürzere Strecke ohne Rückweg). Wer eine Boje versetzt, zählt sie hoch, dann beginnen die Zeiten von vorn. Die fünf besten zeigt eine Tafel am Steg des Rennens und der Knopf „Bestzeiten“
+im Menü des Teichrennens. Der Schalter `races` ist dafür egal.
 
 ## Missionen
 
-Mathilde hat sechs Missionen (Stufen und Coins: [alle Missionen](missions.md#alle-missionen)). Sie brauchen die fertige Stadt, `duckTown` und
+Mathilde hat sieben Missionen (Stufen und Coins: [alle Missionen](missions.md#alle-missionen)). Sie brauchen die fertige Stadt, `duckTown` und
 `missions`. Code: `town/missions/`, die Orte kommen aus dem `TownLayout`.
 
 | Mission | Was man tut | Coin-Item |
@@ -164,18 +191,21 @@ Mathilde hat sechs Missionen (Stufen und Coins: [alle Missionen](missions.md#all
 | Teekränzchen | Seerosentee und Teichkekse vom Markt bringen, halb und halb | 5 |
 | Gästehaus | Daunenkissen und Schilfkörbe vom Markt bringen, halb und halb | 8 |
 | Pakete für Quakenburg | Paket bei einer Ente abholen, einer anderen bringen: Markt, Hafen, Werkstatt, Rathaus. Ein Klick genügt; das Paket gilt nur für diesen Schritt | 10 |
+| Briefe austragen | Mathilde gibt Briefe mit. Der richtige Briefkasten glitzert, ein Rechtsklick wirft den Brief ein. Wer seine Briefe verliert, bekommt bei ihr neue | 10 |
 | Glitzerfedern suchen | Eine Feder nach der anderen finden. Über der Hotbar steht eiskalt bis heiß. Nur wer sucht, sieht sie | 15 |
-| Teichrennen | Am ersten Steg liegt ein geliehenes Boot, der Bug zeigt zum ersten Tor. Die Zeit läuft ab dem ersten Tor (je zwei `BUOY`), das nächste leuchtet. Zu langsam heißt nur: noch einmal | 15 |
+| Teichrennen | Am ersten Steg liegt ein geliehenes [Entenboot](#teichrennen), der Bug zeigt zum ersten Tor. Dort läuft die Zeit los. Zu langsam heißt nur: noch einmal. Danach steht man wieder am Steg | 15 |
 | Es klemmt und klappert | Uhr, Pumpe und Kran reparieren. Rechtsklick in 5 Blöcken Umkreis, jedes Mal 2 Messingzahnräder, 1 Kupferfeder, 1 Uhrwerk | 10 |
 
-- **Zeit im Rennen:** Länge der Strecke durch 3 Blöcke je Sekunde, jede weitere Runde der Stufe 0,5 schneller, höchstens 4,5. Ein Boot schafft rund 8.
+- **Zeit im Rennen:** Länge der Strecke durch 3 Blöcke je Sekunde, jede weitere Runde der Stufe 0,5 schneller, höchstens 4. Ein Boot schafft rund 8, in den Kurven weniger.
 - **Weg zum Paket:** Kompass und Seitenleiste führen zum ersten Platz der Ente (`stall_1`, `harbour_1` …), am Markt nimmt es jeder Händler.
+- **Andere Städte:** Die Briefe brauchen nur Orte der Art `LETTER_BOX` im `TownLayout` (`LetterTask`, Art `town_letters`).
 - Boot, Feder und Paket werden nicht gespeichert. Wer geht oder abbricht, bei dem verschwinden sie; beim Weitermachen sind sie wieder da.
 
 ## Waren
 
 Gruppe „Entenmarkt“ in der [`shop.json`](../configuration/shop.md), Station `quakenburg`; ein Klick auf einen Händler (`SHOP`) öffnet sie mit dem Schalter `shop`. Preise:
-[Entenmarkt](../economy.md#alle-preise). Vega kauft keine Ware zurück, Rezepte gibt es nicht.
+[Entenmarkt](../economy.md#alle-preise). Vega kauft keine Ware zurück, Rezepte gibt es nicht. Teichkekse kann man essen, auch satt
+(2 Hunger); ältere werden beim ersten Rechtsklick dazu.
 
 | Ware | `item` |
 |---|---|
@@ -210,8 +240,8 @@ Ein Klick auf Professor Zahnrad zeigt, was gerade an ist (`town/workshop/`). Ein
 |---|---|---|---|
 | Federleicht-Schirm | `feather_umbrella` | in der Haupthand gehalten fällt man langsam, ohne Schaden | 6 Daunenkissen, 6 Kupferfedern, 4 Uhrwerke, 16 Federn |
 | Teichtreter-Stiefel | `pond_boots` | wie Lederstiefel, im Wasser so schnell wie mit Wasserläufer III; nutzen sich beim Schwimmen ab, alle 10 Sekunden um 1 von 195 | 8 Messingzahnräder, 8 Kupferfedern, 2 Uhrwerke, Lederstiefel, 8 Seerosenblätter |
-| Aufzieh-Entchen | `wind_up_duckling` | läuft dem Besitzer nach, eins je Spieler; der nächste Klick packt es ein | 3 Uhrwerke, 4 Messingzahnräder, 2 Kupferfedern, 1 Daunenkissen, 2 gelbe Wolle |
-| Quakophon | `quackophone` | quakt für alle in 24 Blöcken, danach 8 Sekunden Pause | 2 Uhrwerke, 4 Messingzahnräder, 2 Kupferfedern, 8 Kupferbarren |
+| Aufzieh-Entchen | `wind_up_duckling` | läuft dem Besitzer nach und fährt mit ihm Gondel, eins je Spieler; der nächste Klick packt es ein | 3 Uhrwerke, 4 Messingzahnräder, 2 Kupferfedern, 1 Daunenkissen, 2 gelbe Wolle |
+| Quakophon | `quackophone` | quakt für alle in 24 Blöcken, danach 8 Sekunden Pause. Fremdes stellt jeder unter [Töne](more.md#töne) leiser oder aus. Mit `upgrades` an der Upgrade-Bank, auch bei Professor Zahnrad, in drei Stufen: 5, 3, 1 Sekunden, tiefer und bis 51 Blöcke weit | 2 Uhrwerke, 4 Messingzahnräder, 2 Kupferfedern, 8 Kupferbarren |
 
 - **Benutzen:** Rechtsklick, auf Bedrock antippen. Schirm und Stiefel brauchen keinen Klick.
 - **Entchen:** ein Küken des Spiels, das auf eigenen Füßen geht; Java mit Pack 6.4.0 sieht stattdessen das Modell. Es wird nie gespeichert, ist geschützt wie die Enten und tritt auf keine Druckplatte.
@@ -251,7 +281,7 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 | `feature.duck-town`, `warp.quakenburg` | Schalter und Warp |
 | `town.build.` | Stadt, `town.build.sign-` für ihre Schilder (höchstens vier Zeilen), `TownSigns` schreibt sie beim Bauen |
 | `town.resident.`, `town.guide.` | Bewohner und Fridolin |
-| `town.cable.`, `town.times.` | Teichbahn, Bestzeiten |
+| `town.cable.`, `town.race.`, `town.times.` | Teichbahn, Teichrennen, Bestzeiten |
 | `town.mission.`, `town.goods.` | Missionen, Waren |
 | `town.workshop.`, `town.invention.` | Werkstatt, Erfindungen |
 
@@ -263,7 +293,7 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 |---|---|
 | Stadt | `town/*`, `town/build/`, `planets/SiteBuild`, `TownChecks` im Servertest |
 | Bewohner | `town/residents/`, `town/guide/`, `npc/NpcViewers.seesSkin`, `TownResidentChecks`, `ChickChecks`, `TownVisitChecks` |
-| Teichbahn und Bestzeiten | `town/cable/`, `town/times/`, `TownRefit`, `TownFixtures`, `TownCableChecks`, `TownRideChecks`, `TownRefitChecks` |
+| Teichbahn, Teichrennen und Bestzeiten | `town/cable/`, `town/pond/`, `town/times/`, `PondRaceChecks`, `TownRefit`, `TownFixtures`, `TownCableChecks`, `TownRideChecks`, `TownRefitChecks` |
 | Missionen und Waren | `town/missions/`, `town/goods/`, `missions/`, `shop/` |
 | Werkstatt und Erfindungen | `town/workshop/`, `town/inventions/`, `TownBench`, `suit/bench/`, `vehicles/VehiclePaint`, `InventionChecks`, `TownBenchChecks`, `TownWorkshopChecks` |
 | gemeinsam | `TownSetup` (je Teil eine eigene Methode), `messages.json`, `help.json` |

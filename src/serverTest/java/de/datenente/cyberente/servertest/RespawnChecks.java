@@ -24,6 +24,7 @@
 package de.datenente.cyberente.servertest;
 
 import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
+import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.modes.PlayModes;
@@ -38,6 +39,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.type.Bed;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 /** Where players wake up who died, with the lobby as home. */
@@ -45,6 +47,9 @@ final class RespawnChecks {
 
     /** In front of a capsule. */
     private static final Vector BAY = new Vector(4.5, 101, -20.5);
+
+    private static final int CHAMBER_Y = 102;
+    private static final int CHAMBER_Z = -23;
 
     private RespawnChecks() {}
 
@@ -91,6 +96,42 @@ final class RespawnChecks {
             for (BlockState block : before.reversed()) {
                 server.at(block.getLocation(), () -> block.update(true, false));
             }
+        }
+    }
+
+    /** He stands in the chamber behind glass that only he has got, and is pushed out. */
+    static void machine(SpaceServerTest server, World lobby) throws Exception {
+        try (TestPlayer player = TestPlayer.joined(server, "Phoenix")) {
+            player.teleport(lobby);
+            player.die();
+            player.act(() -> {
+                player.forgetPackets();
+                return true;
+            });
+            player.respawn();
+            eventually(() -> player.act(() -> player.player().hasPotionEffect(PotionEffectType.BLINDNESS)), "he sees");
+            player.act(() -> {
+                Location place = player.player().getLocation();
+                isTrue(place.getBlockY() == CHAMBER_Y && place.getBlockZ() == CHAMBER_Z, "he stands at " + place);
+                return true;
+            });
+            eventually(
+                    () -> player.act(() -> player.packets().anyMatch(RespawnChecks::isGlass)), "the machine is open");
+            eventually(() -> player.act(() -> player.got("ClientboundSetEntityMotionPacket")), "he stays in it");
+            player.act(() -> {
+                Block front = player.player().getLocation().getBlock().getRelative(BlockFace.SOUTH);
+                isTrue(front.getType().isAir(), "the glass is real");
+                return true;
+            });
+        }
+    }
+
+    private static boolean isGlass(Object packet) {
+        if (!packet.getClass().getSimpleName().equals("ClientboundBlockUpdatePacket")) return false;
+        try {
+            return TestPlayer.call(packet, "getBlockState").toString().contains("light_blue_stained_glass");
+        } catch (ReflectiveOperationException broken) {
+            throw new AssertionError(broken);
         }
     }
 

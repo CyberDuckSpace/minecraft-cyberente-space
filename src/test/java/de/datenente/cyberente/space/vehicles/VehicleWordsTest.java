@@ -68,7 +68,9 @@ class VehicleWordsTest {
     @Test
     void everyActionHasItsWord() {
         assertEquals(
-                List.of("beam", "rocket", "flash", "laser", "animals", "bite", "cargo", "honk", "fly", "menu"),
+                List.of(
+                        "beam", "rocket", "flash", "laser", "animals", "bite", "cargo", "up", "down", "honk", "fly",
+                        "menu"),
                 VehicleAction.words());
     }
 }

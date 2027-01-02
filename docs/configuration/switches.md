@@ -25,6 +25,7 @@
 | `missions` | `moon` | [Missionsleiter](../features/missions.md) und `/mission` | Kühe in Not, Gefangene und Gegner verschwinden. Kristalle und Erze lassen sich weiter abbauen |
 | `recipes` | – | [Zufallsrezepte](../features/worlds.md#zufallsrezepte-welt), `/game recipes` und Tilda in der Space Station. Die Welt legt ein [Admin](worlds.md#zufallsrezepte) an | überall normale Rezepte, Befehl und Tilda sind weg. Wer dort ist, kommt mit `/spawn` heraus; die Trennung bleibt |
 | `snacks` | – | [Brote und Cola](../recipes.md) an der Werkbank. Hat ein älteres CyberEnte sie noch selbst, entscheidet dessen Schalter `recipes` | keine Rezepte, vorhandene Items bleiben |
+| `floatingText` | – | [Schwebender Text](../features/more.md#schwebender-text): Rezept, aufstellen, ändern | kein Rezept, aufgestellte sind unsichtbar, bleiben aber gespeichert |
 | `scoreboard` | – | [Seitenleiste](../features/more.md#seitenleiste) und `/sidebar` | wer sie ausgeblendet hat, bei dem bleibt sie es |
 
 ## `worlds`
@@ -53,6 +54,7 @@ Gibt es schon eine andere Welt namens `earth`, `nether`, `end` oder `verdania`, 
 | `station` (`moon`) | `moon` | Mondwelten bekommen Station, Landebahn und Gang, auch nachträglich | keine neuen |
 | `stationShops` (`shops`) | `shop` | jede Station hat ihr [eigenes Angebot](shop.md), auch beim Ankauf. Gekauft wird nur bei Nova, `/shop` zeigt, was es wo gibt | Nova und `/shop` verkaufen überall alles |
 | `stationChest` (`chest`) | `storage` | Redstone-Truhen öffnen die [Stationskiste](../features/stations.md#stationskiste) | sie sind normale Kisten, offene schließen sich |
+| `trashCans` | – | [Mülleimer](../features/stations.md#mülleimer) in Hauptstationen und Space Station, auch in vorhandenen | es sind normale Kessel |
 | `bases` | – | Flügel und Startbahn für die Stationen auf Mond und Mars, auch vorhandene; [Nebenbasen und kaputte Basen](../features/stations.md#basen) in neuen Chunks | Nebenbasen behalten Schutz und Lager, ohne Warp und Missionen. Land, das jetzt erkundet wird, bekommt nie welche |
 | `duckTown` | `earth` | [Quakenburg](../features/duck-town.md) entsteht einmal nahe der Erdstation, mit `/bases quakenburg` und Warp. Missionen brauchen `missions`, der Markt und die [Erfindungen](../features/duck-town.md#erfindungen) `shop` | die Stadt bleibt geschützt, ohne Enten |
 | `safeZones` | – | in den geschützten Zonen nehmen nur [Monster Schaden](../features/stations.md#wachen) | Schaden wie überall |
@@ -101,7 +103,7 @@ stehen sie wieder da. Items bleiben, lassen sich aber weder hinstellen noch craf
 | `combatSuit` | `suitModules` | alle Anzüge werden [Kampfanzüge](../features/suit.md#kampfanzug). Braucht ein Resource Pack mit dem Kampfanzug | jedes Material wirkt voll, Verbesserungen ruhen |
 | `upgrades` | `suitModules` | [Stufen](../features/tools.md#aufrüsten) für Waffen, Mining-Geräte, Gravitationslaser und Traktorstrahl | übliche Werte, gekaufte Stufen ruhen |
 | `battery` | `suitModules` | [Akku und Abnutzung](../features/tools.md#akku-und-abnutzung) | Geräte halten unbegrenzt, Klinge und Anzug haben ihre normale Haltbarkeit |
-| `guns` | – | [Laser Gun und Lasergewehr](../features/combat.md#waffen), treffen auch Spieler, wenn PvP in der Welt an ist. Mit `gravityLaser` packt der auch Monster | sie schießen nicht, fehlen in Shop, Rezepten und Kampfmissionen |
+| `guns` | – | [Laser Gun, Laser-SMG und Lasergewehr](../features/combat.md#waffen), treffen auch Spieler, wenn PvP in der Welt an ist. Mit `gravityLaser` packt der auch Monster | sie schießen nicht, fehlen in Shop, Rezepten und Kampfmissionen |
 | `lasers` | `moon` | [Abwehr-Laser](../features/worlds.md#abwehr-laser) | schießen nicht, lassen sich abbauen |
 | `gravityLaser` | `missions` | Gravitationslaser und Missionen mit [schwerer Fracht](../features/missions.md#schwere-fracht) | Objekte verschwinden, danach liegen sie wieder am Start |
 | `combatGear` | – | [Klinge, Schild, Ration, Med-Kit](../features/combat.md#kampf-sachen); Laser gehen durch normale Schilde | Sachen aus Minecraft in Shop und Missionen. Die Klinge stößt nicht mehr, das Med-Kit heilt nicht |
@@ -131,3 +133,13 @@ stehen sie wieder da. Items bleiben, lassen sich aber weder hinstellen noch craf
 | Schalter | Braucht | An | Aus |
 |---|---|---|---|
 | `storage` (`enabled`) | – | Kisten und Endertruhen der Stationen öffnen das [Lager](../features/stations.md#lager), fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu | normale Kisten, offene Lager schließen sich, der Inhalt bleibt gespeichert |
+
+## `creative`
+
+Was im Kreativmodus nichts kostet, jeder Schalter für sich. Preise stehen trotzdem da. Was ein anderer Spieler bekommt (Auktion, Abholauftrag, Einsatz), kostet immer.
+
+| Schalter | Braucht | An | Aus |
+|---|---|---|---|
+| `freeCoins` (`coins`) | – | Shop, Flaggen-Shop, Upgrade-Bank, Lackieren und größeres Lager kosten keine Coins | sie kosten wie sonst; Nova und Iris verkaufen nichts |
+| `freeItems` (`items`) | – | Upgrade-Bank und die Erfindungen bei Zahnrad brauchen kein Material | Material wie sonst |
+| `freeMissions` (`missions`) | – | will eine Mission Items oder Material, genügt der Rechtsklick. Geliehenes und Fracht gibt man trotzdem ab | Items wie sonst |

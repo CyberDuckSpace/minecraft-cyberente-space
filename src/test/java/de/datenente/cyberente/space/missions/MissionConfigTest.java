@@ -117,6 +117,7 @@ class MissionConfigTest {
             "quakenburg_tea",
             "quakenburg_guests",
             "quakenburg_errands",
+            "quakenburg_letters",
             "quakenburg_feathers",
             "quakenburg_race",
             "quakenburg_repairs");
@@ -145,6 +146,7 @@ class MissionConfigTest {
             Map.entry("haul", HaulTask.factory(new HaulTask.Services(mock(), mock(), mock(), () -> true))),
             Map.entry("transport", TaskSettings.Factory.always(new TransportTask(mock(), mock()))),
             Map.entry("signal", TaskSettings.Factory.always(new SignalTask(mock(), mock()))),
+            Map.entry("town_letters", TaskSettings.Factory.always(task(MissionType.TRANSPORT))),
             Map.entry("town_errand", TaskSettings.Factory.always(task(MissionType.TRANSPORT))),
             Map.entry("town_search", TaskSettings.Factory.always(task(MissionType.TRANSPORT))),
             Map.entry("pond_race", TaskSettings.Factory.always(task(MissionType.TRANSPORT))),

@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.town.residents;
 
 import de.datenente.cyberente.space.npc.NpcViewers;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -62,9 +63,10 @@ final class DuckVoice {
         for (Player player : body.watchers()) {
             if (player.getLocation().distanceSquared(place) > HEARD * HEARD) continue;
             if (this.viewers.pack().test(player)) {
-                player.playSound(place, QUACK, SoundCategory.NEUTRAL, volume, pitch);
+                SoundGroup.DUCKS.play(player, place, QUACK, SoundCategory.NEUTRAL, volume, pitch);
             } else {
-                player.playSound(place, Sound.ENTITY_CHICKEN_AMBIENT, SoundCategory.NEUTRAL, volume, pitch);
+                SoundGroup.DUCKS.play(
+                        player, place, Sound.ENTITY_CHICKEN_AMBIENT, SoundCategory.NEUTRAL, volume, pitch);
             }
         }
     }

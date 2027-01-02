@@ -27,8 +27,15 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.CyberEnte;
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.preferences.SettingStore;
+import de.datenente.cyberente.space.sounds.Loudness;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.town.inventions.Invention;
 import de.datenente.cyberente.space.town.inventions.InventionItems;
+import de.datenente.cyberente.space.town.inventions.QuackophoneLevels;
+import de.datenente.cyberente.space.upgrades.Levels;
+import de.datenente.cyberente.space.upgrades.QuackPower;
 import de.datenente.cyberente.space.vehicles.CarItem;
 import de.datenente.cyberente.space.vehicles.CarModels;
 import de.datenente.cyberente.space.vehicles.CarTag;
@@ -101,6 +108,7 @@ final class InventionChecks {
         with("in a race the boots are not fast", boots::races);
         with("neither death nor quit leaves the speed on a player", boots::ends);
         this.server.check("on Bedrock the boots have the enchantment as long as they work", boots::bedrock);
+        with("a better quackophone quacks sooner again", this::quacksFaster);
         // None of these switches anything
         InventionGuardChecks guard = new InventionGuardChecks(this.server);
         InventionChecks beside = new InventionChecks(this.server, 1);
@@ -109,6 +117,7 @@ final class InventionChecks {
                     with("a duckling follows its owner, only one and only while he is there", this::follows);
                     with("a duckling gives no invisible player away", this::hides);
                     with("the quackophone quacks for everybody near, with a pause", this::quacks);
+                    with("pond biscuits can be eaten, also those from before", this::eats);
                     with("no invention is used up on the crafting table", guard::crafts);
                     with("the anvil takes no invention, but repairs the boots", guard::forges);
                     with("the grindstone takes no invention", guard::grinds);
@@ -293,9 +302,12 @@ final class InventionChecks {
         return player.act(() -> chicks(player).size());
     }
 
-    /** Clicks can only follow each other after a short pause. */
+    /** Clicks can only follow each other after a short pause, which is longer on a slow server. */
     private void wind(TestPlayer player) throws Exception {
-        Thread.sleep(1200);
+        eventually(
+                () -> player.act(() -> !player.player()
+                        .hasCooldown(player.player().getInventory().getItemInMainHand())),
+                "the pause does not end");
         player.act(() -> use(player));
     }
 
@@ -352,6 +364,48 @@ final class InventionChecks {
     }
 
     /** Without the pack it is the chicken of the game. */
+    /** The bench itself is checked with the other devices. */
+    private void quacksFaster(TestPlayer player, Location place) throws Exception {
+        QuackophoneLevels levels = new QuackophoneLevels(this.server.texts());
+        this.server.space("enable suit");
+        this.server.space("enable suit_modules");
+        this.server.space("enable upgrades");
+        try {
+            int pause = player.act(() -> {
+                ItemStack item = levels.withLevels(
+                        BatteryChecks.give(Invention.QUACKOPHONE.id()),
+                        Levels.NONE.with(QuackPower.DEVICE.values().getFirst(), 3));
+                isTrue(!levels.levels(item.clone()).isNone(), "the level is not saved");
+                player.player().getInventory().setItemInMainHand(item);
+                use(player);
+                return player.player().getCooldown(item);
+            });
+            isTrue(pause == 20, "the pause is " + pause + " ticks");
+        } finally {
+            this.server.space("disable upgrades");
+            this.server.space("disable suit_modules");
+            this.server.space("disable suit");
+        }
+    }
+
+    private void eats(TestPlayer player, Location place) throws Exception {
+        ItemStack old = BatteryChecks.give("pond_biscuits");
+        old.resetData(DataComponentTypes.FOOD);
+        old.resetData(DataComponentTypes.CONSUMABLE);
+        player.act(() -> {
+            player.player().setFoodLevel(10);
+            player.player().getInventory().setItemInMainHand(old.asQuantity(3));
+            use(player);
+            player.player().startUsingItem(EquipmentSlot.HAND);
+            return true;
+        });
+        eventually(
+                () -> player.act(
+                        () -> player.player().getInventory().getItemInMainHand().getAmount() == 2
+                                && player.player().getFoodLevel() == 12),
+                "not eaten");
+    }
+
     private long quacks(TestPlayer player) throws Exception {
         return player.act(() -> player.sounds().stream()
                 .filter(sound -> sound.contains("entity.chicken.ambient"))
@@ -370,6 +424,7 @@ final class InventionChecks {
             });
             isTrue(quacks(player) == 1, "he hears " + quacks(player));
             isTrue(quacks(other) == 1, "the other one hears " + quacks(other));
+            quiet(player, other);
             toggleVanish(player);
             player.act(() -> {
                 player.player().setCooldown(player.player().getInventory().getItemInMainHand(), 0);
@@ -378,6 +433,25 @@ final class InventionChecks {
             isTrue(quacks(player) == 2, "invisible he does not hear himself");
             isTrue(quacks(other) == 1, "it gives him away");
             toggleVanish(player);
+        }
+    }
+
+    /** The other one does not want to hear it, and then only a little. */
+    private void quiet(TestPlayer player, TestPlayer other) throws Exception {
+        SettingStore store = JavaPlugin.getPlugin(CyberEnteCore.class).getSettingStore();
+        for (Loudness wanted : List.of(Loudness.OFF, Loudness.QUIET)) {
+            other.act(() -> {
+                store.choose(other.player(), SoundGroup.QUACKS.setting(), wanted);
+                other.forgetPackets();
+                return true;
+            });
+            player.act(() -> {
+                player.player().setCooldown(player.player().getInventory().getItemInMainHand(), 0);
+                player.forgetPackets();
+                return use(player);
+            });
+            isTrue(quacks(player) == 1, "the player does not hear himself");
+            isTrue(quacks(other) == (wanted == Loudness.OFF ? 0 : 1), wanted + ": hears " + quacks(other));
         }
     }
     // endregion

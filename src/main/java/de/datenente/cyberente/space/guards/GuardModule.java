@@ -50,7 +50,8 @@ public final class GuardModule {
             Features features,
             StationZone zone,
             HitRules rules,
-            LaserBolts bolts) {
+            LaserBolts bolts,
+            GuardBodies bodies) {
         this.guards = new Guards(new Guards.Services(
                 scheduler,
                 messages,
@@ -58,7 +59,8 @@ public final class GuardModule {
                 bolts,
                 block -> stationAt(zone, block),
                 GuardPatrol::isWatched,
-                features.when(Feature.GUARDS)));
+                features.when(Feature.GUARDS),
+                figure -> bodies.wear(figure, GuardModel.STATION)));
         PluginManager events = plugin.getServer().getPluginManager();
         events.registerEvents(new GuardListener(this.guards), plugin);
         events.registerEvents(

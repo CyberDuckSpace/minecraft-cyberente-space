@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -264,7 +265,8 @@ public final class MissionOverview {
         Component why = this.messages.text(reason.textKey());
         this.messages.send(player, "mission.fail.failed", mission.name(), why);
         player.showTitle(Title.title(this.messages.text("mission.fail.title"), why));
-        player.playSound(player.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, SoundCategory.NEUTRAL, 1f, 0.7f);
+        SoundGroup.MISSIONS.play(
+                player, player.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, SoundCategory.NEUTRAL, 1f, 0.7f);
         tellNext(player);
     }
 

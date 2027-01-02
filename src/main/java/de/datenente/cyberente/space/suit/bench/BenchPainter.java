@@ -37,6 +37,7 @@ import de.datenente.cyberente.space.suit.modules.ModuleSet;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
 import de.datenente.cyberente.space.upgrades.Price;
 import de.datenente.cyberente.space.upgrades.Upgrade;
+import de.datenente.cyberente.updater.Version;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.ArrayList;
@@ -68,6 +69,7 @@ final class BenchPainter {
     private final BenchRepairs repairs;
     private final ModuleItems modules;
     private final Predicate<Player> hasPack;
+    private final Predicate<Version> isInPack;
 
     BenchPainter(
             Messages messages,
@@ -75,13 +77,15 @@ final class BenchPainter {
             BenchCounter counter,
             BenchRepairs repairs,
             ModuleItems modules,
-            Predicate<Player> hasPack) {
+            Predicate<Player> hasPack,
+            Predicate<Version> isInPack) {
         this.messages = messages;
         this.workshop = workshop;
         this.counter = counter;
         this.repairs = repairs;
         this.modules = modules;
         this.hasPack = hasPack;
+        this.isInPack = isInPack;
     }
 
     // region Pictures of Core
@@ -224,7 +228,9 @@ final class BenchPainter {
         Component text = size < slots
                 ? this.messages.text("suit.window.put-in")
                 : this.messages.text("suit.window.no-slot", size, slots);
-        ItemStack picture = empty(player, "suit_module_" + module.id(), module.icon());
+        boolean isDrawn = module.since().map(this.isInPack::test).orElse(true);
+        ItemStack picture =
+                isDrawn ? empty(player, "suit_module_" + module.id(), module.icon()) : ItemStack.of(module.icon());
         return new Cell(named(picture, this.messages.text(module.nameKey()), List.of(text)), null);
     }
 

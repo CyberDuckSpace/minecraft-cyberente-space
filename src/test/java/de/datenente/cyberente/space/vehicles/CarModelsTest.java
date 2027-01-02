@@ -37,6 +37,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.Vector2f;
@@ -83,6 +84,16 @@ class CarModelsTest {
         assertEquals("sports", MODELS.get("SPORTS").orElseThrow().id());
     }
 
+    /** No item, no recipe and no place in the shop: {@link CarModels#ids} is what they ask. */
+    @Test
+    void theDuckBoatIsOnlyLent() {
+        CarModel duck = MODELS.get("duckboat").orElseThrow();
+        assertTrue(duck.isOfTown() && duck.isBoat());
+        assertEquals(Feature.DUCK_TOWN, duck.feature());
+        assertFalse(MODELS.ids().contains(duck.id()));
+        assertEquals(1, duck.places());
+    }
+
     @Test
     void everyModelHasLightsAndOnlyCarsHaveWheels() {
         for (String id : MODELS.ids()) {
@@ -96,7 +107,8 @@ class CarModelsTest {
 
     @Test
     void noSolidBoxInAHeadAndModelsFitTheResourcePack() {
-        for (String id : MODELS.ids()) {
+        for (String id :
+                Stream.concat(MODELS.ids().stream(), Stream.of("duckboat")).toList()) {
             CarModel model = MODELS.get(id).orElseThrow();
             List<Vector2f> places = new ArrayList<>(model.passengers());
             places.add(model.driver());

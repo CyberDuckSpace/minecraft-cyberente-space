@@ -155,7 +155,17 @@ public enum Feature implements Switch<Feature> {
     /** Boxes with a content of their own that ships carry, instead of loading crates and loose items in the hold. */
     CARGO_BOXES("feature.cargo-boxes", STORAGE),
     /** A warp to every world, by its name. */
-    WORLD_WARPS("feature.world-warps", null);
+    WORLD_WARPS("feature.world-warps", null),
+    /** In creative mode what the server sells costs no coins, see {@link CreativeFree}. */
+    FREE_COINS("feature.free-coins", null),
+    /** In creative mode building, upgrading and repairing needs no material. */
+    FREE_ITEMS("feature.free-items", null),
+    /** In creative mode a mission that wants items goes on without them. */
+    FREE_MISSIONS("feature.free-missions", null),
+    /** In every main station and in the space station stands one. */
+    TRASH_CANS("feature.trash-cans", null),
+    /** An item players put up, with a text of their own. */
+    FLOATING_TEXT("feature.floating-text", null);
 
     private final String id;
 
@@ -238,11 +248,22 @@ public enum Feature implements Switch<Feature> {
                             CHICKEN_REWARD,
                             RECIPES,
                             SNACKS,
+                            FLOATING_TEXT,
                             FLAGS,
                             FLAG_WIND -> "features.group.items";
-                    case FLAG_SHOP, SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, STATION_CHEST, AUCTION ->
-                        "features.group.economy";
-                    case SPACE_STATION,
+                    case FLAG_SHOP,
+                            SHOP,
+                            SELLING,
+                            STATION_SHOPS,
+                            OWN_GEAR,
+                            STORAGE,
+                            STATION_CHEST,
+                            AUCTION,
+                            FREE_COINS,
+                            FREE_ITEMS,
+                            FREE_MISSIONS -> "features.group.economy";
+                    case TRASH_CANS,
+                            SPACE_STATION,
                             SPACE_STATION_HOME,
                             TUTORIAL,
                             LUCKY_ISLANDS,

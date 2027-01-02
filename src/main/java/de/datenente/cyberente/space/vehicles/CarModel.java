@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.updater.Version;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -54,6 +55,8 @@ import org.jspecify.annotations.Nullable;
  * @param parts the boxes of the model
  * @param ingredient what the recipe of this car needs
  * @param turret of an armoured car; null for all others
+ * @param isOfTown whether it belongs to a town: there it is lent, and nobody can get one
+ * @param since the first resource pack that has it; null if every one does
  */
 public record CarModel(
         String id,
@@ -62,7 +65,9 @@ public record CarModel(
         List<Vector2f> passengers,
         List<Part> parts,
         Material ingredient,
-        @Nullable Turret turret) {
+        @Nullable Turret turret,
+        boolean isOfTown,
+        @Nullable Version since) {
 
     /** The model of the cars up to 3.9.3 and of players who never chose one. */
     public static final String DEFAULT_ID = "classic";
@@ -110,6 +115,7 @@ public record CarModel(
 
     /** What has to be on for it. */
     Feature feature() {
+        if (this.isOfTown) return Feature.DUCK_TOWN;
         if (isBoat()) return Feature.BOATS;
         return isArmored() ? Feature.ARMORED_CAR : Feature.CARS;
     }
@@ -171,6 +177,7 @@ public record CarModel(
         WHITE(Material.WHITE_CONCRETE, false),
         /** The inside of the mouth. */
         MOUTH(Material.RED_CONCRETE, false),
+        BEAK(Material.ORANGE_CONCRETE, false),
         HEADLIGHT(Material.SEA_LANTERN, true),
         TAILLIGHT(Material.REDSTONE_BLOCK, true);
 

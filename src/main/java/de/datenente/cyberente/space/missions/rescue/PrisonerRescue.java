@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.combat.Squad;
 import de.datenente.cyberente.space.missions.site.Site;
 import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -62,6 +63,7 @@ public final class PrisonerRescue extends CampRescue {
 
     @Override
     void thank(Player player) {
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_CELEBRATE, SoundCategory.NEUTRAL, 1f, 1f);
+        SoundGroup.MISSIONS.play(
+                player, player.getLocation(), Sound.ENTITY_VILLAGER_CELEBRATE, SoundCategory.NEUTRAL, 1f, 1f);
     }
 }

@@ -11,6 +11,8 @@ An der Werkbank, auch im Rezeptbuch. Admins bekommen die Items mit [`/give`](com
 <img src="images/recipes/bire_bread.svg" alt="Rezept: bire bread" width="420">
 <img src="images/recipes/cola_potion.svg" alt="Rezept: cola potion" width="420">
 
+**Schwebender Text:** Feder über einem Eichenschild, Schalter `floatingText`.
+
 **UFO:** Schalter `ufo`.
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
@@ -42,8 +44,9 @@ Vier auf einmal, Schalter `rockets`.
 <img src="images/recipes/space_ration.svg" alt="Rezept: Weltraum-Ration" width="420">
 <img src="images/recipes/med_kit.svg" alt="Rezept: Med-Kit" width="420">
 
-**Lasergewehr:** Schalter `guns`.
+**Waffen:** Schalter `guns`.
 
+<img src="images/recipes/laser_smg.svg" alt="Rezept: Laser-SMG" width="420">
 <img src="images/recipes/laser_rifle.svg" alt="Rezept: Lasergewehr" width="420">
 
 **Mining:** Schalter `miningTools`.

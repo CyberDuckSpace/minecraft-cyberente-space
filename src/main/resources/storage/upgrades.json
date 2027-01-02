@@ -29,6 +29,33 @@
       { "pauseTicks": 10, "coins": 900, "crystals": 16, "ore": 18 }
     ]
   },
+  "laser_smg": {
+    "damage": [
+      { "damage": 1.8, "coins": 60, "crystals": 2 },
+      { "damage": 2.1, "coins": 150, "crystals": 4 },
+      { "damage": 2.3, "coins": 350, "crystals": 12, "ore": 10 },
+      { "damage": 2.6, "coins": 600, "crystals": 14, "ore": 14 },
+      { "damage": 2.8, "coins": 900, "crystals": 16, "ore": 18 },
+      { "damage": 3, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 },
+      { "damage": 3.3, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 },
+      { "damage": 3.5, "coins": 2400, "crystals": 28, "ore": 34, "resin": 18 },
+      { "damage": 3.8, "coins": 3100, "crystals": 32, "ore": 40, "resin": 24 },
+      { "damage": 4, "coins": 4000, "crystals": 36, "ore": 46, "resin": 30 }
+    ],
+    "range": [
+      { "range": 27, "coins": 60, "crystals": 2 },
+      { "range": 30, "coins": 150, "crystals": 4 },
+      { "range": 33, "coins": 350, "crystals": 12, "ore": 10 },
+      { "range": 37, "coins": 600, "crystals": 14, "ore": 14 },
+      { "range": 40, "coins": 900, "crystals": 16, "ore": 18 },
+      { "range": 44, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 },
+      { "range": 48, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
+    ],
+    "pause": [
+      { "pauseTicks": 3, "coins": 350, "crystals": 12, "ore": 10 },
+      { "pauseTicks": 2, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 }
+    ]
+  },
   "laser_rifle": {
     "damage": [
       { "damage": 15.6, "coins": 60, "crystals": 2 },
@@ -183,6 +210,13 @@
       { "moreDamage": 8, "coins": 2400, "crystals": 28, "ore": 34, "resin": 18 },
       { "moreDamage": 9, "coins": 3100, "crystals": 32, "ore": 40, "resin": 24 },
       { "moreDamage": 10, "coins": 4000, "crystals": 36, "ore": 46, "resin": 30 }
+    ]
+  },
+  "quackophone": {
+    "quack": [
+      { "pauseSeconds": 5, "volume": 2, "pitch": 0.85, "coins": 40, "crystals": 1 },
+      { "pauseSeconds": 3, "volume": 2.6, "pitch": 0.7, "coins": 80, "crystals": 2 },
+      { "pauseSeconds": 1, "volume": 3.2, "pitch": 0.55, "coins": 160, "crystals": 4 }
     ]
   }
 }

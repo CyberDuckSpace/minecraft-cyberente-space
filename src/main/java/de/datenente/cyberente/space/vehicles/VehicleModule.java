@@ -33,6 +33,7 @@ import de.datenente.cyberente.platform.BedrockPacks;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
+import de.datenente.cyberente.settings.PlayerSetting;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RocketItem;
 import de.datenente.cyberente.space.combat.Rockets;
@@ -56,6 +57,7 @@ import de.datenente.cyberente.space.upgrades.BeamBoost;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
 import de.datenente.cyberente.travel.TravelFade;
+import de.datenente.cyberente.updater.Version;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -82,6 +84,7 @@ public final class VehicleModule {
      * What every part of the plugin needs.
      *
      * @param runways where the runway of a world is
+     * @param isInPack whether the pack of the server is at least this version
      */
     public record Services(
             JavaPlugin plugin,
@@ -95,9 +98,10 @@ public final class VehicleModule {
             Function<World, Optional<Runway>> runways,
             Function<World, List<Location>> pads,
             TravelFade fade,
-            SpaceConfig config) {}
+            SpaceConfig config,
+            Predicate<Version> isInPack) {}
 
-    /** Everything in {@code vehicle-models.json}. */
+    /** Everything in {@code vehicle-models.json} that somebody can have. */
     private static final List<Feature> CAR_KINDS = List.of(Feature.CARS, Feature.ARMORED_CAR, Feature.BOATS);
 
     private final Services services;
@@ -120,6 +124,7 @@ public final class VehicleModule {
     private final DriverControls controls;
     private final ControlStyle style;
     private final ControlMenu controlMenu;
+    private final PlayerSetting engineSounds;
 
     /**
      * @param station where the ships land on the moon as long as it has no landing pad
@@ -139,7 +144,8 @@ public final class VehicleModule {
         this.services = services;
         this.beamLevels = beamLevels;
         CyberEnteCore core = services.core();
-        this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
+        this.viewers =
+                new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack, services.isInPack());
         this.owners = new Owners(
                 new OwnerRules(
                         Duration.ofMinutes(services.config().getVehicleUnusedMinutes()),
@@ -180,12 +186,9 @@ public final class VehicleModule {
         for (ControlGroup group : ControlGroup.values()) {
             core.getMenuAreas().addSetting(this.style.area(), this.controlMenu.setting(group, this::isOn));
         }
-        core.getMenuAreas()
-                .addSetting(
-                        this.style.area(),
-                        EngineSpeaker.setting(core.getPlayerSettings(), services.messages())
-                                .onlyFor(player ->
-                                        Stream.of(ControlGroup.values()).anyMatch(this::isOn)));
+        this.engineSounds = EngineSpeaker.setting(core.getPlayerSettings(), services.messages())
+                .onlyFor(player -> Stream.of(ControlGroup.values()).anyMatch(this::isOn));
+        core.getMenuAreas().addSetting(this.style.area(), this.engineSounds);
         VehicleConfig config = config();
         ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
         LaserBolts bolts = new LaserBolts(services.plugin(), services.scheduler(), core.getBedrockPacks());
@@ -315,9 +318,14 @@ public final class VehicleModule {
                         features.when(kind)));
             }
         }
-        CarFleet fleet =
-                new CarFleet(car, item, () -> features.isOn(Feature.CARS) || features.isOn(Feature.BOATS), allowed);
-        open(fleet, CAR_KINDS.toArray(Feature[]::new));
+        CarFleet fleet = new CarFleet(
+                car,
+                item,
+                () -> Stream.of(Feature.CARS, Feature.BOATS, Feature.DUCK_TOWN).anyMatch(features::isOn),
+                allowed);
+        open(
+                fleet,
+                Stream.concat(CAR_KINDS.stream(), Stream.of(Feature.DUCK_TOWN)).toArray(Feature[]::new));
         features.onChange(Feature.BEDROCK_CARS, on -> showAgain());
         // Geyser knows its entities only when it has started, and that is after the worlds
         this.services.scheduler().runGlobalLater(this::findBedrockEntities, 1L);
@@ -403,6 +411,7 @@ public final class VehicleModule {
                 new RescueShips(),
                 new AnimalItems(this.services.messages(), this.services.plugin().getLogger()),
                 config.getMaxAnimalsInUfo(),
+                config.isBeamMovingPlayers(),
                 car.parking(),
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,
@@ -516,7 +525,7 @@ public final class VehicleModule {
     }
     // endregion
 
-    /** Cars for the races. */
+    /** Cars for the races, and the boats of the towns. */
     public LentCars lentCars() {
         return this.lentCars;
     }
@@ -525,6 +534,11 @@ public final class VehicleModule {
     public VehiclePaint paint() {
         return new VehiclePaint(
                 this.services.messages(), this.carItem, this.ships.items(), this.services.features()::isOn);
+    }
+
+    /** Whether somebody hears the engines; also part of the other sounds. */
+    public PlayerSetting engineSounds() {
+        return this.engineSounds;
     }
 
     /** {@code /vehicle}. */

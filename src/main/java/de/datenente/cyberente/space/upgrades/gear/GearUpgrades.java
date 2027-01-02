@@ -31,8 +31,10 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.guns.LaserGun;
 import de.datenente.cyberente.space.guns.LaserRifle;
+import de.datenente.cyberente.space.guns.LaserSmg;
 import de.datenente.cyberente.space.mining.MiningDrill;
 import de.datenente.cyberente.space.mining.MiningLaser;
+import de.datenente.cyberente.space.town.inventions.QuackophoneLevels;
 import de.datenente.cyberente.space.upgrades.BeamBoost;
 import de.datenente.cyberente.space.upgrades.BladePower;
 import de.datenente.cyberente.space.upgrades.Device;
@@ -41,7 +43,9 @@ import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import de.datenente.cyberente.space.upgrades.LeveledItem;
 import de.datenente.cyberente.space.upgrades.MiningPower;
+import de.datenente.cyberente.space.upgrades.QuackPower;
 import de.datenente.cyberente.space.upgrades.RiflePower;
+import de.datenente.cyberente.space.upgrades.SmgPower;
 import de.datenente.cyberente.space.upgrades.Strength;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.upgrades.Upgradable;
@@ -60,12 +64,14 @@ public final class GearUpgrades {
     private final Features features;
     private final UpgradeConfig config;
     private final Track<GunPower> laserGun;
+    private final Track<GunPower> laserSmg;
     private final Track<GunPower> laserRifle;
     private final Track<GravityPower> gravityLaser;
     private final Track<BeamBoost> tractorBeam;
     private final Track<MiningPower> miningDrill;
     private final Track<MiningPower> miningLaser;
     private final Track<BladePower> energyBlade;
+    private final Track<QuackPower> quackophone;
     private final CombatConfig combat;
 
     /** @param combat how strong the energy blade is without levels */
@@ -74,12 +80,14 @@ public final class GearUpgrades {
         this.features = features;
         this.config = UpgradeConfig.load(dataDirectory, logger);
         this.laserGun = track(GunPower.DEVICE, GunPower::of);
+        this.laserSmg = track(SmgPower.DEVICE, SmgPower::of);
         this.laserRifle = track(RiflePower.DEVICE, RiflePower::of);
         this.gravityLaser = track(GravityPower.DEVICE, GravityPower::of);
         this.tractorBeam = track(BeamBoost.DEVICE, BeamBoost::of);
         this.miningDrill = track(MiningPower.DRILL, MiningPower::of);
         this.miningLaser = track(MiningPower.LASER, MiningPower::of);
         this.energyBlade = track(BladePower.DEVICE, BladePower::of);
+        this.quackophone = track(QuackPower.DEVICE, QuackPower::of);
         this.combat = combat;
     }
 
@@ -89,6 +97,10 @@ public final class GearUpgrades {
 
     public Track<GunPower> laserGun() {
         return this.laserGun;
+    }
+
+    public Track<GunPower> laserSmg() {
+        return this.laserSmg;
     }
 
     public Track<GunPower> laserRifle() {
@@ -111,10 +123,15 @@ public final class GearUpgrades {
         return this.miningLaser;
     }
 
+    public Track<QuackPower> quackophone() {
+        return this.quackophone;
+    }
+
     /** For the bench. Ships look themselves which of them have a beam at the moment. */
     public List<Upgradable> upgradables() {
         return List.of(
                 upgrades(new LaserGun(this.messages), this.laserGun, this.features.when(Feature.GUNS)),
+                upgrades(new LaserSmg(this.messages), this.laserSmg, this.features.when(Feature.GUNS)),
                 upgrades(new LaserRifle(this.messages), this.laserRifle, this.features.when(Feature.GUNS)),
                 upgrades(
                         new EnergyBlade(this.messages, this.combat, this.energyBlade),
@@ -123,7 +140,9 @@ public final class GearUpgrades {
                 upgrades(new GravityLaser(this.messages), this.gravityLaser, this.features.when(Feature.GRAVITY_LASER)),
                 upgrades(new ShipItems(this.messages, this.features::isOn), this.tractorBeam, () -> true),
                 upgrades(new MiningDrill(this.messages), this.miningDrill, this.features.when(Feature.MINING_TOOLS)),
-                upgrades(new MiningLaser(this.messages), this.miningLaser, this.features.when(Feature.MINING_TOOLS)));
+                upgrades(new MiningLaser(this.messages), this.miningLaser, this.features.when(Feature.MINING_TOOLS)),
+                upgrades(
+                        new QuackophoneLevels(this.messages), this.quackophone, this.features.when(Feature.DUCK_TOWN)));
     }
 
     private Upgradable upgrades(LeveledItem items, Track<?> track, BooleanSupplier usable) {

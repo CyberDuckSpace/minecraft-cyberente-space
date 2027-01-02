@@ -30,6 +30,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.menus.Windows;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.ChestClicks;
 import de.datenente.cyberente.space.storage.StationBases;
@@ -48,7 +49,12 @@ public final class StationChestModule {
 
     /** What it needs of the plugins. */
     public record Services(
-            JavaPlugin plugin, CyberEnteCore core, TaskScheduler scheduler, Messages messages, StationBases bases) {}
+            JavaPlugin plugin,
+            CyberEnteCore core,
+            TaskScheduler scheduler,
+            Messages messages,
+            StationBases bases,
+            PackPictures pictures) {}
 
     private final ChestDesk desk;
 
@@ -64,9 +70,9 @@ public final class StationChestModule {
         this.desk.start();
         new ChestRefunds(services.plugin().getLogger(), storage.connection(), storage.server(), cashier)
                 .start(scheduler);
-        new ChestLabels(scheduler, messages, services.bases(), enabled).start();
         Menus menus = SpaceMenus.trade(services.core(), messages);
-        ChestMenu menu = new ChestMenu(messages, menus, new Windows(scheduler, messages, menus), database, this.desk);
+        ChestMenu menu = new ChestMenu(
+                messages, menus, new Windows(scheduler, messages, menus), database, this.desk, services.pictures());
         ChestClicks clicks = new ChestClicks(messages, services.bases());
         services.plugin()
                 .getServer()

@@ -271,7 +271,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
      */
     @Override
     public void showTo(Player viewer) {
-        if (!this.removed) this.body.showTo(viewer, this.services.viewers().viewOf(viewer));
+        if (!this.removed) this.body.showTo(viewer, this.services.viewers().viewOf(viewer, this.data.model()));
     }
 
     /** A player hits the car; true if it falls apart now. */

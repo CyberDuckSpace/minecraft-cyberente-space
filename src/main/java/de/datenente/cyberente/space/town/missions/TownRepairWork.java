@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.town.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.MissionStage;
@@ -58,11 +59,13 @@ final class TownRepairWork implements FieldWork, Listener {
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final Missions missions;
+    private final CreativeFree free;
 
-    TownRepairWork(TaskScheduler scheduler, Messages messages, Missions missions) {
+    TownRepairWork(TaskScheduler scheduler, Messages messages, Missions missions, CreativeFree free) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.missions = missions;
+        this.free = free;
     }
 
     @Override
@@ -102,7 +105,7 @@ final class TownRepairWork implements FieldWork, Listener {
 
     private void repair(Player player, TownRepairTask task, Assignment assignment, Location place) {
         PlayerInventory inventory = player.getInventory();
-        List<MissionStage.Reward> material = task.material();
+        List<MissionStage.Reward> material = this.free.missions(player) ? List.of() : task.material();
         for (MissionStage.Reward kind : material) {
             int missing = kind.amount() - kind.item().count(inventory);
             if (missing <= 0) continue;

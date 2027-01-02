@@ -25,6 +25,9 @@ package de.datenente.cyberente.space.town.inventions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.npc.NpcViewers;
+import de.datenente.cyberente.space.sounds.SoundGroup;
+import de.datenente.cyberente.space.upgrades.QuackPower;
+import de.datenente.cyberente.space.upgrades.Track;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -36,47 +39,62 @@ import org.bukkit.inventory.ItemStack;
 /** Quacks for everybody around, with a pause in between. Of somebody invisible only they themselves hear it. */
 final class Quackophone {
 
-    /** In blocks. */
+    /** In blocks, at least. */
     static final double HEARD = 24;
+
+    /** In blocks, for each volume of one. */
+    private static final double HEARD_PER_VOLUME = 16;
 
     private static final int TICKS = 20;
     private static final String VOICE = "cyberente:duck.quack";
-    private static final float VOLUME = 1.4f;
 
     private final Messages messages;
     private final InventionRules rules;
     private final NpcViewers viewers;
+    private final Track<QuackPower> power;
 
-    Quackophone(Messages messages, InventionRules rules, NpcViewers viewers) {
+    Quackophone(Messages messages, InventionRules rules, NpcViewers viewers, Track<QuackPower> power) {
         this.messages = messages;
         this.rules = rules;
         this.viewers = viewers;
+        this.power = power;
     }
 
     /** On the player's thread. */
     void use(Player player, ItemStack item) {
         if (player.hasCooldown(item)) return;
-        player.setCooldown(item, InventionItems.QUACK_PAUSE_SECONDS * TICKS);
+        QuackPower strength = this.power.at(QuackophoneLevels.of(item));
+        player.setCooldown(item, strength.pauseSeconds() * TICKS);
         if (!this.rules.work(player)) {
             player.sendActionBar(this.messages.text("town.invention.not-here"));
             return;
         }
         Location place = player.getEyeLocation();
-        float pitch = ThreadLocalRandom.current().nextFloat(0.7f, 1.3f);
-        quack(player, place, pitch);
+        Quack quack = new Quack(
+                place,
+                (float) strength.volume(),
+                (float) strength.pitch() * ThreadLocalRandom.current().nextFloat(0.7f, 1.3f));
+        play(player, quack, true);
         if (this.rules.isHidden(player)) return;
-        for (Player other : place.getNearbyPlayers(HEARD)) {
+        double heard = Math.max(HEARD, strength.volume() * HEARD_PER_VOLUME);
+        for (Player other : place.getNearbyPlayers(heard)) {
             if (!other.equals(player) && Bukkit.isOwnedByCurrentRegion(other) && other.canSee(player)) {
-                quack(other, place, pitch);
+                play(other, quack, false);
             }
         }
     }
 
-    private void quack(Player hearer, Location place, float pitch) {
-        if (this.viewers.pack().test(hearer)) {
-            hearer.playSound(place, VOICE, SoundCategory.PLAYERS, VOLUME, pitch);
+    private record Quack(Location place, float volume, float pitch) {}
+
+    /** How loud somebody else is, everybody chooses himself. */
+    private void play(Player hearer, Quack quack, boolean isOwn) {
+        boolean hasPack = this.viewers.pack().test(hearer);
+        float volume = isOwn ? quack.volume() : SoundGroup.QUACKS.volume(hearer, quack.volume());
+        if (volume == 0) return;
+        if (hasPack) {
+            hearer.playSound(quack.place(), VOICE, SoundCategory.PLAYERS, volume, quack.pitch());
         } else {
-            hearer.playSound(place, Sound.ENTITY_CHICKEN_AMBIENT, SoundCategory.PLAYERS, VOLUME, pitch);
+            hearer.playSound(quack.place(), Sound.ENTITY_CHICKEN_AMBIENT, SoundCategory.PLAYERS, volume, quack.pitch());
         }
     }
 }

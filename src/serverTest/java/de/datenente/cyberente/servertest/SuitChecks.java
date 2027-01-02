@@ -83,7 +83,6 @@ final class SuitChecks {
     private static final NamespacedKey MODULES = new NamespacedKey("cyberente", "suit_modules");
     private static final NamespacedKey BENCH = new NamespacedKey("cyberente", "station_bench");
     private static final NamespacedKey BENCH_LOOK = new NamespacedKey("cyberente", "station_bench_look");
-    private static final NamespacedKey BENCH_SIGN = new NamespacedKey("cyberente", "station_bench_sign");
 
     private final SpaceServerTest server;
 
@@ -409,7 +408,7 @@ final class SuitChecks {
                 .flatMap(item -> ModuleItems.kindOf(item).stream())
                 .distinct()
                 .count();
-        isTrue(modules == 33, modules + " modules");
+        isTrue(modules == 36, modules + " modules");
         ItemStack bench = items().create("suit_bench").orElseThrow();
         isTrue(all.contains(bench), "no bench");
         BlockDataMeta meta = (BlockDataMeta) bench.getItemMeta();
@@ -455,24 +454,22 @@ final class SuitChecks {
             eventually(() -> skin(world, "landing_pad", -3, 27).equals(look), "still the normal one");
             bench(mars, "landing_pad", -3, 27);
         });
-        this.server.check("the sign of an old suit bench gets the new name", () -> {
+        this.server.check("an old suit bench gets the floating text instead of its sign", () -> {
             World world = world(moon);
             Block above = place(world, "moon_station", 31, 7).getRelative(0, 1, 0);
+            SpaceServerTest.load(this.server, above.getLocation(), true);
             this.server.at(above.getLocation(), () -> {
+                above.setType(Material.OAK_SIGN);
                 Sign sign = (Sign) above.getState();
                 sign.getSide(Side.FRONT).line(1, Component.text("Anzugbank"));
                 return sign.update(true, false);
             });
-            this.server.onServer(() -> {
-                world.getPersistentDataContainer().remove(BENCH_SIGN);
-                return true;
-            });
-            this.server.space("disable " + Feature.SUIT_MODULES.word());
-            this.server.space("enable " + Feature.SUIT_MODULES.word());
             eventually(
-                    () -> this.server.onServer(
-                            () -> world.getPersistentDataContainer().has(BENCH_SIGN)),
-                    "the sign was not looked at");
+                    () -> this.server.at(
+                            above.getLocation(), () -> above.getType().isAir()),
+                    "the sign stays");
+            eventually(() -> SpaceServerTest.labels(this.server, above.getLocation(), "Upgrade-Bank") == 1, "no text");
+            SpaceServerTest.load(this.server, above.getLocation(), false);
             bench(moon, "moon_station", 31, 7);
         });
         this.server.check("a suit bench is built only once", () -> {
@@ -549,10 +546,7 @@ final class SuitChecks {
         this.server.at(bench.getLocation(), () -> {
             isTrue(bench.getType() == Material.BROWN_MUSHROOM_BLOCK, name + ": the bench is " + bench.getType());
             isTrue(BenchBlock.isBench(bench), "looks like a mushroom");
-            Sign sign = (Sign) bench.getRelative(0, 1, 0).getState();
-            String text = PlainTextComponentSerializer.plainText()
-                    .serialize(sign.getSide(Side.FRONT).line(1));
-            isTrue(text.equals("Upgrade-Bank") && sign.isWaxed(), "the sign says " + text);
+            isTrue(bench.getRelative(0, 1, 0).getType().isAir(), "no room for the text");
             return true;
         });
     }

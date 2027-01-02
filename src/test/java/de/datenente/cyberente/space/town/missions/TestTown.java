@@ -61,10 +61,15 @@ final class TestTown {
                     spot("hide_1", Kind.HIDE, 20, 20),
                     spot("hide_2", Kind.HIDE, -20, 20),
                     spot("hide_3", Kind.HIDE, 20, -20),
+                    spot("letter_box_1", Kind.LETTER_BOX, 8, 12),
+                    spot("letter_box_2", Kind.LETTER_BOX, -8, 12),
+                    spot("letter_box_3", Kind.LETTER_BOX, 8, -12),
                     spot("buoy_1", Kind.BUOY, 5, -2),
                     spot("buoy_2", Kind.BUOY, 5, 2),
                     spot("buoy_3", Kind.BUOY, -5, -2),
-                    spot("buoy_4", Kind.BUOY, -5, 2)),
+                    spot("buoy_4", Kind.BUOY, -5, 2),
+                    spot("buoy_5", Kind.BUOY, 15, -2),
+                    spot("buoy_6", Kind.BUOY, 15, 2)),
             List.of(new TownLayout.Way("jetty_1", "swim_1", Movement.SWIM)));
 
     final World world = mock();

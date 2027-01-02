@@ -28,6 +28,7 @@ import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.messages.TextClicks;
 import de.datenente.cyberente.space.compass.Destination;
 import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
@@ -163,7 +164,7 @@ final class BaseGuide {
             this.messages.send(
                     player,
                     "base.way-warp",
-                    this.messages.text("base.command", command).clickEvent(ClickEvent.runCommand(command)));
+                    TextClicks.whole(this.messages.text("base.command", command), ClickEvent.runCommand(command)));
         }
     }
     // endregion

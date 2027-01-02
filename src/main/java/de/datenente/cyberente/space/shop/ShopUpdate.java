@@ -43,6 +43,10 @@ final class ShopUpdate {
     private static final String GROUPS = "groups";
     private static final String STATIONS = "stations";
     private static final String ITEMS = "items";
+    private static final String ICON = "icon";
+
+    /** In the news: once the bundled groups get their {@link GroupSymbol}, whatever else the admin has changed in them. */
+    static final String SYMBOLS = "icons: symbols";
 
     /** The bundled one up to 2.0. */
     private static final JsonPrimitive OLD_LIMIT = new JsonPrimitive(500);
@@ -56,6 +60,8 @@ final class ShopUpdate {
         news.removeAll(texts(own.get(NEWS)));
         if (news.isEmpty()) return false;
         if (!own.has(NEWS)) shareLimit(own, bundled);
+        // First, or no group would be as it was bundled
+        if (news.contains(SYMBOLS)) groups.forEach(ShopUpdate::giveSymbol);
         for (JsonElement group : bundled.getAsJsonArray(GROUPS)) bring(group.getAsJsonObject(), groups, news);
         own.add(NEWS, bundled.get(NEWS).deepCopy());
         return true;
@@ -69,6 +75,14 @@ final class ShopUpdate {
         purchases.add(
                 ShopConfig.LIMIT_PERCENT,
                 bundled.getAsJsonObject(ShopConfig.PURCHASES).get(ShopConfig.LIMIT_PERCENT));
+    }
+
+    private static void giveSymbol(JsonElement group) {
+        if (!(group instanceof JsonObject own)
+                || !(own.get("name") instanceof JsonPrimitive name)
+                || !(own.get(ICON) instanceof JsonPrimitive icon)) return;
+        GroupSymbol.after(name.getAsString(), icon.getAsString())
+                .ifPresent(symbol -> own.addProperty(ICON, symbol.id()));
     }
 
     private static Set<String> texts(JsonElement list) {

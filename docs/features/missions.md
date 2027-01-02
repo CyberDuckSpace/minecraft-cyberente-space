@@ -40,6 +40,7 @@ Eine Mission hat drei Stufen, die letzte geht beliebig oft. Belohnung sind Items
 | Teekränzchen | Mathilde | Abbau | 8, 16, 24 | 26, 50, 70 | sofort, alle von Mathilde mit `duckTown` |
 | Gästehaus | Mathilde | Transport | 6, 12, 18 | 38, 72, 104 | Transport Level 2 |
 | Pakete für Quakenburg | Mathilde | Transport | 1, 2, 3 | 8, 16, 25 | sofort |
+| Briefe austragen | Mathilde | Transport | 3, 6, 10 | 12, 24, 40 | sofort |
 | Glitzerfedern suchen | Mathilde | Bergung | 3, 5, 8 | 10, 25, 40 | sofort |
 | Teichrennen | Mathilde | Transport | 1, 2, 3 | 15, 28, 40 | Transport Level 2 |
 | Es klemmt und klappert | Mathilde | Bergung | 1, 2, 3 | 40, 72, 100 | Bergung Level 2 |
@@ -98,6 +99,8 @@ Jeder hat sein eigenes Ziel, es hängt an Spieler und Stufe. Bauten am Ziel erse
 - **Reparieren:** am Ziel (ebenso weit weg) mit einem Klick und dem Material im Inventar: Mast 6 Eisenbarren, 8 Redstone und 4 Kupferbarren, Rover 6 Eisenbarren, 4 Redstone und 8 Kohle.
 - **Kampf:** in Stufe 1 ein Lager 100 bis 150 Blöcke vor der Station. Ab 40 Blöcken erscheinen die Gegner, höchstens 4 gleichzeitig. Sie greifen nur Spieler an, ändern keine Blöcke und
   hinterlassen nur Erfahrung. Geht der Spieler weg, verschwinden sie. In einer friedlichen Welt gibt es diese Missionen nicht.
+- **Wächter auf dem Mars:** mit Resource Pack ab 7.2.0 dunkle Roboter, mit Schlagstock und Schild (Zombie) oder mit Gewehr (Skelett), ohne Pack wie bisher. Java-Spieler klicken eine
+  unsichtbare Box an der Stelle des Mobs, `guards/GuardHits` gibt jeden Treffer weiter. Auf Bedrock trägt der Mob das Modell selbst. Werte und Waffen sind gleich.
 - **Gefangene befreien:** Drei Wächter bewachen das Lager. Sind sie besiegt, macht ein Rechtsklick auf einen Gefangenen alle frei. Sie folgen dem Spieler und zählen auf dem Gelände der
   Marsstation. Spieler können sie nicht verletzen, alles andere schon, solange die Mission daran scheitern kann. Das Rettungsschiff nimmt sie mit.
 - **Seltene Tiere retten:** genauso mit drei Wilderern und der Station auf Verdania. Die Tiere sind nur für die Mission da: nicht füttern, zähmen oder behalten. Bei „Die letzten ihrer Art“ sind

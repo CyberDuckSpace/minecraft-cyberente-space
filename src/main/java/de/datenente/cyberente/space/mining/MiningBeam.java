@@ -30,6 +30,7 @@ import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.moon.laser.LaserBeam;
 import de.datenente.cyberente.space.ores.DigSpeed;
 import de.datenente.cyberente.space.ores.PlanetOre;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.tools.HandMotion;
 import de.datenente.cyberente.space.tools.HandTool;
 import de.datenente.cyberente.space.upgrades.MiningPower;
@@ -235,7 +236,7 @@ final class MiningBeam {
         Location muzzle = HandTool.muzzle(eye).toLocation(eye.getWorld());
         LaserBeam.show(muzzle, aim.end(), LOOK, this.services.scheduler());
         if (this.tick % (SHOW_TICKS * SOUND_TICKS) == 1) {
-            eye.getWorld().playSound(muzzle, Sound.BLOCK_BEACON_AMBIENT, SoundCategory.PLAYERS, 0.6f, 2f);
+            SoundGroup.BEAMS.around(muzzle, Sound.BLOCK_BEACON_AMBIENT, SoundCategory.PLAYERS, 0.6f, 2f);
         }
         if (aim.block() == null || this.isRefused) return;
         eye.getWorld()

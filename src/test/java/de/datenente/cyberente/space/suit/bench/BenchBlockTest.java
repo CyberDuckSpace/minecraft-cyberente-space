@@ -24,58 +24,53 @@
 package de.datenente.cyberente.space.suit.bench;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.Set;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Sign;
-import org.bukkit.block.data.MultipleFacing;
 import org.bukkit.block.sign.Side;
 import org.bukkit.block.sign.SignSide;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-/** Only signs with the old name of the bench get the new one. */
+/** Only the signs that every bench had go. */
 class BenchBlockTest {
 
-    private static final List<Component> TEXT = List.of(Component.empty(), Component.text("Upgrade-Bank"));
-
     private final Block bench = mock();
-    private final Sign sign = mock();
+    private final Block above = mock();
     private final SignSide side = mock();
 
     @BeforeEach
     void build() {
-        MultipleFacing faces = mock();
-        Block above = mock();
-        when(faces.getFaces()).thenReturn(Set.of());
-        when(this.bench.getType()).thenReturn(Material.BROWN_MUSHROOM_BLOCK);
-        when(this.bench.getBlockData()).thenReturn(faces);
-        when(this.bench.getRelative(BlockFace.UP)).thenReturn(above);
-        when(above.getState(false)).thenReturn(this.sign);
-        when(this.sign.getSide(Side.FRONT)).thenReturn(this.side);
+        Sign sign = mock();
+        when(this.bench.getRelative(BlockFace.UP)).thenReturn(this.above);
+        when(this.above.getType()).thenReturn(Material.OAK_SIGN);
+        when(this.above.getState(false)).thenReturn(sign);
+        when(sign.getSide(Side.FRONT)).thenReturn(this.side);
     }
 
-    @Test
-    void theOldNameIsReplaced() {
-        when(this.side.lines()).thenReturn(List.of(Component.empty(), Component.text("Anzugbank")));
-        BenchBlock.renameSign(this.bench, TEXT);
-        verify(this.side).line(1, Component.text("Upgrade-Bank"));
-        verify(this.sign).update(true, false);
+    @ParameterizedTest
+    @ValueSource(strings = {"Anzugbank", "Upgrade-Bank"})
+    void oursGoes(String name) {
+        when(this.side.lines()).thenReturn(List.of(Component.empty(), Component.text(name)));
+        BenchBlock.removeSign(this.bench);
+        verify(this.above).setType(Material.AIR, false);
     }
 
     @Test
     void otherTextsStay() {
         when(this.side.lines()).thenReturn(List.of(Component.text("Meine Werkbank")));
-        BenchBlock.renameSign(this.bench, TEXT);
-        verify(this.side, never()).line(anyInt(), any());
+        BenchBlock.removeSign(this.bench);
+        verify(this.above, never()).setType(any(), anyBoolean());
     }
 }

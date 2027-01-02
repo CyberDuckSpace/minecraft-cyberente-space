@@ -23,15 +23,19 @@
  */
 package de.datenente.cyberente.space;
 
+import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.space.bases.BaseActions;
 import de.datenente.cyberente.space.bases.BaseExtra;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.race.RaceModule;
+import de.datenente.cyberente.space.race.run.RaceServices;
 import de.datenente.cyberente.space.race.times.RaceTimes;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.suit.SuitSetup;
@@ -42,12 +46,16 @@ import de.datenente.cyberente.space.town.TownRefit;
 import de.datenente.cyberente.space.town.TownSigns;
 import de.datenente.cyberente.space.town.Towns;
 import de.datenente.cyberente.space.town.cable.CableCars;
+import de.datenente.cyberente.space.town.clicker.QuackClicker;
 import de.datenente.cyberente.space.town.goods.TownGoods;
 import de.datenente.cyberente.space.town.guide.GuideModule;
 import de.datenente.cyberente.space.town.guide.TownCommand;
 import de.datenente.cyberente.space.town.inventions.InventionModule;
 import de.datenente.cyberente.space.town.inventions.InventionRules;
+import de.datenente.cyberente.space.town.missions.RaceWork;
 import de.datenente.cyberente.space.town.missions.TownMissions;
+import de.datenente.cyberente.space.town.pond.PondRaces;
+import de.datenente.cyberente.space.town.pond.PondViews;
 import de.datenente.cyberente.space.town.residents.BankCounter;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
 import de.datenente.cyberente.space.town.residents.Ducks;
@@ -57,11 +65,18 @@ import de.datenente.cyberente.space.town.residents.RoleActions;
 import de.datenente.cyberente.space.town.times.PondBoard;
 import de.datenente.cyberente.space.town.times.PondTimes;
 import de.datenente.cyberente.space.town.workshop.WorkshopModule;
+import de.datenente.cyberente.space.upgrades.QuackPower;
+import de.datenente.cyberente.space.upgrades.Track;
+import de.datenente.cyberente.space.vehicles.LentCars;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import org.bukkit.Location;
 import org.bukkit.command.Command;
+import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 /** Quakenburg, the town of the ducks: its place in the world, its residents and what they offer. */
@@ -73,6 +88,7 @@ final class TownSetup {
     private final TownGoods goods;
     private final TownFixtures fixtures;
     private @Nullable InventionModule inventions;
+    private @Nullable PondViews boatViews;
 
     TownSetup(SpaceContext context) {
         this.context = context;
@@ -83,6 +99,7 @@ final class TownSetup {
         this.goods = new TownGoods(
                 context.messages(), () -> enabled.getAsBoolean() && selling.getAsBoolean() && hasMarket());
         this.goods.addTo(context.core().getExtraItems(), enabled);
+        this.goods.listeners().forEach(context::listen);
     }
 
     private boolean hasMarket() {
@@ -93,10 +110,18 @@ final class TownSetup {
     }
 
     /** The missions of the mayor and the market. */
-    void trade(MissionModule missions, ShopModule shop, PondTimes times) {
+    void trade(MissionModule missions, ShopModule shop, PondTimes times, RaceModule races, LentCars cars) {
         TownMissions.Services services = new TownMissions.Services(
                 this.context.plugin(), this.context.scheduler(), this.context.messages(), this.context.features());
-        new TownMissions(services, missions.missions(), times).register(this.towns, this.actions, missions.gear());
+        new TownMissions(
+                        services,
+                        missions.missions(),
+                        new RaceWork.Boats(
+                                cars,
+                                Objects.requireNonNull(this.boatViews),
+                                times,
+                                races.shared().drivers()::isRacing))
+                .register(this.towns, this.actions, missions.gear());
         this.actions.before(ResidentRole.SHOP, player -> {
             if (!this.context.features().isOn(Feature.SHOP)) return false;
             shop.openMarket(player);
@@ -143,6 +168,46 @@ final class TownSetup {
         return pond;
     }
 
+    /**
+     * The races with duck boats. The harbour master lets players in, too.
+     *
+     * @param races of the cars, which share their waiting rooms and stakes
+     */
+    PondRaces ponds(RaceServices races, PondTimes times, NpcViewers viewers) {
+        CyberEnteCore core = this.context.core();
+        this.boatViews = new PondViews(
+                this.context.plugin(), this.context.scheduler(), this.context.messages(), viewers.bedrock());
+        PondRaces ponds = new PondRaces(new PondRaces.Services(
+                races,
+                core.getMenus(),
+                SpaceMode.of(core),
+                player -> core.getParties().flatMap(parties -> parties.of(player)),
+                this.towns,
+                times,
+                this.boatViews,
+                this.context.features().when(Feature.DUCK_TOWN)));
+        this.context.listen(ponds.listener());
+        ponds.start();
+        this.context.features().onChange(Feature.DUCK_TOWN, on -> {
+            if (!on) ponds.close();
+        });
+        return ponds;
+    }
+
+    /** The large biscuit at the pond. */
+    void clicker(NpcViewers viewers) {
+        QuackClicker clicker = new QuackClicker(
+                this.context.plugin(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.fixtures,
+                viewers,
+                this.context.features().when(Feature.DUCK_TOWN));
+        this.context.listen(clicker);
+        this.towns.onReady(clicker::putInto);
+        clicker.start();
+    }
+
     /** {@code /town}, which means the same as {@code /bases quakenburg}. */
     Command command(BaseActions bases, BaseExtra extra) {
         return new SwitchedCommand(
@@ -178,10 +243,22 @@ final class TownSetup {
     /**
      * The ducks and Fridolin's tour, and what the inventions do.
      *
+     * @param cars in which ducklings have a place
      * @param hasModels whether the resource pack has the inventions
+     * @param quackPower what the levels of the quackophone bring
      * @return what Fridolin adds to the menu of the town
      */
-    BaseExtra residents(NpcViewers viewers, PondTimes times, BooleanSupplier hasModels) {
+    BaseExtra residents(
+            NpcViewers viewers,
+            PondRaces ponds,
+            CableCars cars,
+            BooleanSupplier hasModels,
+            Track<QuackPower> quackPower) {
+        // After the parcels of the missions
+        this.actions.before(ResidentRole.HARBOUR, player -> {
+            ponds.open(player);
+            return true;
+        });
         this.actions.before(ResidentRole.BANK, new BankCounter(this.context.core())::open);
         BooleanSupplier enabled = this.context.features().when(Feature.DUCK_TOWN);
         Ducks ducks = new Ducks(
@@ -202,10 +279,10 @@ final class TownSetup {
                         this.context.core().getSettingStore(),
                         viewers,
                         this.towns::in,
-                        times),
+                        ponds),
                 enabled);
         this.context.listen(ducks);
-        this.inventions = inventions(ducks, viewers, hasModels);
+        this.inventions = inventions(ducks, viewers, hasModels, cars::companionPlace, quackPower);
         this.context.listen(residents);
         this.context.listen(guide.visitors());
         this.towns.onReady(residents::moveInto);
@@ -214,14 +291,21 @@ final class TownSetup {
         return guide.extra();
     }
 
-    private InventionModule inventions(Ducks ducks, NpcViewers viewers, BooleanSupplier hasModels) {
+    private InventionModule inventions(
+            Ducks ducks,
+            NpcViewers viewers,
+            BooleanSupplier hasModels,
+            Function<Player, Optional<Location>> rides,
+            Track<QuackPower> quackPower) {
         InventionModule module = new InventionModule(
                 this.context.core(),
                 this.context.scheduler(),
                 this.context.messages(),
                 ducks,
                 new InventionRules(this.context.features().when(Feature.DUCK_TOWN), viewers.hidden()),
-                hasModels);
+                hasModels,
+                rides,
+                quackPower);
         module.listeners().forEach(this.context::listen);
         return module;
     }

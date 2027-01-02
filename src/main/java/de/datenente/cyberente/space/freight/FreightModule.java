@@ -35,12 +35,14 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.vehicles.Freighters;
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -66,7 +68,8 @@ public final class FreightModule {
             Messages messages,
             Features features,
             StationBases bases,
-            Freighters freighters) {}
+            Freighters freighters,
+            PackPictures pictures) {}
 
     private final OrderMenu orders;
     private final PostMenu posting;
@@ -134,10 +137,20 @@ public final class FreightModule {
         this.orders = new OrderMenu(parts);
         this.posting = new PostMenu(parts, limits);
         CrateMenu crateMenu = new CrateMenu(
-                parts, this.orders, storage, this.posting, services.features().when(Feature.STORAGE));
+                parts,
+                this.orders,
+                storage,
+                this.posting,
+                services.features().when(Feature.STORAGE),
+                services.pictures());
         listen(plugin, this.running);
         listen(plugin, new CrateListener(item, this.yard, crateMenu));
         listen(plugin, new SwitchedRecipe(recipe -> CrateItem.isCrate(recipe.getResult()), hasCrates));
+    }
+
+    /** The name of whom a loading crate belongs to; empty for every other block. On the region of the block. */
+    public Optional<String> crateOwner(Block block) {
+        return CrateItem.read(block).map(Crate::ownerName);
     }
 
     // region Cargo boxes

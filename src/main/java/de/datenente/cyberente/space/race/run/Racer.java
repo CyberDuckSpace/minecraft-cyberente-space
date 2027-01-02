@@ -26,7 +26,6 @@ package de.datenente.cyberente.space.race.run;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.space.race.run.RaceProgress.Step;
 import de.datenente.cyberente.space.race.track.Spot;
-import de.datenente.cyberente.space.race.world.TrackSite;
 import de.datenente.cyberente.space.vehicles.LentCar;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -43,13 +42,8 @@ import org.jspecify.annotations.Nullable;
  */
 final class Racer implements Consumer<TaskHandle> {
 
-    /** The same for all, so times can be compared; the vehicle settings of the server do not matter. */
-    static final int MAX_KMH = 80;
-
     /** Whoever falls deeper would be hurt; they must not escape by a race. */
     private static final float MAX_FALL = 3f;
-
-    private static final int HUD_INTERVAL = 4;
 
     /** Without a gate for so long (ticks) somebody is warned, and then out. */
     private static final int IDLE_WARNING = 40 * 20;
@@ -75,11 +69,11 @@ final class Racer implements Consumer<TaskHandle> {
     private final Player player;
     private final Race race;
     private final RaceServices services;
-    private final TrackSite site;
+    private final RaceGround ground;
     private final Spot start;
     private final String color;
     private final RaceProgress progress;
-    private final RaceHud hud;
+    private final RaceView view;
 
     /** Ends when they are out of the race world, or have left the server. */
     private final CompletableFuture<Void> gone = new CompletableFuture<>();
@@ -93,18 +87,17 @@ final class Racer implements Consumer<TaskHandle> {
     private boolean isWarned;
     private int carless;
     private int sinceReset = RESET_TICKS;
-    private int ticks;
 
     /** @param color of the car */
     Racer(Player player, Race race, RaceServices services, Spot start, String color) {
         this.player = player;
         this.race = race;
         this.services = services;
-        this.site = race.site();
+        this.ground = race.ground();
         this.start = start;
         this.color = color;
-        this.progress = new RaceProgress(race.track(), race.settings().laps(), start);
-        this.hud = new RaceHud(services.messages(), player);
+        this.progress = new RaceProgress(race.track(), race.ground().laps(), start);
+        this.view = this.ground.view(services.messages(), player);
     }
 
     // region State
@@ -142,7 +135,7 @@ final class Racer implements Consumer<TaskHandle> {
         }
         this.services.home().remember(this.player);
         this.isMoving = true;
-        Location grid = this.site.place(this.start);
+        Location grid = this.ground.place(this.start);
         this.services
                 .fade()
                 .depart(this.player, grid, () -> this.player.teleportAsync(grid, TeleportCause.PLUGIN))
@@ -164,7 +157,7 @@ final class Racer implements Consumer<TaskHandle> {
             return;
         }
         this.state = State.DRIVING;
-        this.hud.show();
+        this.view.show();
         this.services.scheduler().runOnTimer(this.player, this, null, 1, 1);
         seat(this.start);
     }
@@ -177,9 +170,10 @@ final class Racer implements Consumer<TaskHandle> {
     // region Car
     private void seat(Spot spot) {
         this.player.setFallDistance(0);
-        Optional<LentCar> lent = this.services.cars().lend(this.site.place(spot), this.color, MAX_KMH, this::clicked);
+        Optional<LentCar> lent =
+                this.services.cars().lend(this.ground.place(spot), this.ground.vehicle(), this.color, this::clicked);
         if (lent.isEmpty()) {
-            leave(Exit.NO_CAR);
+            leave(Exit.NO_VEHICLE);
             return;
         }
         this.car = lent.get();
@@ -210,7 +204,7 @@ final class Racer implements Consumer<TaskHandle> {
         this.sinceReset = 0;
         Spot spot = this.progress.spot();
         takeCar();
-        this.player.teleportAsync(this.site.place(spot), TeleportCause.PLUGIN).whenComplete((moved, error) -> {
+        this.player.teleportAsync(this.ground.place(spot), TeleportCause.PLUGIN).whenComplete((moved, error) -> {
             boolean isThere = error == null && Boolean.TRUE.equals(moved);
             onThread(() -> {
                 this.isMoving = false;
@@ -232,26 +226,24 @@ final class Racer implements Consumer<TaskHandle> {
             return;
         }
         if (this.player.isDead()) return;
-        if (this.player.getWorld() != this.site.world()) {
+        if (this.ground.isAway(this.player.getLocation())) {
             leave(Exit.LEFT);
             return;
         }
         if (this.state != State.DRIVING) return;
-        this.ticks++;
         this.sinceReset++;
         boolean drives = isInCar();
         boolean isRunning = this.race.isRunning();
         if (this.car != null) this.car.hold(!isRunning);
         if (isRunning) drive(drives);
         if (this.state != State.DRIVING) return;
-        if (!this.isMoving && (this.site.isBelow(this.player.getLocation()) || isCarGone())) reset();
-        if (isRunning && this.ticks % HUD_INTERVAL == 0) {
-            this.hud.update(
-                    this.progress,
-                    this.race.settings().laps(),
-                    this.race.place(this.player.getUniqueId()),
-                    this.race.drivers());
-        }
+        if (!this.isMoving && (this.ground.isBelow(this.player.getLocation()) || isCarGone())) reset();
+        if (!isRunning) return;
+        this.view.update(
+                this.progress,
+                isInCar() ? this.car : null,
+                this.race.place(this.player.getUniqueId()),
+                this.race.drivers());
     }
 
     private boolean isInCar() {
@@ -265,7 +257,7 @@ final class Racer implements Consumer<TaskHandle> {
 
     private void drive(boolean drives) {
         Step step = Step.NOTHING;
-        if (drives) step = this.progress.move(this.site.point(this.player.getLocation()));
+        if (drives) step = this.progress.move(this.ground.point(this.player.getLocation()));
         else this.progress.stand();
         this.race.report(this.player.getUniqueId(), this.progress.score());
         switch (step) {
@@ -291,13 +283,13 @@ final class Racer implements Consumer<TaskHandle> {
             leave(Exit.IDLE);
         } else if (this.progress.idleTicks() > IDLE_WARNING && !this.isWarned) {
             this.isWarned = true;
-            this.services.messages().send(this.player, "race.idle");
+            this.services.messages().send(this.player, "race.idle-reset", this.ground.command() + " reset");
         }
     }
 
     private void arrive() {
         this.state = State.ARRIVED;
-        this.hud.hide();
+        this.view.hide();
         this.player.playSound(this.player, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         this.race.arrived(this, this.progress.ticks(), RaceClock.millis(this.progress.bestLap()));
         Runnable home = () -> {
@@ -312,7 +304,7 @@ final class Racer implements Consumer<TaskHandle> {
     void leave(Exit reason) {
         if (this.state != State.ENTERING && this.state != State.DRIVING) return;
         this.state = State.GONE;
-        this.hud.hide();
+        this.view.hide();
         takeCar();
         if (reason.messageKey() != null) this.services.messages().send(this.player, reason.messageKey());
         this.race.left(this);
@@ -322,13 +314,13 @@ final class Racer implements Consumer<TaskHandle> {
     }
 
     private void wayOut() {
-        boolean isInWorld = this.player.getWorld() == this.site.world();
+        boolean isThere = !this.ground.isAway(this.player.getLocation());
         // The dead are brought home when they come back
-        if (isInWorld && !this.player.isDead()) {
+        if (isThere && !this.player.isDead()) {
             goHome();
             return;
         }
-        if (!isInWorld) this.services.home().forget(this.player);
+        if (!isThere) this.services.home().forget(this.player);
         this.gone.complete(null);
     }
 
@@ -349,7 +341,7 @@ final class Racer implements Consumer<TaskHandle> {
 
     private void goHome() {
         this.state = State.GONE;
-        this.hud.hide();
+        this.view.hide();
         takeCar();
         this.services.home().bring(this.player).whenComplete((isBack, error) -> this.gone.complete(null));
     }

@@ -29,6 +29,8 @@ import de.datenente.cyberente.menu.SlotPictures;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.battery.gear.Repairs;
+import de.datenente.cyberente.space.features.CreativeFree;
+import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
@@ -38,6 +40,7 @@ import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.upgrades.UpgradeKits;
 import de.datenente.cyberente.space.waiting.WaitingRoom;
+import de.datenente.cyberente.updater.Version;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -70,9 +73,12 @@ public final class BenchModule {
             SlotPictures pictures,
             SpaceMode mode,
             Map<PlanetOre, OreItem> ores,
+            MissionItem scute,
             Predicate<Player> bedrock,
             Predicate<Player> hasPack,
-            Predicate<Block> inStation) {}
+            Predicate<Version> isInPack,
+            Predicate<Block> inStation,
+            CreativeFree free) {}
 
     /**
      * What it works with.
@@ -87,9 +93,21 @@ public final class BenchModule {
     public BenchModule(Services services, Goods goods, BooleanSupplier enabled, BooleanSupplier hasWindow) {
         Messages messages = services.messages();
         ModuleItems modules = goods.modules();
-        ShopTill till =
-                new ShopTill(BenchCounter.COUNTER, services.logger(), services.scheduler(), messages, services.mode());
-        this.counter = new BenchCounter(messages, goods.prices(), services.ores(), services.mode()::money, till);
+        ShopTill till = new ShopTill(
+                BenchCounter.COUNTER,
+                services.logger(),
+                services.scheduler(),
+                messages,
+                services.mode(),
+                services.free());
+        this.counter = new BenchCounter(
+                messages,
+                goods.prices(),
+                services.ores(),
+                services.scute(),
+                services.mode()::money,
+                till,
+                services.free());
         BenchTray tray = new BenchTray(new WaitingRoom(services.scheduler()));
         SuitWorkshop workshop = new SuitWorkshop(
                 goods.suits(),
@@ -118,7 +136,8 @@ public final class BenchModule {
                 workshop,
                 steps,
                 repairs,
-                new BenchPainter(messages, workshop, this.counter, repairs, modules, services.hasPack()),
+                new BenchPainter(
+                        messages, workshop, this.counter, repairs, modules, services.hasPack(), services.isInPack()),
                 access,
                 hasWindow);
         this.listeners = List.of(

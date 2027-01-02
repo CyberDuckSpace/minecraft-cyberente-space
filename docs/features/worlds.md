@@ -45,7 +45,7 @@ Welt am Spawn oder auf dem nächsten freien Platz; steht sie am Spawn, liegt der
 - **Monster** (`marsMonsters`): Trupps aus 3–5 **Plünderern** mit Anführer und Laserwaffen (sie zielen hör- und sichtbar, wer ausweicht, wird nicht getroffen), schnelle **Staubläufer** im Rudel und
   langsame, starke **Felsbrocken**. Sie erscheinen 28–40 Blöcke entfernt, nie nahe an geschützten Zonen oder am Ziel der gemerkten Mission, nachts und weit draußen öfter. Sie jagen nur Spieler,
   lassen Blöcke und Fahrzeuge ganz und verschwinden, wenn 80 Blöcke weit niemand ist. Beute nur für Spieler und nur für 25 je Stunde.
-- **Tiere** (`marsAnimals`): **Rostschaf** (Eisenklümpchen) und **Panzerling** (großes Gürteltier, Hornschilde), beide züchtbar wie ihre Verwandten.
+- **Tiere** (`marsAnimals`): **Rostschaf** (Eisenklümpchen) und **Panzerling** (großes Gürteltier, Hornschilde für die [Upgrade-Bank](suit.md#upgrade-bank)), beide züchtbar wie ihre Verwandten.
 
 ## Verdania
 
@@ -120,8 +120,12 @@ Nach der ersten Station gebaut, auch in Stationen, die es schon gibt: Mit `space
 ### Heimat und Krankenstation
 
 Mit `spaceStationHome` kommt niemand mehr von selbst in die Hauptwelt: Erster Beitritt, Beitritt mit letzter Position dort und `/spawn` führen in die Space Station; ein mitgenommenes Reittier bleibt in der Hauptwelt.
-Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Heilkapseln. Ist die Station die Hauptwelt, führt auch ohne diesen Schalter alles dorthin; er bestimmt dann nur, ob man nach dem Tod in der
+Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Maschinen (`lobby/RevivalMachineBlueprint`, auch
+in Krankenstationen von früher). Ist die Station die Hauptwelt, führt auch ohne diesen Schalter alles dorthin; er bestimmt dann nur, ob man nach dem Tod in der
 Krankenstation aufwacht, auch mit Bett.
+
+**Neues Leben** (`lobby/Rebirth`): Man steht in der geschlossenen Maschine, sieht erst kaum etwas, Funken steigen auf. Nach 2,5 Sekunden öffnet sie sich, und man fällt heraus. Das Glas davor wird nur gesendet, auch
+an Spieler in der Nähe. Haben Spieler an den Kapseln gebaut, bleiben sie, und man wacht mit Funken davor auf.
 
 ### Tutorial
 

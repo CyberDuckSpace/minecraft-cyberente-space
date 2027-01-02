@@ -64,6 +64,7 @@ class VehicleConfigTest {
         assertEquals(5.76, config.getMaxWaterSpeedKmh());
         assertEquals(8, config.getMaxCarsPerChunk());
         assertEquals(6, config.getMaxAnimalsInUfo());
+        assertTrue(config.isBeamMovingPlayers());
         assertFalse(config.hasRecipes());
         assertTrue(config.hasShipRecipes());
     }

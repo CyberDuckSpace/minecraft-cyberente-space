@@ -22,7 +22,8 @@ vorne ist.
 ## Fliegen und reisen
 
 - **Fliegen:** W/S, A/D, Leertaste hoch, Sprinten runter; Bedrock lenkt mit dem Blick.
-- **Aussteigen in der Luft:** Spieler und leeres Schiff fallen schnell und werden kurz vor dem Boden abgefangen. Über dem Leeren steht ein leeres Schiff nach fünf Sekunden am
+- **Aussteigen in der Luft:** Spieler und leeres Schiff fallen schnell und werden kurz vor dem Boden abgefangen. Über dem Spieler öffnet sich dort bis zur Landung ein
+  Fallschirm aus Wolle, auf Bedrock nur ein Block Wolle. Über dem Leeren steht ein leeres Schiff nach fünf Sekunden am
   Spawn. Es sinkt nie auf Fahrzeuge oder Spieler, sondern fliegt auf freien Boden daneben.
 - **Reisen** (nicht mit Flugzeugen): „Reiseziel“ in der Leiste oder ein Flug an den Rand des Himmels öffnet die Auswahl der Welten. Das Schiff wechselt mit allen an Bord die Welt
   und landet von selbst auf einem freien Landeplatz, auf der Erde am Spawn oder daneben. Noch einmal „Reiseziel“ bricht den Start ab.
@@ -42,9 +43,11 @@ vorne ist.
 
 - **Blitz:** Linksklick des Piloten, höchstens zweimal pro Sekunde. Nimmt allen direkt darunter (32 Blöcke tief, Radius 3,5) drei Herzen; Spielern nur, wenn PvP erlaubt ist, und
   niemandem in der Space Station.
-- **Strahl halten** zieht alle darunter hoch (gleiche Fläche, 5 Blöcke pro Sekunde; der Name in der Leiste zeigt, wie viele): Spieler auf einen freien Platz, bis zu sechs Tiere und
-  andere Mobs (`maxAnimalsInUfo`) in den Platz für Tiere, zahme nur vom Besitzer und nicht in der Space Station. Ohne freien Platz hängen sie direkt darunter. Mit `tractorBeam` sind es [weniger](#frachtboxen-und-traktorstrahl).
+- **Strahl halten** zieht alle darunter hoch (Radius 2, 5 Blöcke pro Sekunde; der Name in der Leiste zeigt, wie viele): Spieler auf einen freien Platz, bis zu sechs Tiere und
+  andere Mobs (`maxAnimalsInUfo`) in den Platz für Tiere, zahme nur vom Besitzer und nicht in der Space Station. Ohne freien Platz hängen Spieler direkt darunter, von den Tieren nur noch eins. Mit `tractorBeam` sind es [weniger](#frachtboxen-und-traktorstrahl).
 - **Loslassen** hält alle auf ihrer Höhe fest, sie fliegen mit. **Kurz klicken** lässt sie los, sie sinken ohne Schaden. **Bedrock:** jedes Tippen zieht hoch, hält fest, lässt los.
+- **Schieben:** Solange jemand festhängt, stehen „Strahl: höher“ (statt der Hupe) und „Strahl: tiefer“ in der Leiste, im Bordmenü und als `/vehicle up` und `down`. Ein Klick ist 1 Block, ein Tippen
+  2, gehaltene Taste immer weiter; nie ins UFO oder in den Boden. Spieler nur mit `beamMovesPlayers` ([`vehicle.json`](../configuration/vehicles.md#vehiclejson)).
 - **Tiere absetzen:** in der Leiste das letzte, im Bordmenü jedes einzeln, dort auch als Item. Nicht aus mehr als 32 Blöcken Höhe, in Wände, Lava, Feuer oder die Leere und nicht in
   der Space Station. Ein Tier behält Name, Farbe, Alter, Besitzer und Leben; das Item setzt es genau einmal wieder ab.
 - **Verschont** von Blitz und Strahl: Mitflieger, Zuschauer, Unsichtbare (`/vanish`), fliegende Spieler, Unverwundbare, Missionsleiter und Bosse.

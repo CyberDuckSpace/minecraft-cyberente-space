@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.items.ExtraItems;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -53,7 +54,17 @@ public interface MissionItem {
 
     /** An item of Minecraft. Named, enchanted or used ones do not count: nobody should lose them by accident. */
     static MissionItem plain(Material material) {
+        return plain(material, () -> true);
+    }
+
+    /** @param available whether there is a way to get it at the moment */
+    static MissionItem plain(Material material, BooleanSupplier available) {
         return new MissionItem() {
+            @Override
+            public boolean isAvailable() {
+                return available.getAsBoolean();
+            }
+
             @Override
             public Component name() {
                 return Component.translatable(material.translationKey());

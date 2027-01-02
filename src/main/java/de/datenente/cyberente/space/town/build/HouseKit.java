@@ -1,5 +1,6 @@
 package de.datenente.cyberente.space.town.build;
 
+import de.datenente.cyberente.space.town.TownLayout.Kind;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -51,6 +52,7 @@ final class HouseKit {
         HouseRoof roof = new HouseRoof(plot, style, house.eaves(), -DEPTH, FRONT);
         roof.build();
         house.front();
+        house.letterBox(number);
         house.inside();
         if (style.shop() != null) ShopKit.addTo(plot, style.shop(), roof);
         plot.home(number, 0, DOOR_STEP);
@@ -123,7 +125,7 @@ final class HouseKit {
         return this.style.wood() + "_stairs[facing=" + wall + ",half=top,shape=straight]";
     }
 
-    /** Door and windows, with the beak between them and two eyes above, and the letter box at the corner. */
+    /** Door and windows, with the beak between them and two eyes above. */
     private void front() {
         this.plot.door(DEPTH, this.style.wood());
         for (int side : new int[] {-2, 2}) {
@@ -140,8 +142,12 @@ final class HouseKit {
             this.plot.set(FRONT + 1, eye, middle + 2 * side, shutter());
         }
         this.plot.set(FRONT, BEAM + 2, middle, this.beam + "[axis=y]");
+    }
+
+    private void letterBox(int number) {
         this.plot.set(FRONT, 1, -HALF, this.style.wood() + "_fence");
-        this.plot.set(FRONT, 2, -HALF, "beehive[facing=east,honey_level=0]");
+        this.plot.set(FRONT, 2, -HALF, LetterBoxes.BLOCK);
+        this.plot.spot("letter_box_" + number, Kind.LETTER_BOX, FRONT, 2, -HALF);
     }
 
     private String shutter() {

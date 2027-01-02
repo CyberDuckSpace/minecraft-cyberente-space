@@ -76,7 +76,8 @@ class ConfigLayoutTest {
                 .distinct()
                 .toList();
         assertEquals(
-                List.of("", "worlds", "stations", "life", "vehicles", "gear", "trade", "flags", "storage"), sections);
+                List.of("", "worlds", "stations", "life", "vehicles", "gear", "trade", "flags", "storage", "creative"),
+                sections);
     }
 
     @Test

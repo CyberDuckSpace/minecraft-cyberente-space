@@ -8,7 +8,7 @@
 | `/space features enable\|disable <schalter>` | – | Schaltet sofort und speichert in `config.json`. Der Name steht in `snake_case` (`armored_car` für `armoredCar`), [alle Schalter](configuration/switches.md) | `cyberente.space.features` | OP |
 | `/vehicle` | `/vh` | Im Fahrzeug das [Bordmenü](features/vehicles.md#bedienung), zu Fuß Hupen und Steuerung. Fahrzeuge kommen aus dem Shop, von der Werkbank oder mit [`/give`](#items-mit-give) | `cyberente.vehicle` | alle |
 | `/vehicle horn [kind]` | – | Wählt eine Hupe und spielt sie dir vor; ohne Art kommt das Menü. Autos: `classic`, `melody`, `bell`, `siren`. Bus: `truck`, `bus`, `door_chime`. Boote: `boat`, `foghorn`, `ship_bell`. Raumschiffe: `ufo`, `pulse`, `red_alert`. Flugzeuge: `air_horn`, `cabin_chime`, `propeller`. Gilt je Server oder Gruppe von `settings`, auch in Fahrzeugen mit eigener Hupe | `cyberente.vehicle` | alle |
-| `/vehicle beam\|flash\|rocket\|laser\|animals\|bite\|honk` | – | Wie die Taste im Fahrzeug, das du fährst: Strahl weiterschalten, Blitz des UFOs, Rakete, Laser, Tier absetzen (UFO) oder aufnehmen (Rettungsschiff), Zubeißen des Kampfautos, Hupe. Vorgeschlagen wird nur, was es kann | `cyberente.vehicle` | alle |
+| `/vehicle beam\|up\|down\|flash\|rocket\|laser\|animals\|bite\|honk` | – | Wie die Taste im Fahrzeug, das du fährst: Strahl weiterschalten, wer darin hängt höher oder tiefer schieben, Blitz des UFOs, Rakete, Laser, Tier absetzen (UFO) oder aufnehmen (Rettungsschiff), Zubeißen des Kampfautos, Hupe. Vorgeschlagen wird nur, was es kann | `cyberente.vehicle` | alle |
 | `/vehicle fly [earth\|space_station\|moon\|mars\|end\|verdania]` | – | Reiseziel wählen oder direkt hinfliegen; vor dem Abflug bricht `/vehicle fly` den Start ab | `cyberente.vehicle` | alle |
 | `/vehicle cargo` | – | Öffnet den Laderaum deines Frachters oder Frachtflugzeugs, mit `cargoBoxes` auch die Boxen in UFO und Rettungsschiff, egal auf welchem Platz du sitzt | `cyberente.vehicle` | alle |
 | `/mission` | `/mis` | Fenster mit deinen angenommenen Missionen: Stand, Ziel und Abgabe, Kompass dorthin, verfolgen, abbrechen, Level | `cyberente.missions` | alle |
@@ -49,7 +49,7 @@
 | `/auction own` | – | Deine Angebote, dort nimmst du sie zurück | `cyberente.auction` | alle |
 | `/auction orders` | – | Abholaufträge: ansehen, annehmen, abgeben, dazu deine Verladekisten oder Frachtboxen | `cyberente.auction` | alle |
 | `/npc create auction\|flags\|bases` | – | Stellt einen Auktionator (wie `/auction`), Iris mit dem Flaggen-Shop oder jemanden auf, der die Liste von `/bases` zeigt | `cyberente.npc` | OP |
-| `/build` | – | [Admin-Modus](features/stations.md#admin-modus) an und aus: bauen in geschützten Zonen, Admin-Items statt der eigenen Sachen. Er endet auch beim Verlassen, beim Tod und beim Weltwechsel | `cyberente.build` | OP |
+| `/build` | – | [Admin-Modus](features/stations.md#admin-modus) an und aus, eine gelbe Leiste oben zeigt ihn: bauen in geschützten Zonen, Admin-Items statt der eigenen Sachen. Er endet auch beim Verlassen, beim Tod und beim Weltwechsel | `cyberente.build` | OP |
 | `/return` | – | Aus der Space Station an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
 | `/tutorial` | – | Startet das [Tutorial](features/worlds.md#tutorial) der Space Station, macht am letzten Halt weiter oder zeigt alle zur Auswahl | `cyberente.tutorial` | alle |
 | `/bases` | `/base` | Space Station, Stationen, Quakenburg und entdeckte Nebenbasen mit Koordinaten, von den anderen Nebenbasen nur die Anzahl; ein Klick öffnet das [Menü der Basis](features/stations.md#menü-einer-basis). Mit `bases`, `spaceStation` oder `duckTown`, jeder Schalter zeigt seine eigenen | `cyberente.bases` | alle |
@@ -63,6 +63,8 @@
 | `/bases admin warp <base> [off]` | `/base admin warp` | Warp an deine Stelle, oder keiner | `cyberente.bases.admin` | OP |
 | `/bases admin delete <base> [confirm]` | `/base admin delete` | Löscht die Basis, nicht ihre Blöcke | `cyberente.bases.admin` | OP |
 | `/bases quakenburg tour` | `/base quakenburg tour` | Startet Fridolins Führung, nur in der Stadt. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
+| `/bases quakenburg race` | `/base quakenburg race` | Öffnet das Teichrennen: allein auf Zeit, Rennen erstellen, offene Rennen, Bestzeiten. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
+| `/bases quakenburg race join <player>\|leave\|reset` | – | Kommt in den Warteraum eines Rennens, verlässt Warteraum oder Rennen, oder setzt dich zurück zum letzten Tor | `cyberente.bases`, `cyberente.town` | alle |
 | `/bases quakenburg guide on\|off` | `/base quakenburg guide` | Ob Fridolin dich grüßt, wenn du in die Stadt kommst. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
 | `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |
 | `/flag item <design> [größe] [anzahl]` | `/flags` | Gibt dir Flaggen-Items. Größe: `klein`, `mittel` (Standard), `gross`, eine Länge in Blöcken (`4`, `2,5`) oder Länge × Höhe (`4x2`), siehe [Flaggen](features/flags.md#setzen-und-entfernen) | `cyberente.flag` | alle |
@@ -75,6 +77,8 @@
 | Permission | Beschreibung | Standard |
 |---|---|---|
 | `cyberente.auction.admin` | Angebote und Abholaufträge anderer im Menü entfernen, ihre Verladekisten abbauen; Items und Lohn gehen an die Besitzer zurück | OP |
+| `cyberente.floating-text.others` | [schwebende Texte](features/more.md#schwebender-text) anderer ändern und abbauen | OP |
+| `cyberente.storage.history` | den Verlauf der [Stationskiste](features/stations.md#stationskiste) sehen: wer hat was hineingelegt oder genommen | OP |
 | `cyberente.vehicle.admin` | Fahrzeuge anderer fahren, färben, einpacken und ihren Laderaum öffnen, ohne dass sie den Besitzer wechseln | OP |
 | `cyberente.worlds.forcedelete` | `/worlds forcedelete` – auch nicht registrierte Welten löschen; Hauptwelt samt Nether/End bleibt geschützt | OP |
 
@@ -88,8 +92,8 @@
 | `ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `plane_sport`, `plane_travel`, `plane_cargo`, `plane_combat` | `[farbe]` |
 | `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots` | Netherit; mit Material: `suit_leather_helmet`, `suit_chain_…`, `suit_copper_…`, `suit_iron_…`, `suit_diamond_…` |
 | `suit_module` | `<modul> <stufe>` |
-| `suit_bench`, `charging_pad`, `energy_cell`, `air_generator`, `air_duct`, `moon_laser`, `loading_crate`, `cargo_box_small`, `cargo_box_large` | |
-| `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `laser_gun`, `laser_rifle`, `gravity_laser`, `mining_drill`, `mining_laser` | |
+| `suit_bench`, `charging_pad`, `trash_can`, `floating_text`, `energy_cell`, `air_generator`, `air_duct`, `moon_laser`, `loading_crate`, `cargo_box_small`, `cargo_box_large` | |
+| `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `laser_gun`, `laser_smg`, `laser_rifle`, `gravity_laser`, `mining_drill`, `mining_laser` | |
 | `feather_umbrella`, `pond_boots`, `wind_up_duckling`, `quackophone` | |
 | `moon_crystal`, `mars_ore`, `glow_resin`, `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` | |
 | `half_bread`, `quarter_bread`, `rett_bread`, `drill_bread`, `bire_bread`, `cola_potion`, `lucky_block` | |

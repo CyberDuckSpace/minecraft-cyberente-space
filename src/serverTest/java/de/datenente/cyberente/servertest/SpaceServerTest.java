@@ -90,6 +90,7 @@ import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.server.ServerCommandEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
@@ -205,6 +206,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("cars", this::cars);
         group("turret", () -> new TurretChecks(this).run());
         group("ufos", this::ufos);
+        group("ufo-flights", () -> new UfoFlightChecks(this).run());
         group("ships", this::ships);
         group("parking", () -> new PlaceChecks(this, new BaseChecks(this)).parking());
         group("parking-help", () -> new ParkingHelpChecks(this).run(world(LOBBY)));
@@ -232,9 +234,13 @@ public final class SpaceServerTest extends ServerTestPlugin {
             HandMotionChecks motion = new HandMotionChecks(this);
             motion.run();
             motion.bedrock();
+            motion.twoHands();
         });
         group("bolts", () -> new BoltChecks(this).run());
-        group("guards", () -> new GuardChecks(this).run());
+        group("guards", () -> {
+            new GuardChecks(this).run();
+            new GuardModelChecks(this).run();
+        });
         group("rockets", () -> new RocketChecks(this).run());
         group("planes", () -> new PlaneChecks(this).run());
         group("combat", () -> new CombatChecks(this).run());
@@ -293,6 +299,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             case "bases", "station-suit", "bedrock" -> Set.of("station-air");
             case "station-compass" -> Set.of("stations", "cars");
             case "ufos", "ships" -> Set.of("cars");
+            case "ufo-flights" -> Set.of("ufos");
             case "parking", "owners", "freighter" -> Set.of("ships");
             case "parking-help" -> Set.of("worlds", "ufos", "ships");
             case "backups" -> Set.of("cars");
@@ -489,7 +496,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
             life.withoutMars();
         });
         group("world-change", () -> new WorldChangeChecks(this).run(world(LOBBY), world("test_moon")));
-        group("build-mode", () -> new BuildModeChecks(this, world(LOBBY), world("test_moon")).run());
+        group("build-mode", () -> {
+            new BuildModeChecks(this, world(LOBBY), world("test_moon")).run();
+            new CommandTextChecks(this, texts()).run();
+        });
         group("stations", this::checkStations);
         // Mars is on from here
         group("life", () -> life.worlds("test_moon", "test_mars"));
@@ -506,6 +516,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
             new StorageChecks(this).stations("test_moon", "test_mars");
             new BaseStorageChecks(this).run("test_moon");
             new StationChestChecks(this).stations("test_moon");
+            new TrashChecks(this).run("test_moon", LOBBY);
+            new TextChecks(this).run("test_moon", LOBBY);
         });
         group("own-bases", () -> new OwnBaseChecks(this, world("test_moon")).run());
         group("bedrock", () -> {
@@ -769,9 +781,14 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     boolean hasBay(String name) {
+        return has(name, "lobby_bay");
+    }
+
+    /** Whether this part of a lobby is finished. */
+    boolean has(String name, String part) {
         return Boolean.TRUE.equals(Objects.requireNonNull(world(name))
                 .getPersistentDataContainer()
-                .get(new NamespacedKey("cyberente", "lobby_bay"), PersistentDataType.BOOLEAN));
+                .get(new NamespacedKey("cyberente", part), PersistentDataType.BOOLEAN));
     }
 
     /** Finished, with a sign over the door and free places in front of the capsules. */
@@ -1508,5 +1525,21 @@ public final class SpaceServerTest extends ServerTestPlugin {
         isTrue(Objects.requireNonNull(world).getGenerator() != null, "vanilla terrain");
         int height = at(new Location(world, 0, 0, 0), () -> world.getHighestBlockYAt(0, 0));
         isTrue(height > world.getMinHeight(), "no ground");
+    }
+
+    /** Nothing floats where no player is, unless the chunk is forced. */
+    static void load(SpaceServerTest server, Location place, boolean isForced) throws Exception {
+        server.onServer(() -> {
+            place.getWorld().setChunkForceLoaded(place.getBlockX() >> 4, place.getBlockZ() >> 4, isForced);
+            return true;
+        });
+    }
+
+    /** How many texts with these words float close to a place. */
+    static int labels(SpaceServerTest server, Location place, String words) throws Exception {
+        return server.at(place, () -> (int) place.getNearbyEntitiesByType(TextDisplay.class, 2.5).stream()
+                .map(display -> PlainTextComponentSerializer.plainText().serialize(display.text()))
+                .filter(text -> text.contains(words))
+                .count());
     }
 }

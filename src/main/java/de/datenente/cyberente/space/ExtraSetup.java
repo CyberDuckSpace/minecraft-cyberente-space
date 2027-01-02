@@ -36,6 +36,7 @@ import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.scoreboard.SidebarCommand;
 import de.datenente.cyberente.space.scoreboard.Sidebars;
 import de.datenente.cyberente.space.snacks.SnackRecipes;
+import de.datenente.cyberente.space.texts.TextModule;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import org.bukkit.Keyed;
@@ -79,6 +80,18 @@ final class ExtraSetup {
                 .forEach((id, item) -> this.context.core().getExtraItems().add(id, enabled, item::clone));
         this.context.listen(new SwitchedRecipe(
                 recipe -> recipe instanceof Keyed keyed && SnackRecipes.isSnack(keyed.getKey()), enabled));
+    }
+
+    /** An item with a text that floats where it is put. */
+    void texts() {
+        TextModule module = new TextModule(
+                this.context.plugin(),
+                this.context.core(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.context.features().when(Feature.FLOATING_TEXT));
+        module.listeners().forEach(this.context::listen);
+        module.start();
     }
 
     FlagModule flags() {

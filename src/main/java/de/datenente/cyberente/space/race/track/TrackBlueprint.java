@@ -116,7 +116,6 @@ public final class TrackBlueprint {
         blueprint.arch();
         blueprint.scenery();
         return new Track(
-                plan,
                 blueprint.line,
                 blueprint.halfWidth,
                 Collections.unmodifiableMap(blueprint.blocks),

@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.missions.combat;
 
+import de.datenente.cyberente.space.guards.GuardModel;
 import de.datenente.cyberente.space.life.MonsterKind;
 import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.Planet;
@@ -41,6 +42,7 @@ import org.bukkit.entity.Zombie;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /** The enemies of missions: who they are, where they live and what they carry. */
 public enum Squad {
@@ -76,7 +78,7 @@ public enum Squad {
             "mission.enemy.guard",
             "mission.goal.defeat-guards",
             List.of(
-                    new Member<>(Zombie.class, guard -> {
+                    new Member<>(Zombie.class, GuardModel.FIGHTER, guard -> {
                         hold(guard, Material.STONE_SWORD);
                         wear(guard, EquipmentSlot.HEAD, Material.IRON_HELMET);
                         wear(guard, EquipmentSlot.CHEST, Material.IRON_CHESTPLATE);
@@ -85,7 +87,7 @@ public enum Squad {
                         guard.setCanBreakDoors(false);
                         attribute(guard, Attribute.SPAWN_REINFORCEMENTS, 0);
                     }),
-                    new Member<>(Skeleton.class, guard -> {
+                    new Member<>(Skeleton.class, GuardModel.SHOOTER, guard -> {
                         hold(guard, Material.BOW);
                         wear(guard, EquipmentSlot.HEAD, Material.IRON_HELMET);
                         wear(guard, EquipmentSlot.CHEST, Material.CHAINMAIL_CHESTPLATE);
@@ -111,8 +113,16 @@ public enum Squad {
     /** Like that of a raider (half hearts). */
     private static final double LASER_DAMAGE = 4;
 
-    /** @param dress runs before the mob is in the world */
-    record Member<T extends Mob>(Class<T> type, Consumer<T> dress) {}
+    /**
+     * @param model what it looks like with the resource pack
+     * @param dress runs before the mob is in the world
+     */
+    record Member<T extends Mob>(Class<T> type, @Nullable GuardModel model, Consumer<T> dress) {
+
+        private Member(Class<T> type, Consumer<T> dress) {
+            this(type, null, dress);
+        }
+    }
 
     private final Planet planet;
     private final Leader leader;

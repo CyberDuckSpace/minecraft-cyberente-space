@@ -72,7 +72,8 @@ class NpcMarkersTest {
             new NpcViewers(player -> player == this.onBedrock, player -> player != this.without, player -> false),
             since -> this.pack.get().compareTo(since) >= 0,
             (player, marker) -> this.bedrockMarkers.contains(marker));
-    private final MarkerPost post = new MarkerPost(this.markers, this.figure, NpcMarker.RACES, () -> this.isShown);
+    private final MarkerPost post =
+            new MarkerPost(this.markers, this.figure, NpcMarker.RACES, MarkerEntities.OVER_PEOPLE, () -> this.isShown);
 
     @BeforeEach
     void stand() {
@@ -129,7 +130,11 @@ class NpcMarkersTest {
                         "lucky",
                         "recipes",
                         "races",
-                        "auction"),
+                        "auction",
+                        "storage",
+                        "station_chest",
+                        "crate",
+                        "bench"),
                 Arrays.stream(NpcMarker.values())
                         .map(marker -> marker.model().substring("town/marker/".length()))
                         .toList());
@@ -140,7 +145,8 @@ class NpcMarkersTest {
         Version old = Version.of(7, 0, 0);
         assertTrue(NpcMarker.SHOP.isIn(old) && NpcMarker.MISSIONS.isIn(old));
         assertFalse(NpcMarker.SELL.isIn(old) || NpcMarker.RACES.isIn(old));
-        assertTrue(Arrays.stream(NpcMarker.values()).allMatch(marker -> marker.isIn(Version.of(7, 1, 0))));
+        assertTrue(NpcMarker.SELL.isIn(Version.of(7, 1, 0)) && !NpcMarker.STORAGE.isIn(Version.of(7, 1, 0)));
+        assertTrue(Arrays.stream(NpcMarker.values()).allMatch(marker -> marker.isIn(Version.of(7, 2, 0))));
     }
 
     @Test

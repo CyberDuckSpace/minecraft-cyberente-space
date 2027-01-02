@@ -80,6 +80,9 @@ final class TownChecks {
         this.server.check(
                 "a finished town of version 2.7.0 gets the cable car, but nobody loses what he has built",
                 () -> new TownRefitChecks(this.server, this.bases).run());
+        this.server.check(
+                "a finished town of version 3.1.0 gets the ledges and the letter boxes",
+                () -> new TownRefitChecks(this.server, this.bases).goOn());
         this.server.check("every block of the town is where it belongs", this::isComplete);
         this.server.check("the signs of the town are written and everything holds", this::isReadable);
         new TownBenchChecks(this.server, this.bases).run();
@@ -103,6 +106,14 @@ final class TownChecks {
         this.server.check(
                 "its missions can be done and paid, and the market sells",
                 () -> new TownMissionChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run());
+        this.server.check("two players race against each other with duck boats", () -> {
+            if (!ServerTestPlugin.DATABASE) return;
+            new PondRaceChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).race();
+        });
+        this.server.check("a duckling rides along in the gondola of its owner", () -> {
+            if (!ServerTestPlugin.DATABASE) return;
+            new TownDucklingChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
+        });
         this.server.check("a visitor is greeted, guided and served by the ducks he clicks", () -> {
             if (!ServerTestPlugin.DATABASE) return;
             new TownVisitChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();

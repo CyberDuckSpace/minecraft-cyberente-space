@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import de.datenente.cyberente.commands.help.HelpGroup;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
@@ -98,6 +99,23 @@ class HelpTopicsTest {
                 String feature = object.get("feature").getAsString();
                 assertTrue(registered.contains(feature), feature);
             }
+        }
+    }
+
+    /** Every topic has its place in the menu of CyberEnte, whose groups have other names than the topics. */
+    @Test
+    void topicsAreInAGroup() {
+        for (JsonElement element : HELP.getAsJsonArray("topics")) {
+            JsonObject topic = element.getAsJsonObject();
+            String name = topic.get("name").getAsString();
+            assertTrue(HelpGroup.find(topic.get("group").getAsString()).isPresent(), name);
+            assertTrue(topic.has("order"), name);
+            assertTrue(HelpGroup.find(name).isEmpty(), name);
+            for (JsonElement alias : topic.getAsJsonArray("aliases")) {
+                assertTrue(HelpGroup.find(alias.getAsString()).isEmpty(), name);
+            }
+            JsonObject first = topic.getAsJsonArray("lines").get(0).getAsJsonObject();
+            assertEquals("section", first.get("type").getAsString(), name);
         }
     }
 

@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.battery;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.battery.BatteryConfig.Usage;
 import de.datenente.cyberente.space.missions.gear.Gear;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -139,13 +140,15 @@ public final class Batteries implements DevicePower, Listener {
         String problem = problem(after);
         if (problem != null) {
             player.sendActionBar(this.messages.text(problem));
-            player.playSound(player, Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.PLAYERS, 0.6f, 1.4f);
+            SoundGroup.WARNINGS.play(
+                    player, player.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.PLAYERS, 0.6f, 1.4f);
             return;
         }
         Component name = this.messages.text(kind.nameKey());
         if (this.text.isLow(after.left()) && !this.text.isLow(before.left())) {
             this.messages.send(player, "battery.low", name, after.left());
-            player.playSound(player, Sound.BLOCK_NOTE_BLOCK_PLING, SoundCategory.PLAYERS, 0.6f, 0.7f);
+            SoundGroup.WARNINGS.play(
+                    player, player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, SoundCategory.PLAYERS, 0.6f, 0.7f);
         }
         if (this.text.isLow(Charge.FULL - after.worn()) && !this.text.isLow(Charge.FULL - before.worn())) {
             this.messages.send(player, "battery.wearing", name, after.worn());

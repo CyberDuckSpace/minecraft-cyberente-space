@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.suit.modules;
 
 import de.datenente.cyberente.space.suit.SuitPiece;
+import de.datenente.cyberente.updater.Version;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -33,7 +34,7 @@ import org.bukkit.Material;
 /** What can be built into a space suit, each in the levels 1 to {@link #MAX_LEVEL}. What they do: {@code suit.effects}. */
 public enum SuitModule {
     NIGHT_VISION(
-            SuitPiece.HELMET, Material.ENDER_EYE, "suit.module.night-vision.name", "suit.module.night-vision.levels"),
+            SuitPiece.HELMET, Material.ENDER_EYE, "suit.module.night-vision.name", "suit.module.night-vision.stages"),
     SCANNER(SuitPiece.HELMET, Material.SPYGLASS, "suit.module.scanner.name", "suit.module.scanner.levels"),
     AIR(SuitPiece.HELMET, Material.GLASS_BOTTLE, "suit.module.air.name", "suit.module.air.levels"),
     BACKPACK(SuitPiece.CHESTPLATE, Material.BUNDLE, "suit.module.backpack.name", "suit.module.backpack.levels"),
@@ -41,6 +42,7 @@ public enum SuitModule {
     SHIELD(SuitPiece.CHESTPLATE, Material.SHIELD, "suit.module.shield.name", "suit.module.shield.levels"),
     SPEED(SuitPiece.LEGGINGS, Material.SUGAR, "suit.module.speed.name", "suit.module.speed.levels"),
     MINING(SuitPiece.LEGGINGS, Material.DIAMOND_PICKAXE, "suit.module.mining.name", "suit.module.mining.levels"),
+    SWIMMING(SuitPiece.LEGGINGS, Material.HEART_OF_THE_SEA, "suit.module.swimming.name", "suit.module.swimming.levels"),
     JUMP_JETS(SuitPiece.BOOTS, Material.RABBIT_FOOT, "suit.module.jump-jets.name", "suit.module.jump-jets.levels"),
     SOFT_LANDING(SuitPiece.BOOTS, Material.FEATHER, "suit.module.soft-landing.name", "suit.module.soft-landing.levels"),
     MAGNET(SuitPiece.BOOTS, Material.LODESTONE, "suit.module.magnet.name", "suit.module.magnet.levels");
@@ -98,6 +100,11 @@ public enum SuitModule {
 
     public String levelsKey() {
         return this.levelsKey;
+    }
+
+    /** The first resource pack with its picture; empty for those that came with the modules. */
+    public Optional<Version> since() {
+        return this == SWIMMING ? Optional.of(Version.of(7, 2, 0)) : Optional.empty();
     }
 
     public static String numeral(int level) {

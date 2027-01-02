@@ -86,6 +86,13 @@ public final class Centerline {
         return startOnLongestStraight(pieces).map(Centerline::new).map(Centerline::centered);
     }
 
+    /** Straight from point to point and back to the first one, where the start is. */
+    static Centerline through(List<Point> points) {
+        return new Centerline(IntStream.range(0, points.size())
+                .mapToObj(index -> Piece.straight(points.get(index), points.get((index + 1) % points.size())))
+                .toList());
+    }
+
     /** How far to turn at a corner, positive to the right. */
     private static double turn(Point before, Point corner, Point after) {
         return wrap(corner.headingTo(after) - before.headingTo(corner));

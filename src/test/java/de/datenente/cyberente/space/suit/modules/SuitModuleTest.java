@@ -41,7 +41,8 @@ class SuitModuleTest {
         assertEquals(
                 List.of(SuitModule.BACKPACK, SuitModule.JETPACK, SuitModule.SHIELD),
                 SuitModule.of(SuitPiece.CHESTPLATE));
-        assertEquals(List.of(SuitModule.SPEED, SuitModule.MINING), SuitModule.of(SuitPiece.LEGGINGS));
+        assertEquals(
+                List.of(SuitModule.SPEED, SuitModule.MINING, SuitModule.SWIMMING), SuitModule.of(SuitPiece.LEGGINGS));
         assertEquals(
                 List.of(SuitModule.JUMP_JETS, SuitModule.SOFT_LANDING, SuitModule.MAGNET),
                 SuitModule.of(SuitPiece.BOOTS));

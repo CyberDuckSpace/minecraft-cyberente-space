@@ -397,9 +397,18 @@ final class TestPlayer implements AutoCloseable {
 
     /** The text of everything over his hotbar since the last {@link #forgetPackets}. On his thread. */
     String actionBar() throws ReflectiveOperationException {
+        return texts("ClientboundSetActionBarTextPacket");
+    }
+
+    /** All large titles on his screen since the last {@link #forgetPackets}. On his thread. */
+    String titles() throws ReflectiveOperationException {
+        return texts("ClientboundSetTitleTextPacket");
+    }
+
+    private String texts(String packet) throws ReflectiveOperationException {
         List<String> lines = new ArrayList<>();
         for (Object sent : packets().toList()) {
-            if (!sent.getClass().getSimpleName().equals("ClientboundSetActionBarTextPacket")) continue;
+            if (!sent.getClass().getSimpleName().equals(packet)) continue;
             lines.add((String) call(call(sent, "text"), "getString"));
         }
         return String.join("\n", lines);
@@ -407,12 +416,17 @@ final class TestPlayer implements AutoCloseable {
 
     /** What he was told somebody else has in the hands, since the last {@link #forgetPackets}. On his thread. */
     List<ItemStack> handsOf(Entity holder) throws ReflectiveOperationException {
+        return wornBy(holder, "MAINHAND");
+    }
+
+    /** The same for any place on the body. */
+    List<ItemStack> wornBy(Entity holder, String place) throws ReflectiveOperationException {
         List<ItemStack> items = new ArrayList<>();
         for (Object sent : packets().toList()) {
             if (!sent.getClass().getSimpleName().equals("ClientboundSetEquipmentPacket")) continue;
             if (!call(sent, "getEntity").equals(holder.getEntityId())) continue;
             for (Object slot : (List<?>) call(sent, "getSlots")) {
-                if (!call(slot, "getFirst").toString().equals("MAINHAND")) continue;
+                if (!call(slot, "getFirst").toString().equals(place)) continue;
                 Class<?> converter = type("org.bukkit.craftbukkit.inventory.CraftItemStack");
                 items.add((ItemStack) call(converter, "asBukkitCopy", call(slot, "getSecond")));
             }

@@ -27,9 +27,12 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
@@ -51,10 +54,20 @@ final class Ducklings implements Listener {
     private final Messages messages;
     private final InventionRules rules;
     private final BooleanSupplier hasModel;
+    private final Function<Player, Optional<Location>> rides;
     private final Map<UUID, Duckling> walking = new ConcurrentHashMap<>();
 
-    /** @param hasModel whether the resource pack of the server knows how one looks */
-    Ducklings(Ducks ducks, Messages messages, InventionRules rules, BooleanSupplier hasModel) {
+    /**
+     * @param hasModel whether the resource pack of the server knows how one looks
+     * @param rides see {@link InventionModule}
+     */
+    Ducklings(
+            Ducks ducks,
+            Messages messages,
+            InventionRules rules,
+            BooleanSupplier hasModel,
+            Function<Player, Optional<Location>> rides) {
+        this.rides = rides;
         this.ducks = ducks;
         this.messages = messages;
         this.rules = rules;
@@ -77,7 +90,7 @@ final class Ducklings implements Listener {
             player.sendActionBar(this.messages.text("town.invention.duckling.hidden"));
             return;
         }
-        Duckling duckling = new Duckling(this.ducks, player, this.hasModel);
+        Duckling duckling = new Duckling(this.ducks, player, this.hasModel, this.rides);
         this.walking.put(player.getUniqueId(), duckling);
         duckling.live(this::mayStay, () -> this.walking.remove(player.getUniqueId(), duckling));
         player.playSound(player.getLocation(), Sound.BLOCK_COPPER_BULB_TURN_ON, SoundCategory.PLAYERS, 0.6f, 1.6f);

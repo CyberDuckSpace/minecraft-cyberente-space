@@ -198,7 +198,7 @@ class ShipTest {
     // region Beam
     @Test
     void leftClicksFlashWithAPause() {
-        UfoBeam beam = new UfoBeam(ShipKind.UFO::beam, (pilot, target) -> true, player -> {});
+        UfoBeam beam = new UfoBeam(ShipKind.UFO::beam, (pilot, target) -> true, () -> 6, player -> {});
         assertTrue(beam.strike(0));
         assertFalse(beam.strike(UfoBeam.FLASH_PAUSE - 1));
         assertTrue(beam.strike(UfoBeam.FLASH_PAUSE));
@@ -255,7 +255,7 @@ class ShipTest {
 
     @Test
     void aBeamThatHasCaughtNobodyIsOffWhenTheButtonIsLetGo() {
-        UfoBeam beam = new UfoBeam(ShipKind.UFO::beam, (pilot, target) -> true, player -> {});
+        UfoBeam beam = new UfoBeam(ShipKind.UFO::beam, (pilot, target) -> true, () -> 6, player -> {});
         beam.pull();
         assertEquals(UfoBeam.State.PULLING, beam.state());
         beam.hold();
@@ -285,6 +285,10 @@ class ShipTest {
             gap = UfoBeam.closer(gap, ShipKind.UFO.beam().lift());
         assertEquals(UfoBeam.UFO_GAP, gap, 1e-9);
         assertEquals(1, UfoBeam.closer(1, ShipKind.UFO.beam().lift()), "nobody is pushed down");
+        assertEquals(9, UfoBeam.shifted(8, 1, 20), "the pilot pushes them down");
+        assertEquals(20, UfoBeam.shifted(19.5, 1, 20), "not into the ground");
+        assertEquals(UfoBeam.UFO_GAP, UfoBeam.shifted(3, -2, 20), "not into the UFO");
+        assertEquals(UfoBeam.UFO_GAP, UfoBeam.shifted(3, 1, 0.5), "over a roof");
     }
     // endregion
 

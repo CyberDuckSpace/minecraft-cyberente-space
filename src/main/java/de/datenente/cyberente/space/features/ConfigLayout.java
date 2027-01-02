@@ -65,6 +65,7 @@ final class ConfigLayout {
             .add(Feature.RECIPES, "recipes")
             .add(Feature.SNACKS, "snacks")
             .add(Feature.SCOREBOARD, "scoreboard")
+            .add(Feature.FLOATING_TEXT, "floatingText")
             .section("worlds")
             .add(Feature.SPACE_STATION, "spaceStation")
             .add(Feature.SPACE_STATION_HOME, "spaceStationHome")
@@ -83,6 +84,7 @@ final class ConfigLayout {
             .add(Feature.STATION, "moon")
             .add(Feature.STATION_SHOPS, "shops")
             .add(Feature.STATION_CHEST, "chest")
+            .add(Feature.TRASH_CANS, "trashCans")
             .add(Feature.BASES, "bases")
             .add(Feature.DUCK_TOWN, "duckTown")
             .add(Feature.SAFE_ZONES, "safeZones")
@@ -135,6 +137,10 @@ final class ConfigLayout {
             .add(Feature.FLAG_SHOP, "shop")
             .section(STORAGE)
             .add(Feature.STORAGE, ENABLED)
+            .section("creative")
+            .add(Feature.FREE_COINS, "coins")
+            .add(Feature.FREE_ITEMS, "items")
+            .add(Feature.FREE_MISSIONS, "missions")
             .places;
 
     private ConfigLayout() {}

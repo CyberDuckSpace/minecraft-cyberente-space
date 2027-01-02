@@ -28,6 +28,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.town.TownFixtures;
 import de.datenente.cyberente.space.town.build.CableCar;
+import de.datenente.cyberente.space.town.build.LetterBoxes;
 import de.datenente.cyberente.space.town.build.Refit;
 import de.datenente.cyberente.space.town.build.Refit.Change;
 import de.datenente.cyberente.space.town.cable.CableStation;
@@ -55,6 +56,11 @@ final class TownRefitChecks {
     private static final String EARTH = "earth";
     private static final String TOWN = "quakenburg_town";
     private static final NamespacedKey MARK = new NamespacedKey("cyberente", "quakenburg_cable_car");
+
+    /** What came later. */
+    private static final List<NamespacedKey> LATER = Stream.of("quakenburg_cable_ledge", "quakenburg_letter_boxes")
+            .map(name -> new NamespacedKey("cyberente", name))
+            .toList();
 
     /** In the red cabin, as a player with /build may have changed it. */
     private static final String TOUCHED = "red";
@@ -92,7 +98,7 @@ final class TownRefitChecks {
 
         // As it was built again: now it can go, and the rest stays as it is
         set(touched, data(touched.before()));
-        unmark();
+        unmark(MARK);
         switchOn();
         for (Refit refit : this.refits) are(refit.changes(), Change::now);
         Location dock = place(new BlockPos(-15, 9, 4));
@@ -100,6 +106,20 @@ final class TownRefitChecks {
         load(dock, true);
         BaseChecks.patiently(() -> isThere(dock), "no gondola");
         load(dock, false);
+    }
+
+    void goOn() throws Exception {
+        List<Refit> later = Stream.concat(CableCar.ledges().stream(), LetterBoxes.refits().stream())
+                .toList();
+        for (Refit refit : later) are(refit.changes(), Change::now);
+        this.server.space("disable duck_town");
+        for (Refit refit : later) {
+            each(refit.changes(), (change, block) -> block.setBlockData(data(change.before()), false));
+        }
+        for (NamespacedKey mark : LATER) unmark(mark);
+        switchOn();
+        for (Refit refit : later) are(refit.changes(), Change::now);
+        for (Refit refit : this.refits) are(refit.changes(), Change::now);
     }
 
     private Refit touched() {
@@ -124,7 +144,7 @@ final class TownRefitChecks {
                 return state.update();
             });
         }
-        unmark();
+        unmark(MARK);
     }
 
     private void switchOn() throws Exception {
@@ -136,14 +156,15 @@ final class TownRefitChecks {
     // region World
     private boolean isMarked() throws Exception {
         World earth = earth();
-        return this.server.onServer(() -> earth.getPersistentDataContainer().has(MARK));
+        return this.server.onServer(() -> Stream.concat(Stream.of(MARK), LATER.stream())
+                .allMatch(mark -> earth.getPersistentDataContainer().has(mark)));
     }
 
-    private void unmark() throws Exception {
+    private void unmark(NamespacedKey mark) throws Exception {
         World earth = earth();
         this.server.onServer(() -> {
-            isTrue(earth.getPersistentDataContainer().has(MARK), "another key for the mark");
-            earth.getPersistentDataContainer().remove(MARK);
+            isTrue(earth.getPersistentDataContainer().has(mark), "another key for the mark");
+            earth.getPersistentDataContainer().remove(mark);
             return null;
         });
     }

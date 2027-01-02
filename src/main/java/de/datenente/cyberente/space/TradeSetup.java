@@ -37,6 +37,8 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.freight.FreightModule;
 import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
+import de.datenente.cyberente.space.labels.ChestLabels;
+import de.datenente.cyberente.space.labels.LabelSource;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.StationStorage;
@@ -44,6 +46,7 @@ import de.datenente.cyberente.space.npc.KindMarker;
 import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.npc.NpcPlaces;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Payouts;
@@ -65,7 +68,10 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.stream.Stream;
+import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.jspecify.annotations.Nullable;
 
@@ -78,16 +84,20 @@ final class TradeSetup {
     private final SpaceContext context;
     private final Moon moon;
     private final NpcMarkers markers;
+    private final PackPictures pictures;
 
     private @Nullable StorageModule storage;
     private @Nullable StationBases bases;
+    private @Nullable Function<World, List<Block>> enderChests;
+    private @Nullable LabelSource chestLabels;
     private @Nullable StationChestModule stationChest;
     private @Nullable Stakes stakes;
 
-    TradeSetup(SpaceContext context, Moon moon, NpcMarkers markers) {
+    TradeSetup(SpaceContext context, Moon moon, NpcMarkers markers, PackPictures pictures) {
         this.context = context;
         this.moon = moon;
         this.markers = markers;
+        this.pictures = pictures;
     }
 
     /** The bank and its NPCs are those of Core. */
@@ -118,6 +128,7 @@ final class TradeSetup {
                 this.context.messages(),
                 this.context.features(),
                 npcs,
+                this.pictures,
                 places,
                 suits);
         return new ShopModule(
@@ -144,6 +155,7 @@ final class TradeSetup {
         StationBases stations =
                 new StationBases(this.moon.zone(), this.context.messages(), smallBases.directory(), things);
         this.bases = stations;
+        this.enderChests = chests::enderChests;
         List<Class<?>> tables = Stream.of(
                         List.<Class<?>>of(SQLPayout.class),
                         AuctionModule.ENTITIES,
@@ -163,10 +175,16 @@ final class TradeSetup {
                 limits,
                 chests::enderChests,
                 things,
-                tables);
+                tables,
+                this.pictures);
         this.storage = module;
         this.stakes = openStakes(module);
         return module;
+    }
+
+    /** After {@link #auction}. */
+    LabelSource chestLabels() {
+        return Objects.requireNonNull(this.chestLabels);
     }
 
     /** What brings items into the storages: the auction house and the pickup orders; returns {@code /auction}. */
@@ -178,7 +196,12 @@ final class TradeSetup {
         Cashier cashier = new Cashier(payouts(storage), SpaceMode.of(core)::money);
         this.stationChest = new StationChestModule(
                 new StationChestModule.Services(
-                        this.context.plugin(), core, this.context.scheduler(), this.context.messages(), bases),
+                        this.context.plugin(),
+                        core,
+                        this.context.scheduler(),
+                        this.context.messages(),
+                        bases,
+                        this.pictures),
                 storage,
                 cashier,
                 this.context.features().when(Feature.STATION_CHEST));
@@ -190,11 +213,21 @@ final class TradeSetup {
                         this.context.messages(),
                         this.context.features(),
                         bases,
-                        vehicles.freighters()),
+                        vehicles.freighters(),
+                        this.pictures),
                 storage,
                 cashier,
                 config.orders(),
                 CargoModule.itemBytes(this.context.messages()));
+        this.chestLabels = new ChestLabels(
+                this.context.messages(),
+                bases,
+                new ChestLabels.Kinds(
+                        this.context.features().when(Feature.STATION_CHEST),
+                        this.context.features().when(Feature.STORAGE),
+                        storage::opensStorage,
+                        freight::crateOwner),
+                Objects.requireNonNull(this.enderChests));
         CargoModule cargo = new CargoModule(
                 new CargoModule.Services(
                         this.context.plugin(),

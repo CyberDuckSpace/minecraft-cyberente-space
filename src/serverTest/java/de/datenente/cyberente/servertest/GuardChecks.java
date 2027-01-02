@@ -94,7 +94,8 @@ final class GuardChecks {
                         ? Optional.of(new Station(block.getWorld().getUID(), null))
                         : Optional.empty(),
                 place -> this.watched.get(),
-                this.enabled::get));
+                this.enabled::get,
+                figure -> {}));
         // The one of Space takes ours for strays and removes them: each one only knows its own guards
         List<Listener> usual = HandlerList.getRegisteredListeners(space()).stream()
                 .map(RegisteredListener::getListener)

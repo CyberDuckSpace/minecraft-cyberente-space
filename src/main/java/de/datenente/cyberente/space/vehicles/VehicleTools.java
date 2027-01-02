@@ -246,9 +246,19 @@ final class VehicleTools {
         return present().filter(tool -> tool.action().word().equals(word)).findFirst();
     }
 
+    /** Whether this word does something when somebody hangs in the beam. */
+    boolean waitsFor(String word) {
+        return has(VehicleAction.BEAM)
+                && this.tools.keySet().stream()
+                        .anyMatch(
+                                action -> action.isForHanging() && action.word().equals(word));
+    }
+
+    /** The driver is told once, so also what is only there at times. */
     private Set<String> words() {
-        return present()
-                .map(tool -> tool.action().word())
+        return this.tools.keySet().stream()
+                .filter(action -> has(action) || waitsFor(action.word()))
+                .map(VehicleAction::word)
                 .filter(VehicleAction.words()::contains)
                 .collect(Collectors.toSet());
     }

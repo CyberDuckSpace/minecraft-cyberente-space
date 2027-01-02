@@ -26,11 +26,9 @@ package de.datenente.cyberente.space.race.run;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.space.race.money.PotShares;
 import de.datenente.cyberente.space.race.money.PrizeMoney;
-import de.datenente.cyberente.space.race.room.RaceSettings;
 import de.datenente.cyberente.space.race.run.Standings.Finish;
-import de.datenente.cyberente.space.race.track.Course;
+import de.datenente.cyberente.space.race.times.TimedCourse;
 import de.datenente.cyberente.space.race.track.Track;
-import de.datenente.cyberente.space.race.world.TrackSite;
 import de.datenente.cyberente.space.rooms.Room.Member;
 import de.datenente.cyberente.space.stakes.GameId;
 import de.datenente.cyberente.space.stakes.GameResult;
@@ -85,9 +83,9 @@ final class Race {
     }
 
     private final GameId id = GameId.next(StakeKind.RACE);
-    private final RaceSettings settings;
+    private final long stake;
     private final boolean isAlone;
-    private final TrackSite site;
+    private final RaceGround ground;
     private final RaceServices services;
 
     /** Everybody who wanted to drive, in the order of the grid; they get to know how it ends. */
@@ -106,11 +104,11 @@ final class Race {
 
     private volatile Standings standings = new Standings(List.of());
 
-    Race(List<Member> members, RaceSettings settings, TrackSite site, RaceServices services) {
+    Race(List<Member> members, long stake, RaceGround ground, RaceServices services) {
         members.forEach(member -> this.members.put(member.id(), member));
         this.isAlone = members.size() == 1;
-        this.settings = settings;
-        this.site = site;
+        this.stake = stake;
+        this.ground = ground;
         this.services = services;
     }
 
@@ -119,12 +117,12 @@ final class Race {
         return this.id;
     }
 
-    RaceSettings settings() {
-        return this.settings;
+    long stake() {
+        return this.stake;
     }
 
-    TrackSite site() {
-        return this.site;
+    RaceGround ground() {
+        return this.ground;
     }
 
     /** Only once the race {@link #begin begins}. */
@@ -261,6 +259,7 @@ final class Race {
         UUID id = player.getUniqueId();
         boolean isFirst = this.standings.finished().isEmpty();
         this.standings.finish(id, ticks);
+        FinishTitle.show(player, this.services.messages(), this.isAlone ? 0 : place(id), RaceClock.millis(ticks));
         this.services
                 .messages()
                 .send(
@@ -269,7 +268,7 @@ final class Race {
                         RaceClock.show(RaceClock.millis(ticks)),
                         RaceClock.show(bestLap),
                         place(id));
-        track().plan().course().ifPresent(course -> save(course, player, bestLap));
+        this.ground.course().ifPresent(course -> save(course, player, bestLap));
         if (isFirst && !this.standings.isOver()) {
             tellAll("race.first", player.getName(), LAST_SECONDS);
             this.services.scheduler().runGlobalLater(this::stopLate, LAST_SECONDS * SECOND);
@@ -277,7 +276,7 @@ final class Race {
         endIfOver();
     }
 
-    private void save(Course course, Player player, long bestLap) {
+    private void save(TimedCourse course, Player player, long bestLap) {
         this.services
                 .times()
                 .add(course, player.getUniqueId(), player.getName(), bestLap)
@@ -330,7 +329,7 @@ final class Race {
         if (!this.isAlone) {
             List<UUID> arrived = ranking.stream().map(Finish::player).toList();
             boolean hasMoney = this.services.cashier().money().isPresent();
-            double blocks = track().line().length() * this.settings.laps();
+            double blocks = track().line().length() * this.ground.laps();
             long prize = hasMoney ? PrizeMoney.of(blocks, arrived.size()) : 0;
             GameResult result = new GameResult(arrived, PotShares.among(this.started), prize);
             this.services.stakes().settle(this.id, result, this::tellGains);

@@ -18,7 +18,7 @@ drei Stufen.
 
 | Teil | Modul | Stufe 1 / 2 / 3 |
 |---|---|---|
-| Helm | Nachtsicht | Mond und Mars / überall / auch gegen Dunkelheit |
+| Helm | Nachtsicht | Mond und Mars / überall / hebt auch die Dunkelheit auf, die der Wärter (Warden) macht |
 | | Scanner | Erze in 8/12/16 Blöcken leuchten 6/9/12 s nur für dich, auf Bedrock führen Partikel hin; alle 30/20/12 s |
 | | mehr Luft unter Wasser | 2× / 4× / 8× |
 | Oberteil | Rucksack | 9/18/27 Plätze, auf dem Rücken zu sehen |
@@ -26,6 +26,7 @@ drei Stufen.
 | | Schutzschild | 2/4/6 Herzen, lädt nach 15/12/10 s ohne Treffer |
 | Hose | schneller laufen | 10/20/30 % |
 | | schneller abbauen | 15/30/50 % |
+| | schneller schwimmen | wie Wasserläufer I/II/III; auf Bedrock schiebt das Plugin dich in Blickrichtung (`effects/Swimming`) |
 | Stiefel | Sprungdüsen | 2/2,7/3,5 Blöcke |
 | | weiche Landung | −50/−80/−100 % Fallschaden |
 | | Magnet | 4/7/10 Blöcke, nicht beim Schleichen |
@@ -38,11 +39,11 @@ drei Stufen.
 
 ## Upgrade-Bank
 
-Kauft und baut ein in einem Schritt, baut Module als Item wieder aus, [rüstet Geräte auf](tools.md#aufrüsten) und repariert sie. Im Kreativmodus kostet nichts etwas, der Preis steht
-trotzdem da.
+Kauft und baut ein in einem Schritt, baut Module als Item wieder aus, [rüstet Geräte auf](tools.md#aufrüsten) und repariert sie. Was im Kreativmodus kostenlos ist: [Schalter](../configuration/switches.md#creative).
 
 - **Wo:** in jeder Hauptstation: Mond im Labor, Mars in der Kuppel, Erde, Nether und End hinter Nova und Vega an der Wand, Verdania im Norden der Kuppel. Dazu eine in der
   [Werkstatt von Quakenburg](duck-town.md#werkstatt). Space Station und Nebenbasen haben keine. Fertige Stationen und Städte bekommen sie einmal je Welt und nur, wo noch Luft ist, sonst [von Hand](../configuration/equipment.md#upgrade-bank-von-hand).
+- **Darüber** schweben Name und [Zeichen](stations.md#zeichen-über-kisten-und-upgrade-bank), ein Schild hat sie nicht mehr.
 - **Fenster auf Java:** getragene Teile, ein Platz für ein weiteres Teil, blasse Bilder für leere Modulplätze; Klick baut aus, Umschalt-Klick auf ein Modul im Inventar baut ein. Es
   kommt, wenn in `/settings` „Inventar“ gewählt ist. Alle anderen und Bedrock bekommen eine Liste.
 - **Aussehen** (`BenchLook`): je Station ein eigenes, jedes ein eigener Zustand des braunen Pilzblocks. Ein Pack vor 6.3.0 kennt nur das normale, das von Quakenburg kam mit 6.4.0. `BenchPack` fragt deshalb beim Start Core

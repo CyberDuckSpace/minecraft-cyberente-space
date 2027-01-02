@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.Missions;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Location;
@@ -199,8 +200,13 @@ final class SearchWork implements FieldWork, Listener {
                     // If it does not count it appears again
                     remove(step, item);
                     this.missions.countStep(player, assignment);
-                    player.playSound(
-                            player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1f, 1.4f);
+                    SoundGroup.MISSIONS.play(
+                            player,
+                            player.getLocation(),
+                            Sound.BLOCK_AMETHYST_BLOCK_CHIME,
+                            SoundCategory.PLAYERS,
+                            1f,
+                            1.4f);
                 });
     }
 }

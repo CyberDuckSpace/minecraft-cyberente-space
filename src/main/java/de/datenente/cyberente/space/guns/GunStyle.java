@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.guns;
 
 import de.datenente.cyberente.space.moon.laser.LaserBolt;
 import de.datenente.cyberente.space.moon.laser.LaserBolts;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import java.util.List;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -45,6 +46,20 @@ public enum GunStyle {
                     new Particle.DustOptions(Color.fromRGB(0x5BFF3C), 0.7f),
                     0.7),
             new Noise("minecraft:entity.blaze.shoot", 0.6f, 2f)),
+    /** Short and thin, and quieter, because there are so many. */
+    LASER_SMG(
+            new LaserBolt.Look(
+                    Material.LIME_CONCRETE,
+                    0.05f,
+                    Material.LIME_STAINED_GLASS,
+                    0.11f,
+                    0.9f,
+                    "laser_bolt",
+                    new Particle.DustOptions(Color.fromRGB(0x5BFF3C), 0.5f),
+                    1.2),
+            new Noise("minecraft:entity.blaze.shoot", 0.35f, 2f),
+            new Noise("minecraft:entity.firework_rocket.blast", 0.3f, 2f)),
+
     /** Thicker and longer. Fewer particles for each block, because it reaches further. */
     LASER_RIFLE(
             new LaserBolt.Look(
@@ -74,7 +89,7 @@ public enum GunStyle {
     void show(Location muzzle, Location end, LaserBolts bolts) {
         bolts.show(muzzle, end, this.bolt);
         for (Noise noise : this.noises) {
-            muzzle.getWorld().playSound(muzzle, noise.sound(), SoundCategory.PLAYERS, noise.volume(), noise.pitch());
+            SoundGroup.WEAPONS.around(muzzle, noise.sound(), SoundCategory.PLAYERS, noise.volume(), noise.pitch());
         }
     }
 }

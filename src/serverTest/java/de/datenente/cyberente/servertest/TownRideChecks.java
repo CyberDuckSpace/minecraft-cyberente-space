@@ -28,6 +28,8 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.town.cable.CableStation;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -133,6 +135,9 @@ final class TownRideChecks {
         return TestPlayer.joined(this.server, "Cable" + name + this.pond.number());
     }
 
+    /** From the bell along the ledge beside the gondola. */
+    private static final double LEDGE = 1.0 + CableStation.LEDGE;
+
     // region What they do
     /** Next to the gondola, wherever it waits. */
     private void goTo(TestPlayer guest) throws Exception {
@@ -182,12 +187,12 @@ final class TownRideChecks {
             BlockPos west = CableStation.WEST.bell();
             Vector from = feet.toVector().subtract(this.pond.place(west).toVector());
             double toEast = CableStation.EAST.tower() - CableStation.WEST.tower();
-            boolean isWest = from.getX() > -1 && from.getX() < 1;
-            boolean isEast = from.getX() > toEast - 1 && from.getX() < toEast + 1;
+            boolean isWest = from.getX() > -1 && from.getX() < 1 + LEDGE;
+            boolean isEast = from.getX() > toEast - LEDGE && from.getX() < toEast + 1;
             return player.getVehicle() == null
                     && (isWest || isEast)
                     && Math.abs(from.getY()) < 0.1
-                    && from.getZ() > -1
+                    && from.getZ() > -5
                     && from.getZ() < 2
                     && feet.getBlock().isPassable();
         });
@@ -281,7 +286,14 @@ final class TownRideChecks {
                 .map(Minecart.class::cast)
                 .toList();
         first.act(() -> {
-            first.rightClick(carts.getFirst());
+            // As on Bedrock: a click on what one does not see does not count since Paper 26.3
+            for (Minecart cart : carts) {
+                first.player().showEntity(this.server, cart);
+                second.player().showEntity(this.server, cart);
+            }
+            Location here = first.player().getLocation();
+            first.rightClick(Collections.min(
+                    carts, Comparator.comparingDouble(cart -> cart.getLocation().distanceSquared(here))));
             isTrue(
                     first.player().getVehicle() instanceof Pig,
                     "waiting: in " + first.player().getVehicle());

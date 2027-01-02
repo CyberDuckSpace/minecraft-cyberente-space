@@ -104,6 +104,9 @@ final class TownCableChecks {
         this.server.check(
                 "there is never more than one board with the best times",
                 () -> new TownBoardChecks(this.server, pond).run(this.scheduler));
+        this.server.check(
+                "who hits the biscuit at the pond has one more, but only as a number",
+                () -> new TownClickerChecks(this.server, pond).run(this.scheduler));
     }
 
     private void comes(CablePond pond) throws Exception {

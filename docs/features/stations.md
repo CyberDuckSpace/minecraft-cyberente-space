@@ -61,6 +61,8 @@ Kreativ-Inventar.
   `/kill` und der Sturz ins Leere wirken weiter, Fahrzeuge lassen sich weiter durch Schläge einpacken.
 - **Ablauf:** Ist ein Monster in der Zone und ein Spieler höchstens 40 Blöcke entfernt, gräbt sich in 2 Sekunden eine Wache aus dem Boden und schießt mit dem Laser der Laser Gun (6 Schaden, alle 0,8
   Sekunden), auch wenn `guns` aus ist, nicht durch Wände. Nach 4 ruhigen Sekunden versinkt sie, geht der letzte Spieler, sofort. Zuschauer zählen nicht.
+- **Aussehen:** mit Resource Pack ab 7.2.0 ein Roboter in Weiß und Türkis mit Gewehr (`guards/GuardModel`), ohne Pack ein Eisengolem. Der Golem macht weiter alles, `GuardBodies` zeigt nur
+  das Modell an seiner Stelle. Auf Bedrock trägt es ein unsichtbarer Rüstungsständer.
 - **Höchstens 4 Wachen** je Hauptstation (mit allem, was dazugehört) und je Nebenbasis, für jedes Monster eine.
 - **Verschont** werden Spieler, Tiere, Dorfbewohner, Gegner und Gerettete aus Missionen, Monster mit Namen oder Leine, gezähmte, stillgelegte und unverwundbare und der Enderdrache. Auf Wither und Wärter
   schießen sie.
@@ -135,7 +137,7 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 - **Zum Spielen:** nur in der Space Station, mit den Spielen, die offen sind, und wer hinführt (`GamesModule.waiting`).
 - **Warp:** der Knopf erscheint nur, wenn der Warp offen ist, sonst steht dort, was fehlt.
 - **Angebot:** zeigt die Waren zum Ansehen wie `/shop base <basis>`.
-- **Mehr für eine Basis** meldet ein `BaseExtra` an: eigene Knöpfe und Wörter hinter dem Namen. Quakenburg hat so Fridolins Führung, Bestzeiten und Begrüßung.
+- **Mehr für eine Basis** meldet ein `BaseExtra` an: eigene Knöpfe und Wörter hinter dem Namen. Quakenburg hat so Fridolins Führung, das Teichrennen und die Begrüßung.
 - **Nicht entdeckte Nebenbasen** bleiben geheim: keine Vorschläge, dieselbe Antwort wie bei einem erfundenen Namen.
 
 ## Zeichen über dem Kopf
@@ -166,6 +168,37 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 
 Code: `npc/NpcMarker` (welche es gibt), `MarkerEntities` (auch für die Enten), `NpcMarkers` und `MarkerPost`. Eine neue Figur nennt ihr Zeichen in `NpcPerson`. Für NPCs ohne eigene Figur im Pack,
 auch die von Core, reicht ein `KindMarker` mit ihrer Art (`/npc create <art>`).
+
+## Mülleimer
+
+Mit `trashCans` steht in jeder Hauptstation und in der Space Station einer, auch in denen, die schon stehen. Ein Rechtsklick öffnet `/trash` von CyberEnte (Recht `cyberente.trash`), egal was man in der
+Hand hat; wer schleicht, baut daneben.
+
+- **Wo:** neben der Upgrade-Bank, einmal je Welt und nur auf einem freien Platz, in der Space Station an der Wand bei Vega. Nebenbasen und Quakenburg haben keinen.
+- **Von Hand:** `/give <spieler> cyberente:trash_can`. Abgebaut kommt das Item zurück. In Stationen nur mit `/build`.
+- **Aussehen:** ein Kessel, mit Pack 7.2.0 auf Java das Modell `town/trash_can`, mit dem Rücken zur Wand. Darüber schwebt für alle „Mülleimer“, auch auf Bedrock.
+- **Ausgeschaltet** sind es normale Kessel, die leer bleiben.
+
+Code: `trash/`, `moon/station/StationTrash`, `lobby/LobbyTrash`.
+
+## Zeichen über Kisten und Upgrade-Bank
+
+Was mehr kann als ein Block aus Minecraft, sagt es selbst: Darüber schwebt für alle ein Text, auch ohne Pack und auf Bedrock, mit Pack 7.2.0 dazu ein Zeichen. Dasselbe Zeichen steht im Fenster
+neben dem Satz, der es erklärt, und im Titel (Bedrock zeigt dort nur den Text).
+
+| Zeichen (`town/marker/<name>`) | Worüber | Solange |
+|---|---|---|
+| Vorhängeschloss `storage` | Kisten und Endertruhen, die das eigene [Lager](#lager) öffnen | `storage` |
+| zwei Leute `station_chest` | [Stationskiste](#stationskiste) | `stationChest` |
+| Kiste mit Pfeil `crate` | [Verladekiste](trade.md#abholaufträge), mit dem Namen des Besitzers | `pickupOrders` |
+| Pfeil nach oben `bench` | [Upgrade-Bank](suit.md#upgrade-bank), statt des Schilds | `suitModules` |
+
+- **Auch in Stationen, die schon stehen.** Das alte Schild der Upgrade-Bank verschwindet, sobald der Text da ist; ein Schild mit anderem Text bleibt.
+- **Große Kisten** haben eines in der Mitte. Zu sehen ist es aus etwa 25 Blöcken.
+- **Von Admins zugeordnete Kisten** und aufgestellte Bänke bekommen es nach dem ersten Klick oder wenn ihr Chunk neu lädt.
+- **Nichts bleibt übrig:** gespeichert wird nichts, es geht mit dem Block und mit dem Schalter.
+
+Code: `labels/BlockLabels` (hält sie aktuell), ein `LabelSource` je Art von Block, `npc/PackPictures` für das Zeichen im Fenster.
 
 ## Ziel und Kompass
 
@@ -201,7 +234,8 @@ Mit `stationChest` gehört die Redstone-Truhe im Lagerraum neuer Stationen und N
   einer Sekunde. Geliehenes für Missionen und sehr große Items kommen nicht hinein.
 - **Schnelle Klicks:** Das Fenster zeigt das erwartete Ergebnis sofort (`ShownPage`), ein genommenes Item kommt aber erst nach der Antwort der Datenbank ins Inventar. Weitere Klicks warten und laufen
   der Reihe nach, höchstens 10 (`ClickQueue`). Bis dahin liegen ihre Items, wo sie waren. Schließen, Blättern, Tod, eine volle Seite oder eine Störung der Datenbank verwirft die wartenden.
-- **Menü:** Der erste Klick auf die Truhe zeigt eine Erklärung, die Seiten und den Verlauf: wer hat wann was hineingelegt oder genommen, mit Suche.
+- **Menü:** Der erste Klick auf die Truhe zeigt eine Erklärung und die Seiten.
+- **Verlauf:** wer hat wann was hineingelegt oder genommen, mit Suche. Nur für OPs und Spieler mit `cyberente.storage.history`.
 - **Platz:** 324 Plätze (6 Seiten zu 54), kostenlos und fest. Dazukaufen kann man nichts (User, 2026-12-29).
 - **Sicherheit:** Jeder Klick ist ein Auftrag mit eigener Nummer. Er steht mit dem Inventar in der Spielerdatei, bevor die Datenbank ihn ausführt, und die führt jede Nummer nur einmal aus.
 - **Ältere Stationen** haben keine. Liegt in der Truhe etwas, bleibt sie eine normale Kiste, bis sie leer ist.

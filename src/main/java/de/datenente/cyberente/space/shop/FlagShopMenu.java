@@ -211,7 +211,7 @@ final class FlagShopMenu {
     private void buy(Player player, Counter counter, String id, FlagItem.Size size) {
         if (!isAllowed(player)) return;
         // Money is worth nothing to somebody who has everything
-        if (player.getGameMode() == GameMode.CREATIVE) {
+        if (player.getGameMode() == GameMode.CREATIVE && !this.till.isFree(player)) {
             this.messages.send(player, "shop.creative");
             return;
         }

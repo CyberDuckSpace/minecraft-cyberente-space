@@ -25,6 +25,8 @@ package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.CyberEnteServices;
+import de.datenente.cyberente.adminmodes.AdminMode;
+import de.datenente.cyberente.adminmodes.ModeColor;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
@@ -42,11 +44,16 @@ import de.datenente.cyberente.space.build.BuildThings;
 import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.compass.WayCompass;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.games.GamesModule;
+import de.datenente.cyberente.space.guards.GuardBodies;
+import de.datenente.cyberente.space.guards.GuardHits;
 import de.datenente.cyberente.space.guards.GuardModule;
+import de.datenente.cyberente.space.labels.BlockLabels;
+import de.datenente.cyberente.space.labels.LabelSource;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.MissionModule;
@@ -56,10 +63,12 @@ import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.StationRooms;
+import de.datenente.cyberente.space.moon.station.StationTrash;
 import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.npc.NpcPlacer;
 import de.datenente.cyberente.space.npc.NpcPlaces;
 import de.datenente.cyberente.space.npc.NpcViewers;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
@@ -67,13 +76,17 @@ import de.datenente.cyberente.space.planets.PlanetModule;
 import de.datenente.cyberente.space.race.RaceModule;
 import de.datenente.cyberente.space.shop.FlagShop;
 import de.datenente.cyberente.space.shop.ShopModule;
+import de.datenente.cyberente.space.sounds.SoundMenu;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.cable.CableCars;
+import de.datenente.cyberente.space.town.pond.PondRaces;
 import de.datenente.cyberente.space.town.times.PondTimes;
+import de.datenente.cyberente.space.trash.TrashCan;
+import de.datenente.cyberente.space.trash.TrashModule;
 import de.datenente.cyberente.space.tutorial.TutorialModule;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
@@ -84,6 +97,8 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.stream.Stream;
 import org.bukkit.command.Command;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -167,6 +182,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 this.buildMode,
                 new StationRooms());
 
+        AdminMode building = new AdminMode(messages.text("build.mode"), ModeColor.BUILDING);
+        this.buildMode.onTurn(core.getAdminModes().add(this, building)::show);
         AdminItems adminItems = new AdminItems(messages);
         BuildThings things = new BuildThings(this.buildMode, adminItems, taskScheduler, messages);
         this.buildThings = things;
@@ -212,7 +229,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                         bases.directory()::runway,
                         bases.directory()::pads,
                         services.getTravelFade(),
-                        config),
+                        config,
+                        gear.pack()::isAtLeast),
                 moon.station(),
                 pads,
                 planets.stations(),
@@ -227,6 +245,11 @@ public final class CyberEnteSpace extends JavaPlugin {
         NpcMarkers markers =
                 new NpcMarkers(this, taskScheduler, viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
         context.listen(markers);
+        GuardBodies guardBodies =
+                new GuardBodies(this, taskScheduler, viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
+        context.listen(guardBodies);
+        context.listen(new GuardHits(guardBodies));
+        PackPictures pictures = new PackPictures(viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
         StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers, markers);
         npcs.start();
         NpcPlaces npcPlaces = new NpcPlaces(taskScheduler, shared.getNpcs());
@@ -234,7 +257,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         context.listen(npcPlacer);
         context.listen(npcPlaces);
         npcPlaces.start();
-        TradeSetup tradeSetup = new TradeSetup(context, moon, markers);
+        TradeSetup tradeSetup = new TradeSetup(context, moon, markers, pictures);
         GamesModule games = worlds.games(lobby, npcs, gear.pack()::hasGames, tradeSetup::stakes);
         Command recipesCommand = worlds.recipes(games, gear.pack()::hasGames);
         this.trade = tradeSetup;
@@ -256,7 +279,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 townSetup.goods(),
                 markers,
                 npcPlaces,
-                storage.rewards());
+                storage.rewards(),
+                guardBodies);
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(
@@ -266,20 +290,31 @@ public final class CyberEnteSpace extends JavaPlugin {
                 features,
                 moon.zone(),
                 gear.hitRules(),
-                new LaserBolts(this, taskScheduler, shared.getBedrockPacks()));
+                new LaserBolts(this, taskScheduler, shared.getBedrockPacks()),
+                guardBodies);
         Command auctionCommand = tradeSetup.auction(vehicleModule, missionSetup.heavyObjects());
+        BlockLabels labels = new BlockLabels(taskScheduler, markers);
+        labels.add(tradeSetup.chestLabels());
+        labels.add(gear.benches());
+        labels.add(trashCans(context, mainStations, lobby));
+        context.listen(labels.listener());
+        labels.start();
         RaceModule raceModule = tradeSetup.races(vehicleModule, games, gear.pack()::hasGames);
         this.races = raceModule;
         games.start();
         PondTimes pondTimes = townSetup.times(raceModule.times());
-        townSetup.trade(missionModule, shopModule, pondTimes);
-        BaseExtra fridolin = townSetup.residents(viewers, pondTimes, gear.pack()::hasInventions);
-        townSetup.workshop(suitSetup, vehicleModule);
+        PondRaces ponds = townSetup.ponds(raceModule.shared(), pondTimes, viewers);
+        townSetup.trade(missionModule, shopModule, pondTimes, raceModule, vehicleModule.lentCars());
         this.cableCars = townSetup.cableCars(viewers);
+        BaseExtra fridolin =
+                townSetup.residents(viewers, ponds, this.cableCars, gear.pack()::hasInventions, upgrades.quackophone());
+        townSetup.workshop(suitSetup, vehicleModule);
+        townSetup.clicker(viewers);
         ExtraSetup extraSetup = new ExtraSetup(context, moon, commands);
         this.extras = extraSetup;
         extraSetup.chickens();
         extraSetup.snacks();
+        extraSetup.texts();
         missionSetup.life(missionModule.board());
         FlagModule flagModule = extraSetup.flags();
         this.flags = flagModule;
@@ -327,8 +362,26 @@ public final class CyberEnteSpace extends JavaPlugin {
                 recipesCommand,
                 missionModule.oldCommand(),
                 townSetup.command(baseActions, fridolin)));
+        new SoundMenu(shared, taskScheduler, messages, features, List.of(vehicleModule.engineSounds())).add();
         commands.root();
         commands.help();
+    }
+
+    /** In the stations and in the space station; admins can put more of them anywhere. */
+    private static LabelSource trashCans(SpaceContext context, MainStations stations, LobbySetup lobby) {
+        BooleanSupplier enabled = context.features().when(Feature.TRASH_CANS);
+        StationTrash built = new StationTrash(context.logger(), context.scheduler(), stations, enabled);
+        context.features().onChange(Feature.TRASH_CANS, on -> {
+            if (on) context.scheduler().runGlobal(built::buildMissing);
+        });
+        TrashModule module = new TrashModule(
+                context.messages(),
+                enabled,
+                world -> Stream.concat(built.blocks(world).stream(), lobby.trashCans(world).stream())
+                        .toList());
+        context.listen(module.listener());
+        context.core().getExtraItems().add(TrashCan.ID, enabled, () -> TrashCan.item(context.messages()));
+        return module.labels();
     }
 
     @Override

@@ -66,6 +66,9 @@ final class CarBody {
 
     static final float HITBOX_HEIGHT = 1.5f;
 
+    /** About as large as the models that only newer packs have. */
+    private static final String OTHER_MODEL = "speedboat";
+
     private final CarServices services;
 
     private final Car car;
@@ -140,7 +143,7 @@ final class CarBody {
         this.packTurret = this.model.isArmored()
                 ? new PackTurret(location, this.model, this.color, SeatPig.PASSENGER_HEIGHT)
                 : null;
-        this.bedrockBody = BedrockStand.spawn(world, location, carItem(this.model, this.color, 0f));
+        this.bedrockBody = BedrockStand.spawn(world, location, bedrockItem(this.color));
         this.bedrockBody.setVisibleByDefault(false);
         this.bedrockSignal = new BedrockSignal(this.bedrockBody);
         this.bedrockCar = this.model.hasMouth()
@@ -166,6 +169,12 @@ final class CarBody {
             display.setRotation(location.getYaw(), 0f);
             display.setVisibleByDefault(false);
         });
+    }
+
+    /** With a pack that does not have the model yet they see another boat: blocks they would not see at all. */
+    private ItemStack bedrockItem(String color) {
+        if (this.services.viewers().isInPack(this.model)) return carItem(this.model, color, 0f);
+        return carItem(this.services.tag().models().orDefault(OTHER_MODEL), color, 0f);
     }
 
     /** What {@link #packBody} shows with a shut mouth. */
@@ -410,7 +419,7 @@ final class CarBody {
         for (BlockDisplay part : this.bodyParts) {
             if (part.isValid()) part.setBlock(block.createBlockData());
         }
-        ItemStack item = carItem(this.model, newColor, 0f);
+        ItemStack item = bedrockItem(newColor);
         if (this.packBody.isValid()) this.packBody.setItemStack(packItem(this.model, newColor));
         if (this.packTurret != null) this.packTurret.setColor(newColor);
         this.bedrockBody.getEquipment().setItem(EquipmentSlot.HEAD, item);

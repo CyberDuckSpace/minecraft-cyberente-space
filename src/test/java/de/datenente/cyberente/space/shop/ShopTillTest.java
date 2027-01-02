@@ -45,6 +45,7 @@ import de.datenente.cyberente.money.Booking;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestModes;
+import de.datenente.cyberente.space.features.TestFree;
 import de.datenente.cyberente.space.waiting.PlayerData;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +56,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -116,7 +118,8 @@ class ShopTillTest {
             mock(Logger.class),
             this.scheduler,
             mock(Messages.class),
-            TestModes.space(() -> Optional.of(this.money)));
+            TestModes.space(() -> Optional.of(this.money)),
+            TestFree.ALL);
 
     /** Every slot is taken by something else. */
     private void fill() {
@@ -150,6 +153,22 @@ class ShopTillTest {
         verify(this.answer).accept(eq(this.player), any(), eq(false));
         verify(this.money, never()).withdraw(any(), anyLong(), any(), any());
         nothingIsReplaced();
+    }
+
+    @Test
+    void inCreativeModeItIsFree() {
+        when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
+        fill();
+        ItemStack nothing = mock();
+        when(nothing.isEmpty()).thenReturn(true);
+        when(this.player.getItemOnCursor()).thenReturn(nothing);
+        try (MockedStatic<ShopOrder> orders = mockStatic(ShopOrder.class)) {
+            this.till.buy(this.player, BREAD, 1, 10, this.answer);
+            verify(this.answer).accept(eq(this.player), any(), eq(false));
+            this.till.buy(this.player, BREAD, 1, 10, () -> Optional.of(List.of()), player -> true, this.answer);
+            verify(this.answer).accept(eq(this.player), any(), eq(true));
+        }
+        verify(this.money, never()).withdraw(any(), anyLong(), any(), any());
     }
 
     /** Something was picked up while the database worked: the item waits until there is room, and comes once. */

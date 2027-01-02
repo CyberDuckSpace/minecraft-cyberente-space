@@ -284,6 +284,11 @@ final class ParkingHelpChecks {
         return true;
     }
 
+    /** Holds the key up, or lets go of all. On his thread. */
+    static boolean rises(TestPlayer pilot, boolean isHeld) throws ReflectiveOperationException {
+        return press(pilot, isHeld ? Key.UP : Key.NONE);
+    }
+
     private static void forget(TestPlayer pilot) throws Exception {
         pilot.act(() -> {
             pilot.forgetPackets();

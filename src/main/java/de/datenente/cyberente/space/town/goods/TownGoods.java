@@ -30,8 +30,11 @@ import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.missions.PaperItem;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import org.bukkit.NamespacedKey;
+import org.bukkit.event.Listener;
 
 /** The goods of the town as items. They cannot be crafted, and nobody buys them back. */
 public final class TownGoods {
@@ -42,7 +45,12 @@ public final class TownGoods {
     public TownGoods(Messages messages, BooleanSupplier onSale) {
         for (TownGood good : TownGood.values()) {
             PaperItem.Look look = new PaperItem.Look(SpaceKeys.of("town/" + good.id()), good.nameKey(), good.loreKey());
-            this.items.put(good, new PaperItem(messages, SpaceKeys.of(good.id()), look, onSale));
+            NamespacedKey mark = SpaceKeys.of(good.id());
+            this.items.put(
+                    good,
+                    good == TownGood.POND_BISCUITS
+                            ? new PondBiscuits(messages, mark, look, onSale)
+                            : new PaperItem(messages, mark, look, onSale));
         }
     }
 
@@ -57,6 +65,13 @@ public final class TownGoods {
 
     public MissionItem get(TownGood good) {
         return this.items.get(good);
+    }
+
+    public List<Listener> listeners() {
+        return this.items.values().stream()
+                .filter(Listener.class::isInstance)
+                .map(Listener.class::cast)
+                .toList();
     }
 
     /** By their name in {@code missions.json}. */

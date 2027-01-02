@@ -46,7 +46,9 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 💂 [Wachen](features/stations.md#wachen) | Schießen Monster in den geschützten Zonen ab | – | `guards`, `safeZones` |
 | 🏕️ [Basen](features/stations.md#basen) | Flügel, Startbahn, Nebenbasen, kaputte Basen und eigene von Admins, für jede Basis ein Menü mit Kompass und Warp | `/bases` | `bases` |
 | 📦 [Lager](features/stations.md#lager) | Eigenes Lager je Station, mit Space Coins erweiterbar | – | `storage` |
-| 🧺 [Stationskiste](features/stations.md#stationskiste) | Gemeinsame Kiste für alle, mit Verlauf | – | `stationChest` |
+| 🧺 [Stationskiste](features/stations.md#stationskiste) | Gemeinsame Kiste für alle | – | `stationChest` |
+| 🗑️ [Mülleimer](features/stations.md#mülleimer) | Wirft weg, was man hineinlegt | Rechtsklick | `trashCans` |
+| 💬 [Schwebender Text](features/more.md#schwebender-text) | Ein eigener Text, der dort schwebt, wo man ihn hinstellt | – | `floatingText` |
 
 ## [Missionen](features/missions.md)
 
@@ -62,7 +64,7 @@ Andere Plugins ergänzen eigene Missionen über die [API](missions-api.md).
 
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
-| 🔫 [Waffen](features/combat.md#waffen) | Laser Gun, Lasergewehr, Monster mit dem Gravitationslaser | – | `guns` |
+| 🔫 [Waffen](features/combat.md#waffen) | Laser Gun, Laser-SMG, Lasergewehr, Monster mit dem Gravitationslaser | – | `guns` |
 | ⬆️ [Aufrüsten](features/tools.md#aufrüsten) | Waffen, Mining-Geräte und Strahlen, jeder Wert mit eigenen Stufen | Upgrade-Bank | `upgrades` |
 | ⚔️ [Kampf-Sachen](features/combat.md#kampf-sachen) | Energieklinge, Energieschild, Ration und Med-Kit | – | `combatGear` |
 
@@ -92,3 +94,4 @@ Andere Plugins ergänzen eigene Missionen über die [API](missions-api.md).
 | 🏳️ [Flaggen-Shop](features/flags.md) | Iris in der Space Station verkauft alle Flaggen in drei Größen | Iris anklicken, `/npc create flags` | `flagShop` |
 | 🐔 [Huhn beschwören](features/more.md#huhn-beschwören) | Hähnchen auf Ackerboden wird zum Huhn | – | `chicken`, `chickenReward` |
 | 📊 [Seitenleiste](features/more.md#seitenleiste) | Welt, Space Coins und aktive Mission am Rand | `/sidebar` | `scoreboard` |
+| 🔊 [Töne](features/more.md#töne) | Töne einzeln leiser oder ausstellen | `/settings` | – |

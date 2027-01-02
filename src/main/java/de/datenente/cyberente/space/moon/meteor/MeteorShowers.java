@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.moon.MoonRules;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -125,7 +126,10 @@ public final class MeteorShowers {
         for (Player player : players(world)) {
             this.messages.send(player, key);
             this.scheduler.runOn(
-                    player, () -> player.playSound(player.getLocation(), sound, SoundCategory.WEATHER, 1f, 0.6f), null);
+                    player,
+                    () -> SoundGroup.WARNINGS.play(
+                            player, player.getLocation(), sound, SoundCategory.WEATHER, 1f, 0.6f),
+                    null);
         }
     }
 }

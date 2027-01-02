@@ -154,13 +154,4 @@ class PaintShopTest {
         this.shop.paint(this.player, old, "blue", (text, isPainted) -> assertFalse(isPainted));
         verify(this.till, never()).buy(any(), any(), anyInt(), anyLong(), any(), any(), any());
     }
-
-    @Test
-    void inCreativeModeItIsFree() {
-        when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
-        when(this.blue.effectiveName()).thenReturn(net.kyori.adventure.text.Component.text("Auto"));
-        this.shop.paint(this.player, vehicle(), "blue", (text, isPainted) -> assertTrue(isPainted));
-        assertEquals(this.blue, this.slots[SLOT]);
-        verify(this.till, never()).buy(any(), any(), anyInt(), anyLong(), any(), any(), any());
-    }
 }

@@ -31,9 +31,9 @@ import de.datenente.cyberente.preferences.Setting;
 import de.datenente.cyberente.preferences.SettingStore;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.tour.TourQuestions;
+import de.datenente.cyberente.space.town.pond.PondRaces;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
 import de.datenente.cyberente.space.town.residents.Townsfolk;
-import de.datenente.cyberente.space.town.times.PondTimes;
 import java.util.function.Consumer;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -52,7 +52,7 @@ final class GuideMenu {
     private final DuckSpeech speech;
     private final TourGuide tours;
     private final TourQuestions<TourStop> questions;
-    private final PondTimes times;
+    private final PondRaces ponds;
 
     GuideMenu(
             Menus menus,
@@ -61,7 +61,7 @@ final class GuideMenu {
             NpcViewers viewers,
             DuckSpeech speech,
             TourGuide tours,
-            PondTimes times) {
+            PondRaces ponds) {
         this.menus = menus;
         this.messages = messages;
         this.settings = settings;
@@ -71,7 +71,7 @@ final class GuideMenu {
         this.questions = new TourQuestions<>(
                 menus, messages, viewers.bedrock(), () -> speech.name(Townsfolk.FRIDOLIN), tours, tours.memory());
         tours.onClick(this.questions::clicked, this.questions::hit);
-        this.times = times;
+        this.ponds = ponds;
     }
 
     /** Somebody comes into the town. */
@@ -93,10 +93,7 @@ final class GuideMenu {
         Menu.Builder menu = Menu.list(this.speech.name(Townsfolk.FRIDOLIN))
                 .text(this.messages.text("town.guide.menu.text"))
                 .button(tour(player))
-                .button(MenuEntry.of(
-                        this.messages.text("town.times.menu"),
-                        Material.GOLD_BLOCK,
-                        clicker -> openTimes(clicker, back)))
+                .button(MenuEntry.of(this.messages.text("town.race.menu"), Material.OAK_BOAT, this.ponds::open))
                 .button(MenuEntry.of(
                                 this.messages.text(greets ? "town.guide.menu.greets" : "town.guide.menu.silent"),
                                 Material.BELL,
@@ -122,24 +119,6 @@ final class GuideMenu {
         } else {
             this.tours.start(player, null);
         }
-    }
-
-    private void openTimes(Player player, @Nullable Consumer<Player> back) {
-        this.times.refreshFor(player, () -> showTimes(player, back));
-    }
-
-    private void showTimes(Player player, @Nullable Consumer<Player> back) {
-        this.menus.show(
-                player,
-                Menu.list(this.messages.text("town.times.menu"))
-                        .text(this.times.text())
-                        .back(clicker -> open(clicker, back))
-                        // A list needs a button
-                        .button(MenuEntry.of(
-                                this.messages.text("town.times.refresh"),
-                                Material.CLOCK,
-                                clicker -> openTimes(clicker, back)))
-                        .build());
     }
 
     void choose(Player player, boolean greets) {

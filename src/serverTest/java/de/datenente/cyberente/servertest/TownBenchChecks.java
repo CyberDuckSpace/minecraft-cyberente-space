@@ -33,12 +33,12 @@ import de.datenente.cyberente.space.suit.bench.BenchBlock;
 import de.datenente.cyberente.space.suit.bench.BenchLook;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
 import java.util.Set;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.block.Sign;
 import org.bukkit.block.data.MultipleFacing;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -67,8 +67,10 @@ final class TownBenchChecks {
             isTrue(isBench(0), "it is " + type(place(0)));
             isTrue(!isBench(1) && !isBench(2), "more than one");
             isTrue(floor == type(place(0).getRelative(BlockFace.DOWN)), "another floor");
-            Block sign = place(0).getRelative(BlockFace.UP);
-            isTrue(this.server.at(sign.getLocation(), () -> sign.getState() instanceof Sign), "no sign");
+            Location bench = place(0).getLocation();
+            SpaceServerTest.load(this.server, bench, true);
+            eventually(() -> SpaceServerTest.labels(this.server, bench, "Upgrade-Bank") == 1, "no text");
+            SpaceServerTest.load(this.server, bench, false);
             isTrue(look().equals("TOWN") && skin().equals(SKIN), "it looks like " + look() + skin());
             isTrue(this.bases.isProtected(place(0).getLocation()), "not protected");
         });

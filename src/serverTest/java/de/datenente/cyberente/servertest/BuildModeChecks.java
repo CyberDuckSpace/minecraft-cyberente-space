@@ -34,8 +34,12 @@ import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -95,6 +99,18 @@ final class BuildModeChecks {
                     admin.quit();
                     admin.join();
                     hasOwn(admin);
+                }));
+        this.server.check(
+                "a bar shows /build as long as it is on",
+                () -> with(admin -> {
+                    isShown(admin, true);
+                    runs(admin, "build");
+                    isShown(admin, false);
+                    runs(admin, "build");
+                    isShown(admin, true);
+                    admin.quit();
+                    admin.join();
+                    isShown(admin, false);
                 }));
         this.server.check("after a crash the own things are back with the next join", () -> with(this::crashes));
         this.server.check("a death with /build on costs nothing and drops nothing", () -> with(this::dies));
@@ -159,6 +175,21 @@ final class BuildModeChecks {
 
     private static boolean isPutAway(Player player) {
         return player.getPersistentDataContainer().has(PUT_AWAY);
+    }
+
+    private static void isShown(TestPlayer admin, boolean isOn) throws Exception {
+        List<String> bars = isOn ? List.of("Admin-Modus") : List.of();
+        eventually(
+                () -> admin.act(() -> {
+                    List<String> shown = new ArrayList<>();
+                    for (BossBar bar : admin.player().activeBossBars()) {
+                        String name = PlainTextComponentSerializer.plainText().serialize(bar.name());
+                        // There is also the one of day and night
+                        if (name.contains("Admin")) shown.add(name);
+                    }
+                    return shown.equals(bars);
+                }),
+                "the bar: " + bars);
     }
 
     private static void hasOwn(TestPlayer admin) throws Exception {

@@ -28,6 +28,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.guns.LaserRifle;
+import de.datenente.cyberente.space.guns.LaserSmg;
 import de.datenente.cyberente.space.mining.MiningDrill;
 import de.datenente.cyberente.space.mining.MiningLaser;
 import java.util.Iterator;
@@ -52,7 +53,7 @@ final class ToolRecipeChecks {
         this.server.check("rifle, drill and mining laser can be crafted", () -> {
             for (Feature feature : FEATURES) this.server.space("enable " + feature.word());
             try (TestPlayer player = TestPlayer.joined(this.server, "Schmied")) {
-                for (String id : List.of(LaserRifle.ID, MiningDrill.ID, MiningLaser.ID)) {
+                for (String id : List.of(LaserRifle.ID, LaserSmg.ID, MiningDrill.ID, MiningLaser.ID)) {
                     eventually(() -> SpaceServerTest.extraItems().create(id).isPresent(), id + " is still off");
                     player.act(() -> crafts(player, id));
                 }

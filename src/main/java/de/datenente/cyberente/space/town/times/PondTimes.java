@@ -37,10 +37,10 @@ import org.bukkit.entity.Player;
 /** The best laps on the pond, in the same table as those of the car races. */
 public final class PondTimes {
 
-    /** The buoys of the pond. Whoever moves one changes the id. */
+    /** The buoys of the pond and the way through them. Whoever changes one of them changes the id, so that the times can be compared. */
     private record Pond(String id, String messageKey) implements TimedCourse {}
 
-    static final TimedCourse COURSE = new Pond("quakenburg_pond_1", "town.times.course");
+    public static final TimedCourse COURSE = new Pond("quakenburg_pond_2", "town.times.course");
 
     private final TaskScheduler scheduler;
     private final Messages messages;

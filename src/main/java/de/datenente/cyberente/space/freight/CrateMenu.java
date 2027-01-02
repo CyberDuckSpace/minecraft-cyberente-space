@@ -28,6 +28,8 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.auction.AuctionAccess;
 import de.datenente.cyberente.space.freight.FreightDatabase.Contents;
 import de.datenente.cyberente.space.menus.Windows;
+import de.datenente.cyberente.space.npc.NpcMarker;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.storage.StorageModule;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,6 +59,7 @@ final class CrateMenu {
     private final StorageModule storage;
     private final PostMenu posting;
     private final BooleanSupplier hasStorage;
+    private final PackPictures pictures;
 
     /** @param hasStorage whether the storage is switched on: without it crates cannot be opened */
     CrateMenu(
@@ -64,7 +67,8 @@ final class CrateMenu {
             OrderMenu orders,
             StorageModule storage,
             PostMenu posting,
-            BooleanSupplier hasStorage) {
+            BooleanSupplier hasStorage,
+            PackPictures pictures) {
         this.messages = parts.messages();
         this.windows = parts.windows();
         this.access = parts.access();
@@ -76,6 +80,7 @@ final class CrateMenu {
         this.storage = storage;
         this.posting = posting;
         this.hasStorage = hasStorage;
+        this.pictures = pictures;
     }
 
     /** On the player's thread. */
@@ -96,10 +101,16 @@ final class CrateMenu {
                         })));
     }
 
+    /** The one that floats over the crate. */
+    private Component withSymbol(Player player, Component text) {
+        return this.pictures.text(player, NpcMarker.CRATE.picture(Material.BARREL), text);
+    }
+
     // region Owner
     private void showOwner(Player player, Contents contents) {
         Order order = contents.order();
         List<Component> text = new ArrayList<>();
+        text.add(withSymbol(player, this.messages.text("crate.menu.meaning")));
         text.add(this.messages.text("crate.menu.stacks", contents.stacks()));
         List<MenuEntry> buttons = new ArrayList<>();
         if (order == null) {
@@ -139,7 +150,7 @@ final class CrateMenu {
             this.messages.send(player, "crate.gone");
             return;
         }
-        this.storage.openCrate(player, crate.id(), this.messages.text("crate.item.name"), place);
+        this.storage.openCrate(player, crate.id(), withSymbol(player, this.messages.text("crate.item.name")), place);
     }
     // endregion
 

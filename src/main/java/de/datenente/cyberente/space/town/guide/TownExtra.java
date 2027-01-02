@@ -27,14 +27,16 @@ import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.bases.BaseExtra;
 import de.datenente.cyberente.space.town.Towns;
+import de.datenente.cyberente.space.town.pond.PondRaces;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
-/** Fridolin in the menu of Quakenburg, and {@code /bases quakenburg tour} and {@code guide on|off}. */
+/** Fridolin in the menu of Quakenburg, and {@code /bases quakenburg tour}, {@code guide on|off} and {@code race}. */
 final class TownExtra implements BaseExtra {
 
     private static final String TOUR = "tour";
@@ -45,11 +47,13 @@ final class TownExtra implements BaseExtra {
     private final Messages messages;
     private final GuideMenu menu;
     private final TourGuide tours;
+    private final PondRaces ponds;
 
-    TownExtra(Messages messages, GuideMenu menu, TourGuide tours) {
+    TownExtra(Messages messages, GuideMenu menu, TourGuide tours, PondRaces ponds) {
         this.messages = messages;
         this.menu = menu;
         this.tours = tours;
+        this.ponds = ponds;
     }
 
     @Override
@@ -66,7 +70,7 @@ final class TownExtra implements BaseExtra {
         return List.of(
                 isPossible ? tour : tour.withLocked(true).withHint(this.messages.text("town.guide.away")),
                 MenuEntry.of(
-                        this.messages.text("town.guide.menu.more"),
+                        this.messages.text("town.guide.menu.races"),
                         Material.GOLD_BLOCK,
                         clicker -> this.menu.open(clicker, back)));
     }
@@ -74,7 +78,8 @@ final class TownExtra implements BaseExtra {
     @Override
     public List<String> words(CommandSender sender) {
         if (!sender.hasPermission(TownCommand.PERMISSION)) return List.of();
-        return List.of(TOUR, GUIDE + " " + ON, GUIDE + " " + OFF);
+        return Stream.concat(Stream.of(TOUR, GUIDE + " " + ON, GUIDE + " " + OFF), this.ponds.words())
+                .toList();
     }
 
     @Override
@@ -90,6 +95,6 @@ final class TownExtra implements BaseExtra {
         if (words.equals(List.of(TOUR))) return () -> this.menu.startTour(player);
         if (words.equals(List.of(GUIDE, ON))) return () -> this.menu.choose(player, true);
         if (words.equals(List.of(GUIDE, OFF))) return () -> this.menu.choose(player, false);
-        return null;
+        return this.ponds.action(player, words).orElse(null);
     }
 }

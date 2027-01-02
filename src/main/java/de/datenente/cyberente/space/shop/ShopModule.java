@@ -36,6 +36,7 @@ import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.bases.BasesCommand;
 import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.build.AdminItem;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
@@ -50,6 +51,7 @@ import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcPlacer;
 import de.datenente.cyberente.space.npc.NpcPlaces;
 import de.datenente.cyberente.space.npc.NpcSkin;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.suit.SuitRules;
@@ -92,6 +94,7 @@ public final class ShopModule {
             Messages messages,
             Features features,
             StationNpcs npcs,
+            PackPictures pictures,
             NpcPlaces places,
             SuitRules suits) {}
 
@@ -162,7 +165,7 @@ public final class ShopModule {
         vega.moveIn(station, pads);
         planets.forEach(planet -> vega.moveIn(planet, planet::buyerPlace));
 
-        ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, mode);
+        ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, mode, CreativeFree.of(features));
         listen(till);
         // The menu asks whether somebody is at the shopkeeper, and she opens the menu
         AtomicReference<ShopMenu> window = new AtomicReference<>();
@@ -182,6 +185,7 @@ public final class ShopModule {
                         nova::isNear,
                         this.stations,
                         core.getResourcePackPlayers()::hasPack,
+                        services.pictures(),
                         services.suits()));
         window.set(menu);
         this.menu = menu;

@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
 final class RideTask implements TutorialTask {
 
     private static final String COLOR = "orange";
-    private static final int MAX_KMH = 20;
+    private static final LentCars.Kind CAR = new LentCars.Kind("sports", 20);
 
     private final Player player;
     private final Runnable leaveLot;
@@ -81,7 +81,7 @@ final class RideTask implements TutorialTask {
             this.isMissing = true;
             return;
         }
-        Optional<LentCar> parked = cars.lend(place, COLOR, MAX_KMH, this::board);
+        Optional<LentCar> parked = cars.lend(place, CAR, COLOR, this::board);
         parked.ifPresent(lent -> lent.hold(true));
         this.car = parked.orElse(null);
         this.isMissing = parked.isEmpty();

@@ -56,6 +56,8 @@ public class VehicleObject {
     int maxCarsPerChunk = 8;
     // So many animals fit into a UFO; the tractor beam pulls them in
     int maxAnimalsInUfo = 6;
+    // Whether pilots can push players up and down that hang in their tractor beam; animals always
+    boolean beamMovesPlayers = true;
     // Whether cars can be crafted (recipes in docs/recipes.md)
     boolean recipes = false;
     // The same for the UFO, ships and planes

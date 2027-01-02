@@ -51,11 +51,11 @@ final class RaceCommand extends Command implements TreeCommand {
     private static final String RESET = "reset";
 
     private final RaceMenu menu;
-    private final WaitingRoom waiting;
-    private final Races races;
+    private final WaitingRoom<RaceSettings> waiting;
+    private final Races<RaceSettings> races;
     private final Messages messages;
 
-    RaceCommand(RaceMenu menu, WaitingRoom waiting, Races races, Messages messages) {
+    RaceCommand(RaceMenu menu, WaitingRoom<RaceSettings> waiting, Races<RaceSettings> races, Messages messages) {
         super("race", messages.raw("command.race.description"), messages.raw("command.game-race.usage"), List.of());
         this.setPermission(PERMISSION);
         this.menu = menu;

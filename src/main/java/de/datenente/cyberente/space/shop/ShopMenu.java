@@ -31,6 +31,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.suit.SuitMaterial;
 import de.datenente.cyberente.space.suit.SuitRules;
 import java.util.List;
@@ -65,6 +66,7 @@ final class ShopMenu {
      * @param isAtShop whether the player is with the shopkeeper of a station
      * @param stations tells where he is
      * @param hasPack whether he sees our own pictures
+     * @param pictures of the groups
      * @param suits what the materials of the suits are worth
      */
     record Rules(
@@ -73,6 +75,7 @@ final class ShopMenu {
             Predicate<Player> isAtShop,
             ShopStations stations,
             Predicate<Player> hasPack,
+            PackPictures pictures,
             SuitRules suits) {}
 
     private final TaskScheduler scheduler;
@@ -190,8 +193,11 @@ final class ShopMenu {
         this.menus.show(player, menu.build());
     }
 
-    /** The first thing for sale if there is no such item or its feature is off. */
+    /** Its symbol or item; the first thing for sale if there is no such item or its feature is off. */
     private MenuIcon icon(Player player, ShopGroup group) {
+        Optional<GroupSymbol> symbol = GroupSymbol.of(group.icon());
+        if (symbol.isPresent())
+            return this.rules.pictures().icon(player, symbol.get().picture());
         return Stream.concat(Stream.of(group.icon()), group.offers().stream().map(ShopOffer::item))
                 .flatMap(id -> this.items.create(id).stream())
                 .findFirst()
@@ -304,7 +310,7 @@ final class ShopMenu {
     private void buy(Player player, Shelf shelf, ShopOffer offer, int packs, Counter counter) {
         if (!isAllowed(player)) return;
         // Money is worth nothing to somebody who has everything
-        if (player.getGameMode() == GameMode.CREATIVE) {
+        if (player.getGameMode() == GameMode.CREATIVE && !this.till.isFree(player)) {
             this.messages.send(player, "shop.creative");
             return;
         }

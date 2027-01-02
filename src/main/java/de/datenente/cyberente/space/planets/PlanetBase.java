@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * @param leader where the mission leader stands; null without one
  * @param shop where Nova stands
  * @param buyer where Vega stands
- * @param benches where the suit bench can stand and its sign looks, the best first
+ * @param benches where the suit bench can stand and where its front looks, the best first
  */
 public record PlanetBase(
         Map<BlockPos, String> blocks,

@@ -22,7 +22,7 @@ Was für alle gilt, dazu Autos, Boote und Panzerwagen. Eigene Seiten: [UFO, Raum
 
 **Aufruf:** `/vehicle` (kurz `/vh`), `/vehicle horn [kind]`, `/menu` unter Fahrzeuge. Items aus dem Shop, von der [Werkbank](../recipes.md) oder mit `/give`.
 
-- **Modelle:** Klassisch und Limousine (4 Plätze), Sportwagen, Kleinwagen, Raumauto und Kampfauto (2), Bus (6), Rennboot (2), Motorboot (4), Fischerboot (6). Jedes hat seine
+- **Modelle:** Klassisch und Limousine (4 Plätze), Sportwagen, Kleinwagen, Raumauto und Kampfauto (2), Bus (6), Rennboot (2), Motorboot (4), Fischerboot (6). Das Entenboot gibt es nur [auf dem Teich von Quakenburg](duck-town.md#teichrennen). Jedes hat seine
   eigene [Höchstgeschwindigkeit](../configuration/vehicles.md#vehiclejson), das Raumauto ist auf Mond und Mars schneller.
 - **Fahren:** W Gas, S Bremse und rückwärts, A/D lenken (Bedrock: Blickrichtung), Leertaste hupt. Es fährt Stufen von einem Block hoch und bremst an Wänden.
 - **Boote** schwimmen an der Oberfläche, sind auf Wasser schnell und kriechen an Land; am Ufer bleiben sie stehen.

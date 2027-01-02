@@ -25,18 +25,20 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.moon.laser.LaserBolt;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 /**
  * The cannons of an {@link ArmedVehicle}: a left click of the driver shoots to where they point ({@link ArmedVehicle#aim}). The
- * {@link HitRules} say who is hurt, blocks are safe. In protected zones it does not shoot, like the rockets.
+ * {@link HitRules} say who is hurt, blocks are safe.
  */
 final class VehicleLaser {
 
@@ -78,14 +80,12 @@ final class VehicleLaser {
     private final ArmedVehicle vehicle;
     private final GunSight sight;
     private final Strength strength;
-    private final ShotRefusal refusal;
     private int ready;
 
     VehicleLaser(ArmedVehicle vehicle, GunSight sight, Strength strength) {
         this.vehicle = vehicle;
         this.sight = sight;
         this.strength = strength;
-        this.refusal = new ShotRefusal(vehicle);
     }
 
     VehicleTool tool() {
@@ -95,11 +95,6 @@ final class VehicleLaser {
     private void strike(Player pilot) {
         int tick = this.vehicle.ticks();
         if (tick < this.ready) return;
-        if (this.vehicle.guns().hits().isProtected(pilot.getEyeLocation())) {
-            this.ready = tick + ShotRefusal.PAUSE;
-            this.refusal.show(pilot, "vehicle.laser.protected");
-            return;
-        }
         this.ready = tick + this.strength.pause();
         GunSight.Aim aim = this.sight.look(pilot, this.strength.reach());
         shoot(pilot.getWorld(), aim.end());
@@ -115,6 +110,6 @@ final class VehicleLaser {
             this.vehicle.guns().bolts().show(from, end.toLocation(world), LOOK);
         }
         world.spawnParticle(Particle.CRIT, end.toLocation(world), 8, 0.2, 0.2, 0.2, 0.2);
-        world.playSound(place, Sound.ENTITY_BLAZE_SHOOT, 0.8f, 1.9f);
+        SoundGroup.WEAPONS.around(place, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.8f, 1.9f);
     }
 }

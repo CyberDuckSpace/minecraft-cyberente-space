@@ -88,6 +88,7 @@ final class BedrockStorageChecks {
     }
 
     void looks(BedrockPlayer player) throws Exception {
+        player.client().act(() -> player.player().addAttachment(this.server, "cyberente.storage.history", true));
         this.station.tapBlock(player, SHARED_CHEST);
         player.form("Verlauf").press("Verlauf");
         player.form("noch niemand").press("Zurück");

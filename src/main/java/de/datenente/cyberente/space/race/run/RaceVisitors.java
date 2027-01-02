@@ -52,13 +52,13 @@ public final class RaceVisitors implements Listener {
 
     private final TaskScheduler scheduler;
     private final BuildMode buildMode;
-    private final Races races;
+    private final Races<?> races;
     private final WayHome home;
     private final BooleanSupplier isThereAWorld;
 
     /** @param isThereAWorld whether there is a race world at the moment */
     public RaceVisitors(
-            TaskScheduler scheduler, BuildMode buildMode, Races races, WayHome home, BooleanSupplier isThereAWorld) {
+            TaskScheduler scheduler, BuildMode buildMode, Races<?> races, WayHome home, BooleanSupplier isThereAWorld) {
         this.scheduler = scheduler;
         this.buildMode = buildMode;
         this.races = races;

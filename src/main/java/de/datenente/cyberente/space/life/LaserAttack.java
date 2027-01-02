@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.moon.laser.LaserBolt;
 import de.datenente.cyberente.space.moon.laser.LaserBolts;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.tools.HandTool;
 import java.util.EnumSet;
 import java.util.Objects;
@@ -160,7 +161,7 @@ public final class LaserAttack implements Goal<Mob> {
     }
 
     private void sound(Sound sound, float pitch) {
-        this.mob.getWorld().playSound(this.mob.getLocation(), sound, SoundCategory.HOSTILE, 0.8f, pitch);
+        SoundGroup.WEAPONS.around(this.mob.getLocation(), sound, SoundCategory.HOSTILE, 0.8f, pitch);
     }
 
     @Override

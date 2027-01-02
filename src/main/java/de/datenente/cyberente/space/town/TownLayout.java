@@ -67,12 +67,14 @@ public record TownLayout(int radius, List<Spot> spots, List<Way> ways) {
         HIDE,
         /** Two in a row are a gate for boats, in the order of the race; no way leads there. */
         BUOY,
+        /** A letter box at a house, the block itself; no way leads there. */
+        LETTER_BOX,
         /** Only a crossing or a corner of the ways. */
         CROSSING;
 
         /** Whether ways lead there. */
         public boolean isOnWays() {
-            return this != HIDE && this != BUOY;
+            return this != HIDE && this != BUOY && this != LETTER_BOX;
         }
     }
 

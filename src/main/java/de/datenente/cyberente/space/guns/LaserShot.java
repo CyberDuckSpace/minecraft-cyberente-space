@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.guns;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.moon.laser.LaserBolts;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.tools.HandTool;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import java.util.function.BiPredicate;
@@ -96,10 +97,26 @@ public final class LaserShot {
     }
 
     /** Another plugin or the world can be against it. */
-    private boolean hurts(LivingEntity shooter, LivingEntity target, double damage) {
+    private boolean hurts(LivingEntity shooter, LivingEntity target, GunPower power) {
         double before = target.getHealth() + target.getAbsorptionAmount();
-        this.rules.hurtByLaser(shooter, target, damage);
+        if (power.isRapid()) hurtsAgain(shooter, target, power.damage());
+        else this.rules.hurtByLaser(shooter, target, power.damage());
         return target.isDead() || target.getHealth() + target.getAbsorptionAmount() < before;
+    }
+
+    /**
+     * Also who was just hit, but for other attacks nothing changes: they neither hit more often nor are they kept away. And it
+     * pushes nobody, or many shots would carry a target away.
+     */
+    private void hurtsAgain(LivingEntity shooter, LivingEntity target, double damage) {
+        int safeTicks = target.getNoDamageTicks();
+        double lastDamage = target.getLastDamage();
+        Vector motion = target.getVelocity();
+        target.setNoDamageTicks(0);
+        this.rules.hurtByLaser(shooter, target, damage);
+        target.setNoDamageTicks(safeTicks);
+        target.setLastDamage(lastDamage);
+        if (!target.isDead()) target.setVelocity(motion);
     }
 
     /** The same with the usual strength. */
@@ -123,12 +140,13 @@ public final class LaserShot {
                         power.range(),
                         SIZE,
                         entity -> isTarget(entity) && !passed.contains(entity) && this.canHit.test(shooter, entity)),
-                target -> hurts(shooter, target, power.damage()));
+                target -> hurts(shooter, target, power));
         this.style.show(HandTool.muzzle(aim).toLocation(aim.getWorld()), way.end(), this.bolts);
         aim.getWorld().spawnParticle(Particle.CRIT, way.end(), 6, 0.1, 0.1, 0.1, 0.15);
         if (way.hits() == 0) return false;
         if (shooter instanceof Player player) {
-            player.playSound(player, Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.PLAYERS, 0.4f, 1.6f);
+            SoundGroup.WEAPONS.play(
+                    player, player.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.PLAYERS, 0.4f, 1.6f);
         }
         return true;
     }

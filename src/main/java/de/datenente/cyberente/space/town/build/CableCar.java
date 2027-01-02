@@ -25,6 +25,8 @@ public final class CableCar {
     private static final int CABLE = 13;
     private static final int ROOF = CABLE + 2;
 
+    private static final String GATE = "spruce_fence_gate[facing=north,in_wall=false,open=false,powered=false]";
+
     private static final String LEG = "stripped_spruce_log[axis=y]";
 
     /** How to call the gondola. */
@@ -41,6 +43,7 @@ public final class CableCar {
         for (CableStation station : CableStation.values()) {
             car.tower(station.tower());
             car.access(station);
+            car.ledge(station);
         }
         for (int z : CABLES) {
             for (int x = WEST + 3; x < EAST - 1; x++) town.add(x, CABLE, z, "iron_chain[axis=x]");
@@ -57,10 +60,25 @@ public final class CableCar {
                 refit("the eastern station", CableStation.EAST));
     }
 
+    /** Until Space 3.1.0 there was only the small platform behind a fence. */
+    public static List<Refit> ledges() {
+        return List.of(
+                ledge("the ledge in the west", CableStation.WEST), ledge("the ledge in the east", CableStation.EAST));
+    }
+
+    private static Refit ledge(String name, CableStation station) {
+        Consumer<CableCar> before = car -> {
+            car.tower(station.tower());
+            car.access(station);
+        };
+        return refit(name, before, before.andThen(car -> car.ledge(station)));
+    }
+
     private static Refit refit(String name, CableStation station) {
         return refit(name, car -> car.tower(station.tower()), car -> {
             car.tower(station.tower());
             car.access(station);
+            car.ledge(station);
         });
     }
 
@@ -110,6 +128,33 @@ public final class CableCar {
                 station.bell().y(),
                 station.bell().z(),
                 "bell[attachment=floor,facing=east,powered=false]");
+    }
+
+    /**
+     * Beside the platform and along the gondola, open to the sky: there is room for many and for those who are bigger. Two blocks wide
+     * inside its fence, with gates to the gondola, so nobody falls down while it is away.
+     */
+    private void ledge(CableStation station) {
+        int outside = MIDDLE - 5;
+        int inside = MIDDLE - 2;
+        for (int step = -3; step <= CableStation.LEDGE + 1; step++) {
+            int x = station.alongLedge(step);
+            boolean isEnd = step == -3 || step == CableStation.LEDGE + 1;
+            for (int z = outside; z < inside; z++) {
+                this.town.add(x, PLATFORM, z, "spruce_planks");
+                if (isEnd || z == outside) this.town.add(x, PLATFORM + 1, z, "spruce_fence");
+            }
+            if (step > 0) {
+                this.town.add(x, PLATFORM, inside, "spruce_planks");
+                this.town.add(x, PLATFORM + 1, inside, isEnd ? "spruce_fence" : GATE);
+                this.town.add(x, PLATFORM - 1, inside - 1, "stripped_spruce_log[axis=x]");
+            } else if (step == -2 || step == -1) {
+                this.town.set(x, PLATFORM + 1, inside, StationCanvas.AIR);
+                this.town.fill(x, PLATFORM - 1, inside - 1, x, PLATFORM - 1, inside, "stripped_spruce_log[axis=z]");
+            }
+        }
+        this.town.add(station.alongLedge(0), PLATFORM - 1, inside - 1, "stripped_spruce_log[axis=x]");
+        this.town.add(station.alongLedge(CableStation.LEDGE + 1), PLATFORM + 2, outside, "lantern[hanging=false]");
     }
 
     /** With stripes, higher in the middle. */

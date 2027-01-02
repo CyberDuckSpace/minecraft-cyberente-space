@@ -35,7 +35,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Meteoroiden, Schauer | `runGlobalTimer` je Minute, Welt und Ort je Spieler; Start per `runAt(einschlag)` nur, wenn die 3×3 Chunks geladen sind und zur Region gehören. Flug nur als Transformation, kein Teleport | `moon/meteor/` |
 | Abwehr-Laser | Kopf beim Chunk-Load einen Tick später, Drehung alle 5 Ticks; Schuss per `runAt(laser)`, Platzen per `runAt(einschlag)`. Die Grenze liest keine Blöcke. Gehört der Laser einer anderen Region, tut das Gerät am Turm nichts | `moon/laser/` |
 | Monster, Tiere | `runGlobalTimer` je Minute, je Spieler verteilt auf 20 s; nur, wenn die Chunks im Umkreis zur Region gehören. Jedes Monster prüft sich jede Sekunde selbst; Austrag per `EntityRemoveEvent` | `life/` |
-| Wachen | `runGlobalTimer` je Sekunde, je Spieler nur nahe einer Zone; jede Wache hat einen Takt von 2 Ticks. Wer welches Monster hat, steht in einer synchronisierten Liste | `guards/` |
+| Wachen | `runGlobalTimer` je Sekunde, je Spieler nur nahe einer Zone; jede Wache hat einen Takt von 2 Ticks, ihr Modell auch (`GuardBody`, auf der Region des Mobs). Wer welches Monster hat, steht in einer synchronisierten Liste | `guards/` |
 | Luft | je Sekunde im Thread des Spielers, nur Chunks der eigenen Region, sonst gilt das letzte Ergebnis. Der Gang entsteht erst nach Station und Landebahn | `moon/station/RoomAir`, `AirSupply`, `StationAir`, `StationTunnel` |
 | Schutz und seine Grenze | Schutz in den Events. Grenze alle 10 Ticks je Spieler, Umrisse je Gebäude einmal berechnet, ohne Blöcke | `worlds/WorldRules`, `StationZone`, `ZoneBorder` |
 | Neben- und kaputte Basen | `ChunkLoadEvent` meldet per `runGlobal` nur den Platz, die Chunk-Erzeugung fasst nichts an; gebaut wird eine nach der anderen. Beute im `LootGenerateEvent`, der Space Coin danach per `runAt(kiste)` | `bases/` |
@@ -59,14 +59,15 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Items der Missionen | im Thread des Spielers, sobald sich seine Missionen ändern; Kisten im `InventoryOpenEvent` | `missions/gear/` |
 | Schwere Objekte | Tick an der Klick-Box, alle Teile am selben Ort. Wer es hält, ist höchstens 34 Blöcke entfernt und in derselben Region, sonst lässt der Laser los. Was im Frachter ist, steht nur im Speicher | `gravity/`, `missions/haul/` |
 | Teichbahn | Tick am tragenden Schwein, die Sitze folgen per Velocity wie im Auto. `runGlobalTimer` je Sekunde setzt nur per `runAt(station)` eine fehlende Gondel. Klick und Aussteigen im Thread des Spielers. Beim Stopp auf Folia kommen Fahrgäste erst beim nächsten Join auf den Bahnsteig | `town/cable/` |
-| Erfindungen | Schirm, Stiefel und Entchen haben einen Task am Spieler. Steht das Entchen in einer anderen Region, holt es ein Teleport | `town/inventions/` |
-| Quakenburg | Feder und Boot prüfen sich selbst, Runde und Tore zählt das Boot in seinem Tick. Klick auf eine Ente und Reparatur im Thread des Spielers | `town/missions/` |
+| Erfindungen | Schirm, Stiefel und Entchen haben einen Task am Spieler. Steht das Entchen in einer anderen Region, holt es ein Teleport. In der Gondel setzt der Task es alle 2 Ticks auf seinen Platz | `town/inventions/` |
+| Fallschirm | reitet auf dem Spieler und hat einen eigenen Task (alle 2 Ticks). Trägt ihn der Spieler nicht mehr, räumt er sich selbst weg | `worlds/Parachutes` |
+| Quakenburg | Feder und Boot prüfen sich selbst, Runde und Tore zählt ein Task am Fahrer. Klick auf eine Ente und Reparatur im Thread des Spielers | `town/missions/` |
 
 ## Ausrüstung und Weiteres
 
 | Aufgabe | Thread | Klasse |
 |---|---|---|
-| Laser Gun, Lasergewehr, Suche des Gravitationslasers | im Klick; der Strahl geht in Stücken von 4 Blöcken und endet an der Grenze der eigenen Region | `guns/`, `combat/RegionRay` |
+| Laser Gun, Laser-SMG, Lasergewehr, Suche des Gravitationslasers | im Klick; der Strahl geht in Stücken von 4 Blöcken und endet an der Grenze der eigenen Region | `guns/`, `combat/RegionRay` |
 | Monster im Gravitationslaser | Tick am Monster, vor dessen eigener Bewegung: Der Laser setzt nur die Geschwindigkeit. Solange es nicht denkt (`setAware(false)`), trägt es `gravity_held`; kommt es so in die Welt (Neustart, Portal), wacht es sofort auf | `gravity/HeldMob`, `HeldMobs` |
 | Bohrer, Mining-Laser | Bohrer und Fläche im `BlockBreakEvent`. Der Laser hat je Spieler einen Task, solange er an ist, höchstens ein Block mit Fläche je Tick, nur in der eigenen Region | `mining/` |
 | Raumanzug, Module | Attribute am Item, ohne Tasks; Crafter im Thread des Blocks. Nur wer Nachtsicht, Schild, Magnet oder Jetpack trägt, hat einen Task (alle 10 Ticks, im Flug alle 2). Scanner und Magnet lesen nur die eigene Region | `suit/` |
@@ -76,6 +77,8 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Spielecke | Erst die Rennecke, dann die Terrasse über `LobbyExtension` (Snapshots, `runAt(chunk)`), danach bekommt jede Figur ihren Platz; gestartet per `runGlobal` | `lobby/GamesCorner`, `games/` |
 | Runden, Tafeln | Ein `runGlobalTimer` je Sekunde bringt alle Runden weiter, jeder Spieler schaut per `runOn(player)` nach seinem Ziel. Die Tafeln prüft ein Timer alle 5 s, gesetzt werden sie per `runAt(platz)` | `rounds/Rounds`, `lobby/StationBoard` |
 | Zeichen über NPCs | `runOnTimer(figur)` alle 10 Ticks; Display und Ständer stehen am selben Platz, also in derselben Region. Kommt die Figur mit ihrem Chunk zurück, bevor der Server sie vergessen hat, meldet `EntityAddToWorldEvent` sie ein zweites Mal: `StationNpcs.figures()` verhindert doppelte Zeichen und Figuren | `npc/NpcMarkers`, `MarkerPost` |
+| Text und Zeichen über Blöcken | `runGlobalTimer` je Sekunde sammelt die Plätze, `runAt(block)` sieht nach dem Block und setzt das `TextDisplay`; Zeichen wie über NPCs. Kisten findet `ChunkLoadEvent` im Thread ihres Chunks | `labels/` |
+| Schwebende Texte | Jede Interaction hat einen `runOnTimer` je Sekunde, das `TextDisplay` steht am selben Platz. Das Menü ändert sie per `runOn(text)` | `texts/` |
 | Zufallsrezepte | Craften im Thread von Spieler oder Block. Ein `runGlobalTimer` je Sekunde sieht nach der Woche und sagt es jedem Spieler per `runOn(player)`. Letzter Platz im `EntityRemoveFromWorldEvent`, Ankunft per `getChunkAtAsync` und `runAt(platz)`. Nach dem Tod weiter über `FoliaRespawns` | `recipes/` |
 | Huhn | Huhn 100 Schritte zu 2 Ticks, Belohnung per `runAt(target)` | `chicken/` |
 | Schalter | `runGlobal`; Fahrzeuge entfernen per `runOn(seat)`. Der Zustand ist `volatile` und wird bei jedem Ereignis gefragt | `features/Features` |

@@ -25,12 +25,11 @@ package de.datenente.cyberente.space.suit.bench;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
-import de.datenente.cyberente.space.build.SignText;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import java.util.List;
 import java.util.Optional;
-import net.kyori.adventure.text.Component;
+import java.util.Set;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
@@ -39,21 +38,20 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.Sign;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.MultipleFacing;
-import org.bukkit.block.data.Rotatable;
 import org.bukkit.block.sign.Side;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockDataMeta;
 
 /**
  * The suit bench: a giant mushroom block with skin on no side or on one, like the ores of the planets, so the resource pack can
- * give only these states another look, see {@link BenchLook}. The sign on top says what it is, also without the pack.
+ * give only these states another look, see {@link BenchLook}. What it is says the text above it, also without the pack, see {@code BenchLabels}.
  */
 public final class BenchBlock {
 
     private static final Material MATERIAL = Material.BROWN_MUSHROOM_BLOCK;
 
-    /** On the signs from before Space 2.4.0. */
-    private static final String OLD_NAME = "Anzugbank";
+    /** On the signs from before the floating text, the first one up to Space 2.4. */
+    private static final Set<String> SIGNS = Set.of("Anzugbank", "Upgrade-Bank");
 
     private BenchBlock() {}
 
@@ -97,24 +95,14 @@ public final class BenchBlock {
         return item;
     }
 
-    /** Whether there is room for bench and sign. */
+    /** Whether there is room for the bench and the text above it. */
     public static boolean fits(Material place, Material above) {
         return place.isAir() && above.isAir();
     }
 
-    /**
-     * Puts a bench with its sign here, whatever was there. On the thread of the block's region.
-     *
-     * @param front where the sign looks
-     */
-    public static void place(Block block, BlockFace front, BenchLook look, List<Component> text) {
+    /** Puts a bench here, whatever was there. On the thread of the block's region. */
+    public static void place(Block block, BenchLook look) {
         block.setBlockData(bench(look), false);
-        Rotatable rotation = (Rotatable) Material.OAK_SIGN.createBlockData();
-        rotation.setRotation(front);
-        Block above = block.getRelative(BlockFace.UP);
-        above.setBlockData(rotation, false);
-        if (!(above.getState(false) instanceof Sign sign)) return;
-        SignText.write(sign, text);
     }
 
     /** Gives a bench another look, and leaves everything else as it is. On the thread of the block's region. */
@@ -122,12 +110,13 @@ public final class BenchBlock {
         if (isBench(block)) block.setBlockData(bench(look), false);
     }
 
-    /** Gives the sign of a bench its new text if it still has the old name. On the thread of the block's region. */
-    public static void renameSign(Block bench, List<Component> text) {
-        if (!isBench(bench) || !(bench.getRelative(BlockFace.UP).getState(false) instanceof Sign sign)) return;
-        boolean hasOldName = sign.getSide(Side.FRONT).lines().stream()
+    /** Takes away the sign that every bench had up to Space 3.1; one of a player with another text stays. On the thread of the region. */
+    public static void removeSign(Block bench) {
+        Block above = bench.getRelative(BlockFace.UP);
+        if (above.getType() != Material.OAK_SIGN || !(above.getState(false) instanceof Sign sign)) return;
+        boolean isOurs = sign.getSide(Side.FRONT).lines().stream()
                 .map(PlainTextComponentSerializer.plainText()::serialize)
-                .anyMatch(OLD_NAME::equals);
-        if (hasOldName) SignText.write(sign, text);
+                .anyMatch(SIGNS::contains);
+        if (isOurs) above.setType(Material.AIR, false);
     }
 }

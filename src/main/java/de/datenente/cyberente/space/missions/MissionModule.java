@@ -35,10 +35,12 @@ import de.datenente.cyberente.space.build.AdminItem;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
+import de.datenente.cyberente.space.guards.GuardBodies;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
 import de.datenente.cyberente.space.missions.combat.DefeatWork;
@@ -117,7 +119,8 @@ public final class MissionModule {
             Map<String, MissionItem> items,
             HitRules rules,
             NpcMarkers markers,
-            NpcPlaces npcs) {}
+            NpcPlaces npcs,
+            GuardBodies guards) {}
 
     /**
      * What the missions need of the planets.
@@ -220,6 +223,7 @@ public final class MissionModule {
                 this.board,
                 this.leaderPlaces);
         Menus menus = SpaceMenus.missions(services.core(), messages);
+        CreativeFree free = CreativeFree.of(services.features());
         MissionDesk desk = new MissionDesk(
                 logger,
                 tasks,
@@ -234,7 +238,8 @@ public final class MissionModule {
                 runs,
                 admin,
                 compass,
-                storage);
+                storage,
+                free);
         listen(desk.openRewards());
         parties(desk, database, runs, events);
         LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, services.markers(), this.leaderPlaces);
@@ -313,7 +318,8 @@ public final class MissionModule {
         listen(new SiteField(messages, this.board));
         CyberEnteCore core = this.services.core();
         LaserBolts bolts = new LaserBolts(this.services.plugin(), tasks, core.getBedrockPacks());
-        Enemies enemies = new Enemies(tasks, messages, this.board, this.services.rules(), bolts);
+        Enemies enemies =
+                new Enemies(tasks, messages, this.board, this.services.rules(), bolts, this.services.guards()::wear);
         listen(enemies);
         HerdGlow glow = new HerdGlow(
                 this.services.plugin(),
@@ -353,7 +359,7 @@ public final class MissionModule {
         kind(
                 RepairTask.TYPE,
                 RepairTask.factory(messages, places),
-                new SiteWork(sites, new RepairAction(messages, counter, sites)));
+                new SiteWork(sites, new RepairAction(messages, counter, sites, CreativeFree.of(features))));
         kind(
                 SignalTask.TYPE,
                 TaskSettings.Factory.always(new SignalTask(messages, places)),
