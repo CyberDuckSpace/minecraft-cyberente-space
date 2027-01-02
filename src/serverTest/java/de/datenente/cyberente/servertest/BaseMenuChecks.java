@@ -123,6 +123,10 @@ final class BaseMenuChecks {
         onBedrock("Bedrock: the menus of the bases are forms", "Base", guest -> {
             guest.client().teleport(moon.station());
             guest.command("base");
+            BedrockForm here = guest.form("Mondstation");
+            isTrue(!here.has("Marsstation"), "a base of another world: " + here.buttons());
+            here.press("Andere Welten");
+            guest.form("Marsstation").press("Zur\u00FCck");
             guest.form("Mondstation").press("Mondstation");
             guest.form("Raumstation mit Kuppel").press("Kompass dorthin");
             withWarps(() -> {

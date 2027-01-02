@@ -348,6 +348,8 @@
   "base.has.shop": "<white>Shop</white>",
   "base.has.storage": "<white>dein Lager</white>",
   "base.list.button": "<aqua>{0}</aqua> <gray>({1}, X {2}, Z {3})</gray>",
+  "base.list.elsewhere": "Andere Welten <gray>({0})</gray>",
+  "base.list.elsewhere.title": "<gold>Andere Welten</gold>",
   "base.list.empty": "<gray>Gerade gibt es keine Basen.</gray>",
   "base.list.hidden": "<gray>Noch nicht entdeckte Nebenbasen:</gray> <white>{0}</white>",
   "base.list.row": "<aqua>{0}</aqua> <gray>\u00B7 {1} \u00B7 X {2}, Z {3}</gray>",

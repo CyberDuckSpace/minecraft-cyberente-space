@@ -52,7 +52,7 @@ public final class BaseActions {
     }
 
     private void openList(Player player) {
-        this.guide.open(player, null, (clicker, base) -> this.menu.open(clicker, base, this::openList));
+        this.guide.open(player, null, this.menu::open);
     }
 
     /**

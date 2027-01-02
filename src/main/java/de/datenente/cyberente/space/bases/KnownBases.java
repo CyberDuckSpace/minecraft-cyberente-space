@@ -85,9 +85,11 @@ final class KnownBases {
                         Planet.of(base.place().getWorld()).filter(this.enabled).isPresent());
     }
 
-    /** How many side bases nobody has found yet. */
-    long hidden() {
-        return onPlanets().filter(base -> !base.isFound()).count();
+    /** How many side bases of these worlds nobody has found yet. */
+    long hidden(Predicate<World> where) {
+        return onPlanets()
+                .filter(base -> !base.isFound() && where.test(base.place().getWorld()))
+                .count();
     }
 
     /** By one of its {@link #names}. Says nothing else about a base that nobody has found than about one that does not exist. */

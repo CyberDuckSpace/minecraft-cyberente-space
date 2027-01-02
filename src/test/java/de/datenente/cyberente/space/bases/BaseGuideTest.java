@@ -38,7 +38,11 @@ import de.datenente.cyberente.space.compass.Destination;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.generator.ChunkGenerator;
 import org.junit.jupiter.api.Test;
 
 class BaseGuideTest extends BaseFixture {
@@ -59,13 +63,46 @@ class BaseGuideTest extends BaseFixture {
                 .thenReturn(Optional.of(new Destination(
                         Component.text("x"), this.found.place(), 30, "/bases aurora compass", () -> true)));
         List<OfficialBase> clicked = new ArrayList<>();
-        this.guide.open(this.player, null, (clicker, base) -> clicked.add(base));
+        this.guide.open(this.player, null, (clicker, base, back) -> clicked.add(base));
         List<MenuEntry> buttons = shown().buttons();
         assertEquals(
                 List.of(false, true, false),
                 buttons.stream().map(MenuEntry::chosen).toList());
         buttons.getFirst().onClick().accept(this.player, null);
         assertEquals(List.of(this.station), clicked);
+    }
+
+    @Test
+    void basesOfOtherWorldsAreBehindAButton() {
+        this.town = base("quakenburg", this.secondMoon, OfficialBase.Kind.TOWN, true);
+        List<Consumer<Player>> back = new ArrayList<>();
+        this.guide.open(this.player, null, (clicker, base, again) -> back.add(again));
+        assertEquals(List.of("moon_station", "base_aurora", "Andere Welten (2)"), labels());
+        assertTrue(plain(shown().texts().getFirst()).endsWith(": 1"), "the hidden one is here");
+        shown().buttons().getLast().onClick().accept(this.player, null);
+        List<String> others = labels();
+        assertEquals(List.of("mars_station", "quakenburg"), others);
+        assertTrue(shown().texts().isEmpty(), "nothing is hidden there");
+        shown().buttons().getFirst().onClick().accept(this.player, null);
+        shown().back().accept(this.player);
+        assertEquals("moon_station", labels().getFirst());
+        back.getFirst().accept(this.player);
+        assertEquals(others, labels(), "back from a base of another world");
+    }
+
+    @Test
+    void aWorldWithoutBasesShowsAllOthersAtOnce() {
+        World lobby = world(ChunkGenerator.class);
+        when(this.player.getWorld()).thenReturn(lobby);
+        this.guide.open(this.player, null, (clicker, base, again) -> {});
+        assertEquals(List.of("moon_station", "base_aurora", "mars_station"), labels());
+    }
+
+    /** The names on the buttons, without where they are. */
+    private List<String> labels() {
+        return shown().buttons().stream()
+                .map(button -> plain(button.label()).replaceFirst(" \\(.* X .*", ""))
+                .toList();
     }
 
     @Test

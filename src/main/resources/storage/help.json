@@ -253,7 +253,7 @@
         "Mitte: Eisenbarren, Diamant, Eisenbarren",
         "Unten: Eisenbarren, Redstoneblock, Eisenbarren",
         { "type": "section", "text": "Nebenbasen", "feature": "bases" },
-        "<yellow>/bases</yellow>: alle Stationen und gefundenen Basen, mit Warp und Kompass",
+        "<yellow>/bases</yellow>: Stationen und gefundene Basen dieser Welt, mit Warp und Kompass. Dazu <white>Andere Welten</white>",
         "Direkt: <yellow>/bases \\<base></yellow>",
         "Wer eine <white>Nebenbasis</white> zuerst findet, öffnet den Warp für alle. Sie hat Luft, Betten, Lager und einen Landeplatz.",
         "<white>Kaputte Basen</white> gehören niemandem: Beute nehmen, abbauen, was du brauchst."

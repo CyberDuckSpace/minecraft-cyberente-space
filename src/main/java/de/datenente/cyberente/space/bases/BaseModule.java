@@ -230,7 +230,7 @@ public final class BaseModule implements PlaceList {
     /** For somebody who chooses where to go: a click on a base sets the compass. */
     @Override
     public void open(Player player, Consumer<Player> back) {
-        this.guide.open(player, back, (clicker, base) -> this.guide.show(clicker, base.id()));
+        this.guide.open(player, back, (clicker, base, again) -> this.guide.show(clicker, base.id()));
     }
 
     /**

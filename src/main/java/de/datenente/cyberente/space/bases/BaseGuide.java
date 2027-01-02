@@ -33,7 +33,7 @@ import de.datenente.cyberente.space.compass.Destination;
 import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import java.util.Collection;
-import java.util.function.BiConsumer;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
@@ -83,31 +83,85 @@ final class BaseGuide {
         ChatList list = new ChatList(this.messages);
         sender.sendMessage(list.title(this.messages.text("base.list.title")));
         known.forEach(base -> sender.sendMessage(list.row(describe("base.list.row", base))));
-        if (this.bases.hidden() > 0) this.messages.send(sender, "base.list.hidden", this.bases.hidden());
+        long hidden = this.bases.hidden(world -> true);
+        if (hidden > 0) this.messages.send(sender, "base.list.hidden", hidden);
     }
 
-    /**
-     * On the thread of the player.
-     *
-     * @param onClick what a click on a base does
-     */
-    void open(Player player, @Nullable Consumer<Player> back, BiConsumer<Player, OfficialBase> onClick) {
-        Collection<OfficialBase> known = this.bases.known(player);
-        if (known.isEmpty()) {
+    /** What a click on a base of the list does. */
+    interface Choice {
+        /** @param back opens the same list again */
+        void of(Player player, OfficialBase base, Consumer<Player> back);
+    }
+
+    /** First the bases of the world the player is in, a button leads to all others. On the thread of the player. */
+    void open(Player player, @Nullable Consumer<Player> back, Choice choice) {
+        List<OfficialBase> here = known(player, true);
+        List<OfficialBase> elsewhere = known(player, false);
+        if (here.isEmpty() && elsewhere.isEmpty()) {
             this.messages.send(player, "base.list.empty");
             return;
         }
-        Menu.Builder menu = Menu.list(this.messages.text("base.list.title")).oneColumn();
-        if (this.bases.hidden() > 0) menu.text(this.messages.text("base.list.hidden", this.bases.hidden()));
-        for (OfficialBase base : known) {
+        Consumer<Player> again = clicker -> open(clicker, back, choice);
+        if (here.isEmpty()) {
+            showElsewhere(player, "base.list.title", elsewhere, back, again, choice);
+            return;
+        }
+        Menu.Builder menu = list(player, "base.list.title", here, true, again, choice);
+        if (!elsewhere.isEmpty()) {
             menu.button(MenuEntry.of(
-                            describe("base.list.button", base),
-                            Material.COMPASS,
-                            clicker -> onClick.accept(clicker, base))
-                    .withChosen(isGoal(player, base)));
+                    this.messages.text("base.list.elsewhere", elsewhere.size()),
+                    Material.ENDER_EYE,
+                    clicker -> openElsewhere(clicker, again, choice)));
         }
         if (back != null) menu.back(back);
         this.menus.show(player, menu.build());
+    }
+
+    /** Asks again: meanwhile he can have changed the world. */
+    private void openElsewhere(Player player, Consumer<Player> back, Choice choice) {
+        List<OfficialBase> elsewhere = known(player, false);
+        Consumer<Player> again = clicker -> openElsewhere(clicker, back, choice);
+        if (elsewhere.isEmpty()) back.accept(player);
+        else showElsewhere(player, "base.list.elsewhere.title", elsewhere, back, again, choice);
+    }
+
+    private void showElsewhere(
+            Player player,
+            String title,
+            List<OfficialBase> bases,
+            @Nullable Consumer<Player> back,
+            Consumer<Player> again,
+            Choice choice) {
+        Menu.Builder menu = list(player, title, bases, false, again, choice);
+        if (back != null) menu.back(back);
+        this.menus.show(player, menu.build());
+    }
+
+    /** @param again opens this list once more */
+    private Menu.Builder list(
+            Player player,
+            String title,
+            List<OfficialBase> bases,
+            boolean isHere,
+            Consumer<Player> again,
+            Choice choice) {
+        Menu.Builder menu = Menu.list(this.messages.text(title)).oneColumn();
+        long hidden = this.bases.hidden(world -> world.equals(player.getWorld()) == isHere);
+        if (hidden > 0) menu.text(this.messages.text("base.list.hidden", hidden));
+        for (OfficialBase base : bases) {
+            menu.button(MenuEntry.of(
+                            describe("base.list.button", base),
+                            Material.COMPASS,
+                            clicker -> choice.of(clicker, base, again))
+                    .withChosen(isGoal(player, base)));
+        }
+        return menu;
+    }
+
+    private List<OfficialBase> known(Player player, boolean isHere) {
+        return this.bases.known(player).stream()
+                .filter(base -> player.getWorld().equals(base.place().getWorld()) == isHere)
+                .toList();
     }
 
     /** With its name, where it is and its coordinates. */

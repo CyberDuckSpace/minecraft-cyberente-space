@@ -125,7 +125,7 @@ In neuen Chunks; erkundetes Land bleibt, wie es ist. Die ersten drei Nebenbasen 
 
 ### Menü einer Basis
 
-`/bases` listet alle bekannten Basen, `/bases <base>` öffnet das Menü einer einzelnen (`bases/BaseMenu`), auf Bedrock als Formular, in der Konsole als Text. Die Space Station (`spaceStation`, immer
+`/bases` listet die bekannten Basen der Welt, in der man ist, der Knopf „Andere Welten“ alle übrigen (gibt es hier keine, stehen sie gleich da). `/bases <base>` öffnet das Menü einer einzelnen (`bases/BaseMenu`), auf Bedrock als Formular, in der Konsole als Text. Die Space Station (`spaceStation`, immer
 zuerst) und Quakenburg (`duckTown`) gehören dazu, auch ohne `bases`; nur `/bases` kennt sie als Basis, für alles andere sind sie keine. Namen: `space_station` oder `lobby`, `moon_station` oder `moon`,
 Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 
