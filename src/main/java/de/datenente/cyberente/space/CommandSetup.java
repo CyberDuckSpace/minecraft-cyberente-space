@@ -66,6 +66,7 @@ final class CommandSetup {
             Feature.RECIPES,
             Feature.SNACKS,
             Feature.FLAGS,
+            Feature.FLOATING_TEXT,
             Feature.WORLDS,
             Feature.SCOREBOARD,
             Feature.SHOP,

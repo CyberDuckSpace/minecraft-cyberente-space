@@ -11,6 +11,8 @@ An der Werkbank, auch im Rezeptbuch. Admins bekommen die Items mit [`/give`](com
 <img src="images/recipes/bire_bread.svg" alt="Rezept: bire bread" width="420">
 <img src="images/recipes/cola_potion.svg" alt="Rezept: cola potion" width="420">
 
+**Schwebender Text:** Feder über einem Eichenschild, Schalter `floatingText`.
+
 **UFO:** Schalter `ufo`.
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">

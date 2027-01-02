@@ -72,7 +72,8 @@ class SpaceConfigUpgradeTest {
             "free_coins",
             "free_items",
             "free_missions",
-            "trash_cans");
+            "trash_cans",
+            "floating_text");
 
     private static Map<String, String> moves() {
         Map<String, String> moves = new LinkedHashMap<>();
@@ -92,6 +93,7 @@ class SpaceConfigUpgradeTest {
         moves.put("station", "stations.moon");
         moves.put("station_shops", "stations.shops");
         moves.put("station_chest", "stations.chest");
+        moves.put("floating_text", "floatingText");
         moves.put("trash_cans", "stations.trashCans");
         moves.put("bases", "stations.bases");
         moves.put("duck_town", "stations.duckTown");
@@ -190,6 +192,7 @@ class SpaceConfigUpgradeTest {
                         "recipes",
                         "snacks",
                         "scoreboard",
+                        "floatingText",
                         "worlds",
                         "stations",
                         "life",

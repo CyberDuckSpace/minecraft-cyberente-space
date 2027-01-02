@@ -25,6 +25,7 @@
 | `missions` | `moon` | [Missionsleiter](../features/missions.md) und `/mission` | Kühe in Not, Gefangene und Gegner verschwinden. Kristalle und Erze lassen sich weiter abbauen |
 | `recipes` | – | [Zufallsrezepte](../features/worlds.md#zufallsrezepte-welt), `/game recipes` und Tilda in der Space Station. Die Welt legt ein [Admin](worlds.md#zufallsrezepte) an | überall normale Rezepte, Befehl und Tilda sind weg. Wer dort ist, kommt mit `/spawn` heraus; die Trennung bleibt |
 | `snacks` | – | [Brote und Cola](../recipes.md) an der Werkbank. Hat ein älteres CyberEnte sie noch selbst, entscheidet dessen Schalter `recipes` | keine Rezepte, vorhandene Items bleiben |
+| `floatingText` | – | [Schwebender Text](../features/more.md#schwebender-text): Rezept, aufstellen, ändern | kein Rezept, aufgestellte sind unsichtbar, bleiben aber gespeichert |
 | `scoreboard` | – | [Seitenleiste](../features/more.md#seitenleiste) und `/sidebar` | wer sie ausgeblendet hat, bei dem bleibt sie es |
 
 ## `worlds`

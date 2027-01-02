@@ -65,6 +65,7 @@ final class ConfigLayout {
             .add(Feature.RECIPES, "recipes")
             .add(Feature.SNACKS, "snacks")
             .add(Feature.SCOREBOARD, "scoreboard")
+            .add(Feature.FLOATING_TEXT, "floatingText")
             .section("worlds")
             .add(Feature.SPACE_STATION, "spaceStation")
             .add(Feature.SPACE_STATION_HOME, "spaceStationHome")

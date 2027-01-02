@@ -360,6 +360,17 @@
       ]
     },
     {
+      "name": "floating_text",
+      "group": "building",
+      "aliases": ["text", "schwebetext"],
+      "permission": null,
+      "title": "Schwebender Text",
+      "lines": [
+        "Eine Feder über einem Eichenschild ergibt an der Werkbank einen <white>schwebenden Text</white>. Stell ihn hin wie einen Block und schreib, was dort steht.",
+        "Klick deinen Text an, um ihn zu ändern oder abzubauen. Ein <white>|</white> beginnt eine neue Zeile."
+      ]
+    },
+    {
       "name": "worlds",
       "aliases": ["welten"],
       "permission": null,

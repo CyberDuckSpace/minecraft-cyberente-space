@@ -92,6 +92,9 @@ permissions:
   cyberente.sidebar:
     description: Erlaubt /sidebar - eigene Seitenleiste aus- und einblenden.
     default: true
+  cyberente.floating-text.others:
+    description: Erlaubt, schwebende Texte anderer Spieler zu ändern und abzubauen.
+    default: op
   cyberente.storage.history:
     description: Zeigt an der Stationskiste den Verlauf - wer hat was hineingelegt oder genommen.
     default: op

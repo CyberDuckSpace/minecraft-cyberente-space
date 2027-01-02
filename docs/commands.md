@@ -69,6 +69,7 @@
 | Permission | Beschreibung | Standard |
 |---|---|---|
 | `cyberente.auction.admin` | Angebote und Abholaufträge anderer im Menü entfernen, ihre Verladekisten abbauen; Items und Lohn gehen an die Besitzer zurück | OP |
+| `cyberente.floating-text.others` | [schwebende Texte](features/more.md#schwebender-text) anderer ändern und abbauen | OP |
 | `cyberente.storage.history` | den Verlauf der [Stationskiste](features/stations.md#stationskiste) sehen: wer hat was hineingelegt oder genommen | OP |
 | `cyberente.vehicle.admin` | Fahrzeuge anderer fahren, färben, einpacken und ihren Laderaum öffnen, ohne dass sie den Besitzer wechseln | OP |
 | `cyberente.worlds.forcedelete` | `/worlds forcedelete` – auch nicht registrierte Welten löschen; Hauptwelt samt Nether/End bleibt geschützt | OP |
@@ -83,7 +84,7 @@
 | `ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `plane_sport`, `plane_travel`, `plane_cargo`, `plane_combat` | `[farbe]` |
 | `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots` | Netherit; mit Material: `suit_leather_helmet`, `suit_chain_…`, `suit_copper_…`, `suit_iron_…`, `suit_diamond_…` |
 | `suit_module` | `<modul> <stufe>` |
-| `suit_bench`, `charging_pad`, `trash_can`, `energy_cell`, `air_generator`, `air_duct`, `moon_laser`, `loading_crate`, `cargo_box_small`, `cargo_box_large` | |
+| `suit_bench`, `charging_pad`, `trash_can`, `floating_text`, `energy_cell`, `air_generator`, `air_duct`, `moon_laser`, `loading_crate`, `cargo_box_small`, `cargo_box_large` | |
 | `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `laser_gun`, `laser_rifle`, `gravity_laser`, `mining_drill`, `mining_laser` | |
 | `feather_umbrella`, `pond_boots`, `wind_up_duckling`, `quackophone` | |
 | `moon_crystal`, `mars_ore`, `glow_resin`, `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` | |

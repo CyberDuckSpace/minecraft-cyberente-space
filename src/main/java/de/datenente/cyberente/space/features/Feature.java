@@ -161,7 +161,9 @@ public enum Feature implements Switch<Feature> {
     /** In creative mode a mission that wants items goes on without them. */
     FREE_MISSIONS("feature.free-missions", null),
     /** In every main station and in the space station stands one. */
-    TRASH_CANS("feature.trash-cans", null);
+    TRASH_CANS("feature.trash-cans", null),
+    /** An item players put up, with a text of their own. */
+    FLOATING_TEXT("feature.floating-text", null);
 
     private final String id;
 
@@ -244,6 +246,7 @@ public enum Feature implements Switch<Feature> {
                             CHICKEN_REWARD,
                             RECIPES,
                             SNACKS,
+                            FLOATING_TEXT,
                             FLAGS,
                             FLAG_WIND -> "features.group.items";
                     case FLAG_SHOP,
