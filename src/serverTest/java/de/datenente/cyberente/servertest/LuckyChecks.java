@@ -113,6 +113,7 @@ final class LuckyChecks {
         this.server.check("every outcome happens without an error", this::outcomes);
         this.server.check("who falls comes back to the start", this::falls);
         this.server.check("who dies comes back to the start", this::dies);
+        new RoundChecks(this.server).lucky(world());
         this.server.check("there is nothing of Space, and the purse is another one", this::closed);
         this.server.check("nothing opens while the islands are in no mode", this::withoutMode);
         this.server.check("nothing opens after switching it off", () -> {

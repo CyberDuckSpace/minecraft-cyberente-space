@@ -250,6 +250,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             LargeStationChecks large = new LargeStationChecks(this);
             large.update(LOBBY);
             large.complete(LOBBY);
+            new RoundChecks(this).boards(LOBBY);
             large.clerks(LOBBY);
             large.landing(LOBBY, getServer().getWorlds().getFirst());
         });
