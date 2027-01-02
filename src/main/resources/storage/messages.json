@@ -389,7 +389,7 @@
   "base.found": "<green>Du hast die Nebenbasis</green> <aqua>{0}</aqua> <green>entdeckt.</green>",
   "base.found-warp": "<gray>Ab jetzt führt</gray> <yellow>/warp {0}</yellow> <gray>für alle hierher.</gray>",
   "base.unknown": "<red>Die Basis {0} kennt niemand.</red> <gray><yellow>/bases</yellow> zeigt alle entdeckten.</gray>",
-  "base.way-by-ship": "<gray>Im Raumschiff:</gray> <yellow>{0}</yellow><gray>. Dort zeigt dir der Kompass den Weg.</gray>",
+  "base.way-by-ship": "<gray>Im Raumschiff:</gray> <yellow><command>{0}</command></yellow><gray>. Dort zeigt dir der Kompass den Weg.</gray>",
   "base.way-by-portal": "<gray>Dorthin geht es durch das Portal auf der Erde.</gray>",
   "base.way-warp": "<gray>Oder direkt:</gray> {0}",
   "build.closed": "<red>Kisten und Werkbänke gehen erst wieder auf, wenn du</red> <yellow>/build</yellow> <red>ausschaltest.</red>",
