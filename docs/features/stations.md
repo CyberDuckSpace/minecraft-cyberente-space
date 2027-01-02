@@ -7,6 +7,17 @@
 Auf Mond und Mars hat ein Raum Luft und normale Schwerkraft, wenn er rundum dicht ist und eine Tür oder Falltür hat (offen oder zu), höchstens 20.000 Blöcke groß; auch, was Spieler bauen. Durch ein
 Loch entweicht sie mit Wolken, nach 10 Sekunden gilt drinnen die Schwerkraft des Planeten. Zäune, Gitter, Mauern und Blätter sind nicht dicht. Die Garage ist offen und hat keine Luft.
 
+### Ohne Anzug
+
+Mit `vacuum` gibt es draußen auf Mond und Mars keine Luft (`vacuum/Vacuum`):
+
+- **In der geschützten Zone** nur eine große Warnung, alle 30 Sekunden.
+- **Außerhalb** läuft die Luft in 30 Sekunden ab (`airSeconds`), zu sehen an den Luftblasen. Danach 1 Herz Schaden je Sekunde bis zum Tod.
+- **Sicher:** Helm vom Raumanzug (er allein reicht), Räume mit Luft, Raumschiffe und Flugzeuge, Autos mit `"cabin": true` in `vehicle-models.json`, Kreativ- und Zuschauermodus, Spieler in der Führung.
+- **Nach jeder Ankunft** (Beitritt, Respawn, anderer Planet, Teleport über 64 Blöcke) 60 Sekunden Vorrat (`graceSeconds`).
+- **Leihhelm:** bei Händlerin und Missionsleitern beim Ansprechen, sofort bei einer Ankunft außerhalb der Zone. Er lässt sich nicht verkaufen und verschwindet beim Verlassen des Planeten und beim Tod.
+- **Keine Schleife:** Wer erstickt ist, erstickt erst wieder, wenn er einmal an einem sicheren Ort war.
+
 ## Lufterzeuger und Luftleitungen
 
 Mit `airGenerator` braucht jeder Raum auf Mond und Mars dazu einen Lufterzeuger:

@@ -28,11 +28,13 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcMarkers;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
@@ -88,6 +90,7 @@ public final class LeaderPosts implements Listener {
     private final Set<Building> buildings = ConcurrentHashMap.newKeySet();
     private final Map<Spot, Post> posts = new ConcurrentHashMap<>();
     private final Map<Spot, Entity> figures = new ConcurrentHashMap<>();
+    private final List<Consumer<Player>> talkListeners = new CopyOnWriteArrayList<>();
 
     LeaderPosts(
             TaskScheduler scheduler,
@@ -195,6 +198,11 @@ public final class LeaderPosts implements Listener {
     // endregion
 
     // region Players
+    /** @param listener gets everybody who talks to a leader, before the window opens; on their thread */
+    public void onTalk(Consumer<Player> listener) {
+        this.talkListeners.add(listener);
+    }
+
     private Optional<Post> postOf(Entity entity) {
         return this.figures.entrySet().stream()
                 .filter(figure -> figure.getValue().equals(entity))
@@ -210,6 +218,7 @@ public final class LeaderPosts implements Listener {
         event.setCancelled(true);
         Player player = event.getPlayer();
         if (event.getHand() != EquipmentSlot.HAND) return;
+        this.talkListeners.forEach(listener -> listener.accept(player));
         this.desk.visit(player, new Talk(post.leader(), () -> isNear(player, post)));
     }
 

@@ -57,6 +57,9 @@ interface Vehicle {
     /** Everybody in the vehicle. */
     List<Player> riders();
 
+    /** Whether it is closed all around, so nobody in it needs the air outside. */
+    boolean hasCabin();
+
     /** Counts while the vehicle is there. */
     int ticks();
 

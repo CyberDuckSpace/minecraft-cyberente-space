@@ -49,6 +49,8 @@ final class ConfigLayout {
     static final String STORAGE = "storage";
     static final String ENABLED = "enabled";
 
+    static final String VACUUM = "vacuum";
+
     /** In {@value #VEHICLES}: when a vehicle is free for everybody. */
     static final String OWNER = "owner";
 
@@ -91,6 +93,8 @@ final class ConfigLayout {
             .add(Feature.GUARDS, "guards")
             .add(Feature.ZONE_BORDER, "zoneBorder")
             .add(Feature.AIR_GENERATOR, "airGenerator")
+            .section(VACUUM)
+            .add(Feature.VACUUM, ENABLED)
             .section("life")
             .add(Feature.COWS, "cows")
             .add(Feature.MOON_MONSTERS, "moonMonsters")
@@ -142,6 +146,54 @@ final class ConfigLayout {
             .add(Feature.FREE_ITEMS, "items")
             .add(Feature.FREE_MISSIONS, "missions")
             .places;
+
+    /**
+     * A number in the section of a switch.
+     *
+     * @param usual is written if there is none
+     */
+    enum Value {
+        AIR_SECONDS(VACUUM, "airSeconds", 30, 5, 600),
+        GRACE_SECONDS(VACUUM, "graceSeconds", 60, 20, 600);
+
+        private final String section;
+        private final String key;
+        private final int usual;
+        private final int least;
+        private final int most;
+
+        Value(String section, String key, int usual, int least, int most) {
+            this.section = section;
+            this.key = key;
+            this.usual = usual;
+            this.least = least;
+            this.most = most;
+        }
+
+        String section() {
+            return this.section;
+        }
+
+        String key() {
+            return this.key;
+        }
+
+        int usual() {
+            return this.usual;
+        }
+
+        int least() {
+            return this.least;
+        }
+
+        int most() {
+            return this.most;
+        }
+
+        String path() {
+            return this.section + "." + this.key;
+        }
+    }
 
     private ConfigLayout() {}
 
@@ -205,6 +257,11 @@ final class ConfigLayout {
             result.add(section, target);
         });
         completeOwner(result.getAsJsonObject(VEHICLES), problems);
+        for (Value value : Value.values()) {
+            JsonObject section = result.getAsJsonObject(value.section());
+            JsonElement number = section.get(value.key());
+            if (number == null || number.isJsonNull()) section.addProperty(value.key(), value.usual());
+        }
         written.entrySet().forEach(entry -> addIfMissing(result, entry.getKey(), entry.getValue()));
         return result;
     }

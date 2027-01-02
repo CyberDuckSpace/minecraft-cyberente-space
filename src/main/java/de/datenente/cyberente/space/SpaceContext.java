@@ -29,6 +29,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
@@ -46,6 +47,7 @@ record SpaceContext(
         TaskScheduler scheduler,
         Messages messages,
         Features features,
+        SpaceConfig config,
         Map<PlanetOre, OreItem> ores,
         BuildMode buildMode,
         StationRooms rooms) {

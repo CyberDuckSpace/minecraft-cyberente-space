@@ -59,6 +59,7 @@ import de.datenente.cyberente.space.moon.meteor.MeteorWeather;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.RoomAir;
+import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.station.ZoneBorder;
 import de.datenente.cyberente.space.moon.station.ZoneDecoration;
@@ -67,6 +68,7 @@ import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.recipes.RecipesModule;
 import de.datenente.cyberente.space.rounds.RoundsModule;
 import de.datenente.cyberente.space.stakes.Stakes;
+import de.datenente.cyberente.space.vacuum.Vacuum;
 import de.datenente.cyberente.space.worlds.FoliaRespawns;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
@@ -108,10 +110,21 @@ final class WorldSetup {
         this.context.listen(border);
         border.start();
         core.getPlayerSettings().add(border.setting());
+        StationRooms rooms = this.context.rooms();
+        Vacuum vacuum = new Vacuum(
+                this.context.messages(),
+                features.when(Feature.VACUUM),
+                place -> zone.isProtected(place.getBlock()),
+                new Vacuum.Settings(
+                        this.context.config().getAirSeconds(),
+                        this.context.config().getGraceSeconds()));
+        vacuum.spare(player -> rooms.isInside(player.getEyeLocation()));
+        this.context.listen(vacuum);
         WorldRules worldRules = new WorldRules(
                 features,
                 moonRules,
                 air,
+                vacuum,
                 world -> {
                     this.context.rooms().refresh(world);
                     zone.refresh(world);
@@ -167,7 +180,7 @@ final class WorldSetup {
         features.onChange(Feature.STATION, on -> {
             if (on) station.buildMissing();
         });
-        return new Moon(station, zone, air, cows, meteoroids, life);
+        return new Moon(station, zone, air, vacuum, cows, meteoroids, life);
     }
 
     /** The Space Station with everything around it; in the code it is the lobby, as it was called before. */

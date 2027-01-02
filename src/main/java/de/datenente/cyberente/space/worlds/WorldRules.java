@@ -32,6 +32,7 @@ import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.RoomAir;
 import de.datenente.cyberente.space.moon.station.RoomAir.Breath;
+import de.datenente.cyberente.space.vacuum.Vacuum;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -65,6 +66,7 @@ public final class WorldRules implements Listener {
     private final Features features;
     private final MoonRules moonRules;
     private final RoomAir air;
+    private final Vacuum vacuum;
     private final Consumer<World> refresh;
     private final TaskScheduler scheduler;
     private final Messages messages;
@@ -80,12 +82,14 @@ public final class WorldRules implements Listener {
             Features features,
             MoonRules moonRules,
             RoomAir air,
+            Vacuum vacuum,
             Consumer<World> refresh,
             TaskScheduler scheduler,
             Messages messages) {
         this.features = features;
         this.moonRules = moonRules;
         this.air = air;
+        this.vacuum = vacuum;
         this.refresh = refresh;
         this.scheduler = scheduler;
         this.messages = messages;
@@ -163,6 +167,7 @@ public final class WorldRules implements Listener {
         } else {
             lighten(player, rules);
         }
+        this.vacuum.update(player, breath.hasAir());
     }
 
     /** Whether there is air changed, or it leaves. */
@@ -210,6 +215,7 @@ public final class WorldRules implements Listener {
     }
 
     private void leave(Player player) {
+        this.vacuum.leave(player);
         this.breaths.remove(player.getUniqueId());
         player.getPersistentDataContainer().remove(this.key);
         player.removePotionEffect(PotionEffectType.SLOW_FALLING);

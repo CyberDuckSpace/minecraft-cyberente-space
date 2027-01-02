@@ -86,6 +86,7 @@ final class CommandSetup {
             Feature.COMBAT_GEAR,
             Feature.ZONE_BORDER,
             Feature.AIR_GENERATOR,
+            Feature.VACUUM,
             Feature.BASES,
             Feature.DUCK_TOWN,
             Feature.TUTORIAL,

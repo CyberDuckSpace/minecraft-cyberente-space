@@ -121,6 +121,24 @@ public final class SpaceConfig extends BoundedConfig<JsonObject> implements Swit
         return ConfigLayout.USUAL_OWNER_MINUTES;
     }
 
+    private int number(ConfigLayout.Value value) {
+        if (section(value.section()).get(value.key()) instanceof JsonPrimitive number && number.isNumber()) {
+            return bounded(value.path(), number.getAsNumber().intValue(), value.least(), value.most());
+        }
+        warn(value.path() + " is no number, using " + value.usual());
+        return value.usual();
+    }
+
+    /** Until the air of somebody without a suit has run out. */
+    public int getAirSeconds() {
+        return number(ConfigLayout.Value.AIR_SECONDS);
+    }
+
+    /** After each arrival, in which it does not run out. */
+    public int getGraceSeconds() {
+        return number(ConfigLayout.Value.GRACE_SECONDS);
+    }
+
     private static String ownerPath(String key) {
         return ConfigLayout.VEHICLES + "." + ConfigLayout.OWNER + "." + key;
     }

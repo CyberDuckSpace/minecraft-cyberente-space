@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 /** The fleets of all kinds of vehicles. Call on the thread of the player. */
@@ -44,6 +45,15 @@ final class Vehicles {
                 .<Vehicle>map(fleet -> fleet.drivenBy(player))
                 .filter(Objects::nonNull)
                 .findFirst();
+    }
+
+    /** Whether this player sits in one that is closed. */
+    boolean isInCabin(Player player) {
+        Entity seat = player.getVehicle();
+        return seat != null
+                && this.fleets.stream()
+                        .<Vehicle>map(fleet -> fleet.of(seat))
+                        .anyMatch(vehicle -> vehicle != null && vehicle.hasCabin());
     }
 
     /** The player sees all vehicles anew. */

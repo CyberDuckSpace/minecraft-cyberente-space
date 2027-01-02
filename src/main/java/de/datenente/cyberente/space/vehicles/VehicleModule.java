@@ -525,6 +525,11 @@ public final class VehicleModule {
     }
     // endregion
 
+    /** Whether somebody sits in a vehicle with air of its own. On their thread. */
+    public boolean isInCabin(Player player) {
+        return this.vehicles.isInCabin(player);
+    }
+
     /** Cars for the races, and the boats of the towns. */
     public LentCars lentCars() {
         return this.lentCars;

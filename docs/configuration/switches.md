@@ -62,6 +62,14 @@ Gibt es schon eine andere Welt namens `earth`, `nether`, `end` oder `verdania`, 
 | `zoneBorder` | – | blaue Wand und Meldung an der [Grenze der Zonen](../features/stations.md#schutz) | am Schutz ändert sich nichts |
 | `airGenerator` | – | auf Mond und Mars brauchen Räume einen [Lufterzeuger](../features/stations.md#lufterzeuger-und-luftleitungen), auch schon gebaute. Fertige Stationen bekommen ihn nach wenigen Sekunden | jeder dichte Raum mit Tür hat Luft; Geräte bleiben stehen, craften geht nicht |
 
+## `vacuum`
+
+| Schlüssel | Standard | Was er schaltet | Was beim Ausschalten bleibt |
+|---|---|---|---|
+| `enabled` | `false` | draußen auf Mond und Mars [keine Luft ohne Helm](../features/stations.md#ohne-anzug) | Leihhelme verschwinden |
+| `airSeconds` | `30` | so lange reicht die Luft (5 bis 600) | – |
+| `graceSeconds` | `60` | so lange nach jeder Ankunft läuft sie nicht ab (20 bis 600) | – |
+
 ## `life`
 
 Werte dazu in der [`life.json`](worlds.md#lifejson).

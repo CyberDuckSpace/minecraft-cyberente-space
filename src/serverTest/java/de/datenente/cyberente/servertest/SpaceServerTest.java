@@ -296,7 +296,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                     "station-storage",
                     "station-pads",
                     "own-bases" -> Set.of("stations");
-            case "bases", "station-suit", "bedrock" -> Set.of("station-air");
+            case "bases", "station-suit", "vacuum", "bedrock" -> Set.of("station-air");
             case "station-compass" -> Set.of("stations", "cars");
             case "ufos", "ships" -> Set.of("cars");
             case "ufo-flights" -> Set.of("ufos");
@@ -506,6 +506,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("life", () -> life.worlds("test_moon", "test_mars"));
         group("station-air", () -> new AirChecks(this).stations("test_moon", "test_mars"));
         group("station-suit", () -> new SuitChecks(this).stations("test_moon", "test_mars"));
+        group("vacuum", () -> new VacuumChecks(this, world("test_moon"), world(LOBBY)).run());
         group("station-missions", this::checkMissionPlaces);
         group("station-shops", () -> {
             new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");

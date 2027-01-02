@@ -246,6 +246,11 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
     }
 
     @Override
+    public boolean hasCabin() {
+        return this.data.model().hasCabin();
+    }
+
+    @Override
     public boolean isPassengerSeat(Entity entity) {
         return this.body.isPassengerSeat(entity);
     }

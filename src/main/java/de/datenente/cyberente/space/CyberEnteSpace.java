@@ -89,6 +89,8 @@ import de.datenente.cyberente.space.trash.TrashCan;
 import de.datenente.cyberente.space.trash.TrashModule;
 import de.datenente.cyberente.space.tutorial.TutorialModule;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
+import de.datenente.cyberente.space.vacuum.LentHelmet;
+import de.datenente.cyberente.space.vacuum.Vacuum;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.space.worlds.WorldChanges;
 import de.datenente.cyberente.utils.Shutdown;
@@ -178,6 +180,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 taskScheduler,
                 messages,
                 features,
+                config,
                 ores(messages, features),
                 this.buildMode,
                 new StationRooms());
@@ -333,6 +336,12 @@ public final class CyberEnteSpace extends JavaPlugin {
                 vehicleModule.lentCars(),
                 missionModule));
         this.tutorial = tutorialModule;
+        Vacuum vacuum = moon.vacuum();
+        vacuum.lendWith(new LentHelmet(messages, new SuitItems(messages, suitSetup.rules())));
+        vacuum.spare(vehicleModule::isInCabin);
+        vacuum.spare(tutorialModule::isGuiding);
+        npcs.onTalk(vacuum::meet);
+        missionModule.posts().onTalk(vacuum::meet);
         Command worldsCommand = worlds.management(flagModule::removeWorld);
         Command sidebarCommand = extraSetup.sidebars(missionModule.board());
         BaseActions baseActions =

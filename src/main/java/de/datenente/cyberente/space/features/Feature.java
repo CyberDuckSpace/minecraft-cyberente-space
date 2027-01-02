@@ -56,6 +56,8 @@ public enum Feature implements Switch<Feature> {
     ZONE_BORDER("feature.zone-wall", null),
     /** On moon and Mars only rooms with an air generator have air; finished stations get one. */
     AIR_GENERATOR("feature.air-generator", null),
+    /** On moon and Mars nobody can breathe outside without the helmet of a suit, see {@code Vacuum}. */
+    VACUUM("feature.vacuum", null),
     /** Wings for the main stations, side bases and broken bases on moon and Mars; what is built stays. */
     BASES("feature.larger-bases", null),
     /** Nobody but monsters is hurt in the protected zones on moon and Mars. */
@@ -226,6 +228,7 @@ public enum Feature implements Switch<Feature> {
                             STATION,
                             ZONE_BORDER,
                             AIR_GENERATOR,
+                            VACUUM,
                             BASES,
                             SAFE_ZONES,
                             GUARDS,

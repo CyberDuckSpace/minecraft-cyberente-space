@@ -39,6 +39,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
@@ -86,6 +87,7 @@ public final class StationNpcs implements Listener, NpcRole {
     private final NpcMarkers markers;
 
     private final Map<String, StationNpc> npcs = new ConcurrentHashMap<>();
+    private final List<Consumer<Player>> talkListeners = new CopyOnWriteArrayList<>();
     private final Set<Entity> lookedAfter = figures();
 
     public StationNpcs(Plugin plugin, TaskScheduler scheduler, NpcViewers viewers, NpcMarkers markers) {
@@ -130,9 +132,16 @@ public final class StationNpcs implements Listener, NpcRole {
         return placed;
     }
 
+    /** @param listener gets everybody who talks to one of them, before the window opens; on their thread */
+    public void onTalk(Consumer<Player> listener) {
+        this.talkListeners.add(listener);
+    }
+
     private void click(Player player, String job) {
         StationNpc npc = this.npcs.get(idOf(job));
-        if (npc != null) npc.click(player);
+        if (npc == null) return;
+        this.talkListeners.forEach(listener -> listener.accept(player));
+        npc.click(player);
     }
 
     // region Figures

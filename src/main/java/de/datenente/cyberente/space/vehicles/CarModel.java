@@ -56,6 +56,7 @@ import org.jspecify.annotations.Nullable;
  * @param ingredient what the recipe of this car needs
  * @param turret of an armoured car; null for all others
  * @param isOfTown whether it belongs to a town: there it is lent, and nobody can get one
+ * @param hasCabin whether it is closed all around, so there is air on moon and Mars too
  * @param since the first resource pack that has it; null if every one does
  */
 public record CarModel(
@@ -67,6 +68,7 @@ public record CarModel(
         Material ingredient,
         @Nullable Turret turret,
         boolean isOfTown,
+        boolean hasCabin,
         @Nullable Version since) {
 
     /** The model of the cars up to 3.9.3 and of players who never chose one. */

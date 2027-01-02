@@ -291,6 +291,11 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
     }
 
     @Override
+    public boolean hasCabin() {
+        return true;
+    }
+
+    @Override
     public boolean isPassengerSeat(Entity entity) {
         return this.body.passengerSeats.contains(entity);
     }

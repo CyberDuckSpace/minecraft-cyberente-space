@@ -30,10 +30,18 @@ import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.RoomAir;
 import de.datenente.cyberente.space.moon.station.StationZone;
+import de.datenente.cyberente.space.vacuum.Vacuum;
 import org.bukkit.block.Block;
 
 /** What the other parts need of the moon. */
-record Moon(MoonStation station, StationZone zone, RoomAir air, MoonCows cows, Meteoroids meteoroids, LifeConfig life) {
+record Moon(
+        MoonStation station,
+        StationZone zone,
+        RoomAir air,
+        Vacuum vacuum,
+        MoonCows cows,
+        Meteoroids meteoroids,
+        LifeConfig life) {
 
     /** At the stations and in the lobby. */
     boolean isProtected(Block block) {

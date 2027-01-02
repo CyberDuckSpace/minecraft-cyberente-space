@@ -137,6 +137,11 @@ public final class TutorialModule {
         return this.command;
     }
 
+    /** Whether somebody is shown around at the moment. */
+    public boolean isGuiding(Player player) {
+        return this.tutorials.isGuiding(player);
+    }
+
     private void clickButton(Player player) {
         boolean isFound =
                 this.tutorials.of(player).filter(TutorialRun::hasFoundMenu).isPresent();

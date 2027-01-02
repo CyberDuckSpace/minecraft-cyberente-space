@@ -54,7 +54,8 @@ import org.joml.Vector3f;
  * </pre>
  *
  * <p>An armoured car also has a {@code "turret"} ({@link CarModel.Turret}), and its parts say with {@code "turret"} how
- * they move. {@code "town": true} and {@code "pack": "7.2.0"} are {@link CarModel#isOfTown} and {@link CarModel#since}.
+ * they move. {@code "town": true}, {@code "cabin": true} and {@code "pack": "7.2.0"} are {@link CarModel#isOfTown},
+ * {@link CarModel#hasCabin} and {@link CarModel#since}.
  */
 public final class CarModels {
 
@@ -123,6 +124,7 @@ public final class CarModels {
                             ingredient(model.get("ingredient").getAsString()),
                             model.has("turret") ? turret(model.getAsJsonObject("turret")) : null,
                             model.has("town") && model.get("town").getAsBoolean(),
+                            model.has("cabin") && model.get("cabin").getAsBoolean(),
                             model.has("pack") ? version(model.get("pack").getAsString()) : null));
         }
         return models;
