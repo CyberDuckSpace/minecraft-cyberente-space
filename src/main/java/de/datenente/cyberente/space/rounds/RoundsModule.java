@@ -28,6 +28,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.lobby.StationBoard;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.stakes.Stakes;
@@ -36,7 +37,6 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -57,7 +57,6 @@ public final class RoundsModule {
     private final BooleanSupplier enabled;
     private final Rounds rounds;
     private final RoundsMenu menu;
-    private final RoundsBoard board;
 
     public RoundsModule(Services services) {
         this.enabled = services.features().when(Feature.ROUNDS);
@@ -70,7 +69,14 @@ public final class RoundsModule {
                 Bukkit::getPlayer);
         this.rounds = new Rounds(common, Clock.systemUTC());
         this.menu = new RoundsMenu(common, SpaceMenus.games(services.core(), services.messages()), this.rounds);
-        this.board = new RoundsBoard(common, this.rounds);
+        StationBoard board = new StationBoard(
+                services.scheduler(),
+                StationBoard.Place.ROUNDS,
+                this.enabled,
+                new RoundsBoard(common, this.rounds),
+                this::open);
+        services.plugin().getServer().getPluginManager().registerEvents(board, services.plugin());
+        board.start();
         services.plugin().getServer().getPluginManager().registerEvents(this.rounds, services.plugin());
         services.features().onChange(Feature.ROUNDS, on -> {
             if (!on) this.rounds.closeAll();
@@ -105,10 +111,5 @@ public final class RoundsModule {
     /** @return false if he does not wait for a round */
     public boolean leaveRoom(Player player) {
         return this.rounds.leaveRoom(player);
-    }
-
-    /** What the board on the terrace shows. From any thread. */
-    public Component board() {
-        return this.board.text();
     }
 }

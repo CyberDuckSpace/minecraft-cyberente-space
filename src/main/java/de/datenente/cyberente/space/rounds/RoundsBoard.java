@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.rounds;
 
+import de.datenente.cyberente.space.lobby.StationBoard;
 import de.datenente.cyberente.space.rooms.Room;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +32,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 
 /** The rounds that wait for players, each with its goal, the stake and what is in the pot with those who wait. */
-final class RoundsBoard {
+final class RoundsBoard implements StationBoard.Content {
 
     private static final int MAX_ROUNDS = 4;
 
@@ -43,7 +44,8 @@ final class RoundsBoard {
         this.rounds = rounds;
     }
 
-    Component text() {
+    @Override
+    public Component text() {
         List<Room<RoundSettings>> open = this.rounds.open();
         List<Component> lines = new ArrayList<>();
         lines.add(line("rounds.board.title"));

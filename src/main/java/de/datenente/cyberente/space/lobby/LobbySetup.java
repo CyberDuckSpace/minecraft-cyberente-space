@@ -77,7 +77,8 @@ public final class LobbySetup {
         this.home = new LobbyHome(plugin, scheduler, isHome);
         this.bay = new LobbyBay(logger, scheduler, messages, isHome);
         this.pad = new LobbyPad(logger, scheduler, features.when(Feature.BATTERY));
-        this.expansion = new LobbyExpansion(logger, scheduler, messages, enabled, clerks::moveIn);
+        this.expansion =
+                new LobbyExpansion(logger, scheduler, messages, enabled, features.when(Feature.ROUNDS), clerks::moveIn);
         this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, mode, warps);
         this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home, fade);
         for (Feature feature : List.of(
@@ -89,6 +90,7 @@ public final class LobbySetup {
                 Feature.PICKUP_ORDERS)) {
             features.onChange(feature, on -> renovate());
         }
+        features.onChange(Feature.ROUNDS, on -> this.expansion.labelRounds());
         this.returnCommand = new ReturnCommand(this.arrival, messages);
     }
 
