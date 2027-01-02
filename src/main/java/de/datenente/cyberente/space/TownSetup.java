@@ -84,6 +84,7 @@ final class TownSetup {
                 context.messages(), () -> enabled.getAsBoolean() && selling.getAsBoolean() && hasMarket());
         this.goods.addTo(context.core().getExtraItems(), enabled);
     }
+        this.goods.listeners().forEach(context::listen);
 
     private boolean hasMarket() {
         return this.towns

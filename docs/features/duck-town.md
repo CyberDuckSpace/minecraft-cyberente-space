@@ -175,7 +175,8 @@ Mathilde hat sechs Missionen (Stufen und Coins: [alle Missionen](missions.md#all
 ## Waren
 
 Gruppe „Entenmarkt“ in der [`shop.json`](../configuration/shop.md), Station `quakenburg`; ein Klick auf einen Händler (`SHOP`) öffnet sie mit dem Schalter `shop`. Preise:
-[Entenmarkt](../economy.md#alle-preise). Vega kauft keine Ware zurück, Rezepte gibt es nicht.
+[Entenmarkt](../economy.md#alle-preise). Vega kauft keine Ware zurück, Rezepte gibt es nicht. Teichkekse kann man essen, auch satt
+(2 Hunger); ältere werden beim ersten Rechtsklick dazu.
 
 | Ware | `item` |
 |---|---|

@@ -109,6 +109,7 @@ final class InventionChecks {
                     with("a duckling follows its owner, only one and only while he is there", this::follows);
                     with("a duckling gives no invisible player away", this::hides);
                     with("the quackophone quacks for everybody near, with a pause", this::quacks);
+                    with("pond biscuits can be eaten, also those from before", this::eats);
                     with("no invention is used up on the crafting table", guard::crafts);
                     with("the anvil takes no invention, but repairs the boots", guard::forges);
                     with("the grindstone takes no invention", guard::grinds);
@@ -352,6 +353,24 @@ final class InventionChecks {
     }
 
     /** Without the pack it is the chicken of the game. */
+    private void eats(TestPlayer player, Location place) throws Exception {
+        ItemStack old = BatteryChecks.give("pond_biscuits");
+        old.resetData(DataComponentTypes.FOOD);
+        old.resetData(DataComponentTypes.CONSUMABLE);
+        player.act(() -> {
+            player.player().setFoodLevel(10);
+            player.player().getInventory().setItemInMainHand(old.asQuantity(3));
+            use(player);
+            player.player().startUsingItem(EquipmentSlot.HAND);
+            return true;
+        });
+        eventually(
+                () -> player.act(
+                        () -> player.player().getInventory().getItemInMainHand().getAmount() == 2
+                                && player.player().getFoodLevel() == 12),
+                "not eaten");
+    }
+
     private long quacks(TestPlayer player) throws Exception {
         return player.act(() -> player.sounds().stream()
                 .filter(sound -> sound.contains("entity.chicken.ambient"))
