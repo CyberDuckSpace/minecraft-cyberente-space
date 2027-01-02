@@ -145,6 +145,15 @@ gespielt hat, bekommt einmal einen Hinweis. Sonst `/tutorial` oder „Tutorial�
 Das ist das **Haupttutorial** mit den Grundlagen. **Nebentutorials** (`Part.SIDE`) wählt man einzeln bei `/tutorial`: Mond, Mars, Erde und Verdania mit Luna, Ares, Gaia und Silva, vor den Modellen in der
 Halle der Basen, nur Welten, die an sind. Fürs Startpaket braucht man sie nicht.
 
+| Nebentutorial | Leiter | Aufgabe |
+|---|---|---|
+| Mond | Luna | mit dem geliehenen Bergbau-Laser einen Kristall abbauen |
+| Mars | Ares | mit der geliehenen Waffe drei Zielscheiben treffen |
+| Erde | Gaia | eine versteckte Ente finden |
+| Verdania | Silva | drei leuchtende Blumen sammeln |
+
+Die Plätze stehen in `lobby/TutorialPlaces`. Kristall, Ziele, Ente und Blumen sieht nur, wer die Aufgabe gerade macht. Geliehenes (`LentItems`) kann man nicht weitergeben, am Ende verschwindet es.
+
 - **Überspringen und Abbrechen** wie bei [Fridolin](duck-town.md): Rechtsklick und Schlag auf die Figur, beides mit Nachfrage. `/tutorial cancel` bricht sofort ab, ebenso gibt es „Abbrechen“ im Menü von `/tutorial`. Gemeinsames liegt in `tour/`. Jeder Halt ist ein Checkpoint; `/tutorial` macht dort
   weiter oder zeigt alle zur Auswahl.
 - **Was fehlt, fällt aus:** Halte ohne fertige Halle, mit verbautem Platz oder abgeschalteter Funktion. Steht der Leiter schon dort, spricht er, sonst eine Figur, die nur dieser Spieler sieht.
