@@ -33,12 +33,14 @@
 |---|---|---|---|
 | `spaceStation` | – | neue Welten mit der [Space Station](../features/worlds.md#space-station) und Schutz in vorhandenen, Flug dorthin. Wer den Server wechselt, kommt dort an | Schutz ruht (Schaden, Hunger, Bauen, Mobs, Zurückschleudern) |
 | `spaceStationHome` | `spaceStation` | Beitritt, Tod und `/spawn` führen in die [Space Station](../features/worlds.md#heimat-und-krankenstation), sobald eine geladen ist | sie führen wie in Minecraft in die Hauptwelt oder zum Bett |
+| `tutorial` | `spaceStation` | [Tutorial](../features/worlds.md#tutorial) beim ersten Beitritt und mit `/tutorial`, einmal mit Startpaket | laufende enden sofort, alle sind wieder wie vorher |
 | `moon` | – | [Mond](../features/worlds.md#mond) mit Schwerkraft und Flug dorthin | keine neuen Mondwelten; zurückfliegen geht |
 | `mars` | – | [Mars](../features/worlds.md#mars) mit Station, hohen Sprüngen, Flug und Missionen | wer dort ist, wechselt in den Survival-Modus |
 | `earth`, `end` | – | legt die [Welt](../features/worlds.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station | die Station bleibt geschützt, ohne Warp, Reiseziel und Missionen |
 | `nether` | `earth` | ebenso | ebenso |
 | `verdania` | – | ebenso für [Verdania](../features/worlds.md#verdania) | ebenso |
 | `luckyIslands` | – | [Lucky-Block-Inseln](../features/worlds.md#lucky-block-inseln), `/game lucky` und Felix in der Space Station. Die Welt legt ein [Admin](worlds.md#lucky-block-inseln) an | die Blöcke bleiben zu, Befehl und Felix sind weg. Wer dort ist, kommt mit `/spawn` heraus; die Trennung bleibt |
+| `rounds` | – | [Runden mit Einsatz](../features/worlds.md#runden-mit-einsatz) in den Spielen, die an sind, und ihre Tafel in der Space Station | laufende Runden enden, alle bekommen ihren Einsatz zurück |
 | `worldWarps` (`warps`) | – | jede geladene Welt bekommt einen Warp mit ihrem Namen zu ihrem Spawn. Ausgenommen sind die Hauptwelt mit Nether und End und Welten, in die schon ein Warp zu einer Station führt. Ein gleichnamiger Warp aus `/setwarp` ist solange verdeckt. Warps selbst schaltet CyberEnte (`warps`) | nur Warps zu Stationen |
 | `worlds` (`command`) | – | `/worlds` | CyberEnte lädt vorhandene Welten trotzdem |
 

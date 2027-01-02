@@ -38,6 +38,8 @@ import de.datenente.cyberente.space.modes.MinigameMode;
 import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
+import de.datenente.cyberente.space.rounds.MinigameRounds;
+import de.datenente.cyberente.space.rounds.RoundsEntrance;
 import de.datenente.cyberente.space.worlds.FoliaRespawns;
 import de.datenente.cyberente.space.worlds.SpawnReturn;
 import de.datenente.cyberente.travel.TravelFade;
@@ -101,13 +103,15 @@ public final class LuckyModule {
         LuckyRefill refill = new LuckyRefill(scheduler, enabled, System::currentTimeMillis, services.look());
         LuckyItem item = new LuckyItem(messages, services.look());
         core.getExtraItems().add("lucky_block", enabled, item::create);
-        LuckyVisits visits = new LuckyVisits(messages, new SpawnReturn(scheduler));
+        LuckyRounds goals = new LuckyRounds(messages);
+        LuckyVisits visits = new LuckyVisits(messages, new SpawnReturn(scheduler), goals::lost);
         if (core.getPlatform().isFolia()) listen(services.plugin(), new FoliaRespawns(scheduler, visits::follow));
         LuckyPhysics.Start physics = new LuckyPhysics.Start(services.plugin());
         List.of(
                         mode,
                         physics,
-                        new LuckyBlocks(scheduler, messages, services.buildMode(), enabled, mode, refill, item),
+                        new LuckyBlocks(
+                                scheduler, messages, services.buildMode(), enabled, mode, refill, item, goals::opened),
                         new LuckyPlacing(services.buildMode()),
                         new StartGuard(services.buildMode()),
                         visits)
@@ -121,9 +125,12 @@ public final class LuckyModule {
                 services.fade(),
                 services.home(),
                 new Islands(messages.text("lucky.name"), enabled, mode));
+        Component name = messages.text("lucky.name");
+        RoundsEntrance rounds =
+                services.games().rounds().add(new MinigameRounds(name, PERMISSION, mode, journey, goals.goals(), true));
         Game game = new Game(
-                new SwitchedCommand(new EnterCommand(WORD, PERMISSION, messages, journey::enter), enabled),
-                messages.text("lucky.name"),
+                new SwitchedCommand(new EnterCommand(WORD, PERMISSION, messages, journey::enter, rounds), enabled),
+                name,
                 messages.text("lucky.hint"),
                 Material.MAGENTA_GLAZED_TERRACOTTA,
                 journey::isOpen,

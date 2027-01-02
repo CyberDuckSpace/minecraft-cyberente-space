@@ -23,17 +23,23 @@
  */
 package de.datenente.cyberente.space.race.money;
 
+import de.datenente.cyberente.space.stakes.PotSplit;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Who gets how much: 60, 30 and 10 % for the first three, with two drivers 70 and 30 %. */
-final class PotShares {
+public final class PotShares {
 
     private static final List<Integer> USUAL = List.of(60, 30, 10);
     private static final List<Integer> DUEL = List.of(70, 30);
     private static final int PERCENT = 100;
 
     private PotShares() {}
+
+    /** @param drivers who started */
+    public static PotSplit among(int drivers) {
+        return (pot, finishers) -> split(pot, drivers, finishers);
+    }
 
     /**
      * What is left goes to the first: what does not divide evenly, and the shares of places nobody has reached.

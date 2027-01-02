@@ -74,6 +74,9 @@ public abstract class ServerTestPlugin extends JavaPlugin {
 
     private final List<String> results = new CopyOnWriteArrayList<>();
 
+    /** See {@link #expectErrors}. */
+    private final List<String> expectedErrors = new CopyOnWriteArrayList<>();
+
     /** Every group there is, also those that do not run. */
     private final Set<String> groups = Collections.synchronizedSet(new LinkedHashSet<>());
 
@@ -129,7 +132,7 @@ public abstract class ServerTestPlugin extends JavaPlugin {
         plugin.getLogger().addHandler(new Handler() {
             @Override
             public void publish(LogRecord log) {
-                if (log.getLevel().intValue() >= Level.SEVERE.intValue()) {
+                if (log.getLevel().intValue() >= Level.SEVERE.intValue() && !isExpected(log.getMessage())) {
                     ServerTestPlugin.this.results.add("FAIL error in the log: " + log.getMessage());
                 }
             }
@@ -140,6 +143,19 @@ public abstract class ServerTestPlugin extends JavaPlugin {
             @Override
             public void close() {}
         });
+    }
+
+    /**
+     * For a check in which something has to go wrong: errors in the log with this in them are no failure.
+     *
+     * @param part only found in those, such as a random id
+     */
+    final void expectErrors(String part) {
+        this.expectedErrors.add(part);
+    }
+
+    private boolean isExpected(String error) {
+        return this.expectedErrors.stream().anyMatch(error::contains);
     }
 
     /** Other groups that have to run before this one, as it needs what they leave behind. */

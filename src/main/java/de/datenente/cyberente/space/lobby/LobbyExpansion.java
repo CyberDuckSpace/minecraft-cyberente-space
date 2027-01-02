@@ -35,7 +35,9 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.event.Listener;
@@ -79,6 +81,7 @@ public final class LobbyExpansion {
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final BooleanSupplier enabled;
+    private final BooleanSupplier hasRounds;
 
     private final LobbyExtension tradeHall;
     private final LobbyExtension basesHall;
@@ -87,24 +90,30 @@ public final class LobbyExpansion {
     private final LobbyExtension rounds;
     private final LobbyExtension raceWay;
 
-    /** @param furnished gets a lobby on the global region once it has all halls it can have, again after each start */
+    /**
+     * @param hasRounds whether rounds can be played at the moment
+     * @param furnished gets a lobby on the global region once it has all halls it can have, again after each start
+     */
     LobbyExpansion(
             Logger logger,
             TaskScheduler scheduler,
             Messages messages,
             BooleanSupplier enabled,
+            BooleanSupplier hasRounds,
             Consumer<World> furnished) {
         this.logger = logger;
         this.scheduler = scheduler;
         this.messages = messages;
         this.enabled = enabled;
+        this.hasRounds = hasRounds;
         this.raceWay = extension(Part.RACE_WAY, lobby -> {});
-        this.rounds = extension(Part.ROUNDS, lobby -> {});
+        this.rounds = extension(Part.ROUNDS, this::labelRounds);
         this.outerRing = extension(Part.OUTER_RING, lobby -> {
             if (LobbyExtension.isFinished(lobby, Part.OUTER_RING.key())) LobbyGenerator.openOuterDocks(lobby);
             joinGames(lobby);
         });
         this.trainingHall = extension(Part.TRAINING, lobby -> {
+            labelTraining(lobby);
             furnished.accept(lobby);
             this.outerRing.start(lobby);
         });
@@ -166,6 +175,36 @@ public final class LobbyExpansion {
         boolean isPossible = LobbyExtension.isFinished(lobby, GamesCorner.RACES)
                 && LobbyExtension.isFinished(lobby, Part.OUTER_RING.key());
         if (isPossible) this.raceWay.start(lobby);
+    }
+
+    /** The sign of the terrace says whether there are rounds already, also on one from before. On the global region. */
+    private void labelRounds(World lobby) {
+        if (!LobbyExtension.isFinished(lobby, Part.ROUNDS.key())) return;
+        Component title = this.messages.text("space-station.rounds.title");
+        List<Component> lines = this.hasRounds.getAsBoolean()
+                ? List.of(title)
+                : List.of(this.messages.text("space-station.rounds.soon"), title);
+        Location place = LobbyGenerator.standing(lobby, RoundsBlueprint.SIGN);
+        lobby.getChunkAtAsync(place)
+                .thenAccept(chunk ->
+                        this.scheduler.runAt(place, () -> LobbySigns.write(chunk, RoundsBlueprint.SIGN, lines)));
+    }
+
+    /** Rounds have been switched on or off. From any thread. */
+    void labelRounds() {
+        this.scheduler.runGlobal(() ->
+                Bukkit.getWorlds().stream().filter(LobbyGenerator::isLobby).forEach(this::labelRounds));
+    }
+
+    /** The signs of a hall from the time before the tutorial still say that it is to come. On the global region. */
+    private void labelTraining(World lobby) {
+        if (!LobbyExtension.isFinished(lobby, Part.TRAINING.key())) return;
+        Map<BlockPos, List<String>> signs = Part.TRAINING.blueprint().signs();
+        signs.keySet().forEach(pos -> {
+            Location place = LobbyGenerator.standing(lobby, pos);
+            lobby.getChunkAtAsync(place)
+                    .thenAccept(chunk -> this.scheduler.runAt(place, () -> label(Map.of(pos, signs.get(pos)), chunk)));
+        });
     }
 
     /** @param signs the keys of their lines */

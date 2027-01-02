@@ -28,6 +28,7 @@ import de.datenente.cyberente.commands.brigadier.Nodes;
 import de.datenente.cyberente.commands.brigadier.TreeCommand;
 import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.rounds.RoundsEntrance;
 import de.datenente.cyberente.utils.Message;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Arrays;
@@ -65,24 +66,31 @@ public final class RecipesCommand extends Command implements TreeCommand {
     /** Highest page number the client accepts; a page beyond the last shows the last. */
     static final int MAX_PAGE = 1000;
 
+    /**
+     * What only {@code /game recipes} has.
+     *
+     * @param enter brings a player there
+     */
+    record Entrance(Consumer<Player> enter, RoundsEntrance rounds) {}
+
     private final RandomRecipes recipes;
     private final RecipeDiscoveries discoveries;
     private final RecipeShuffle shuffle;
     private final Messages messages;
 
     /** What the command does without a word; null for the one from before. */
-    private final @Nullable Consumer<Player> entrance;
+    private final @Nullable Entrance entrance;
 
     private RecipesCommand(
             RandomRecipes recipes,
             RecipeDiscoveries discoveries,
             RecipeShuffle shuffle,
             Messages messages,
-            @Nullable Consumer<Player> entrance) {
+            @Nullable Entrance entrance) {
         super(
                 NAME,
                 messages.raw("command.game-recipes.description"),
-                messages.raw("command.game-recipes.usage"),
+                messages.raw("command.game-recipes.words"),
                 List.of());
         this.setPermission(PERMISSION);
         this.recipes = recipes;
@@ -98,7 +106,7 @@ public final class RecipesCommand extends Command implements TreeCommand {
             RecipeDiscoveries discoveries,
             RecipeShuffle shuffle,
             Messages messages,
-            Consumer<Player> entrance) {
+            Entrance entrance) {
         return new RecipesCommand(recipes, discoveries, shuffle, messages, entrance);
     }
 
@@ -128,15 +136,19 @@ public final class RecipesCommand extends Command implements TreeCommand {
             enter(sender, this.entrance);
         } else if (word.equals(LIST)) {
             list(sender, args.length == 1 ? "1" : args[1]);
-        } else if (!word.equals(ADMIN) || !admin(sender, rest(args))) {
+        } else if (!openRounds(sender, this.entrance, args) && (!word.equals(ADMIN) || !admin(sender, rest(args)))) {
             usage(sender);
         }
         return true;
     }
 
-    private void enter(CommandSender sender, Consumer<Player> entrance) {
-        if (sender instanceof Player player) entrance.accept(player);
+    private void enter(CommandSender sender, Entrance entrance) {
+        if (sender instanceof Player player) entrance.enter().accept(player);
         else this.messages.send(sender, "common.player-only");
+    }
+
+    private static boolean openRounds(CommandSender sender, Entrance entrance, String[] args) {
+        return sender instanceof Player player && entrance.rounds().open(player, args);
     }
 
     /** @return false if it is no word of the admins */
@@ -275,6 +287,7 @@ public final class RecipesCommand extends Command implements TreeCommand {
         LiteralArgumentBuilder<CommandSourceStack> admin = nodes.literal(ADMIN, ADMIN_PERMISSION);
         addAdmin(admin, nodes);
         root.then(admin);
+        this.entrance.rounds().addTo(root, nodes);
     }
 
     private static void addAdmin(LiteralArgumentBuilder<CommandSourceStack> parent, Nodes nodes) {

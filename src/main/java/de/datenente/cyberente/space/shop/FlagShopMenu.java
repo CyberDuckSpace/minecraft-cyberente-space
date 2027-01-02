@@ -108,7 +108,7 @@ final class FlagShopMenu {
             return false;
         }
         if (!this.mode.hasTrade(player)) {
-            this.messages.send(player, "mode.only-space");
+            this.messages.send(player, this.mode.noTradeKey(player));
             return false;
         }
         if (this.enabled.getAsBoolean()) return true;

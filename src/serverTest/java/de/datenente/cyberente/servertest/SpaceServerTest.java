@@ -150,8 +150,24 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
         for (String command : List.of(
-                "space", "vehicle", "mission", "mis", "miss", "game", "race", "recipes", "worlds", "sidebar", "return",
-                "build", "shop", "bases", "suit", "auction", "town")) {
+                "space",
+                "vehicle",
+                "mission",
+                "mis",
+                "miss",
+                "game",
+                "race",
+                "recipes",
+                "worlds",
+                "sidebar",
+                "return",
+                "build",
+                "shop",
+                "bases",
+                "suit",
+                "auction",
+                "town",
+                "tutorial")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -250,6 +266,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             LargeStationChecks large = new LargeStationChecks(this);
             large.update(LOBBY);
             large.complete(LOBBY);
+            new RoundChecks(this).boards(LOBBY);
             large.clerks(LOBBY);
             large.landing(LOBBY, getServer().getWorlds().getFirst());
         });
@@ -258,16 +275,21 @@ public final class SpaceServerTest extends ServerTestPlugin {
     @Override
     protected Set<String> needs(String group) {
         return switch (group) {
-            case "terrain", "planets", "lucky", "recipes" -> Set.of("worlds");
+            case "terrain", "planets", "lucky", "recipes", "tutorial" -> Set.of("worlds");
             case "games" -> Set.of("lucky");
             case "town", "planet-pads" -> Set.of("planets");
             case "life-verdania" -> Set.of("terrain", "planets");
             case "large-station" -> Set.of("games");
             case "races" -> Set.of("worlds", "cars");
             case "stations" -> Set.of("border", "terrain");
-            case "world-change" -> Set.of("worlds", "terrain");
-            case "life", "station-air", "station-missions", "station-shops", "station-storage", "station-pads" ->
-                Set.of("stations");
+            case "world-change", "build-mode" -> Set.of("worlds", "terrain");
+            case "life",
+                    "station-air",
+                    "station-missions",
+                    "station-shops",
+                    "station-storage",
+                    "station-pads",
+                    "own-bases" -> Set.of("stations");
             case "bases", "station-suit", "bedrock" -> Set.of("station-air");
             case "station-compass" -> Set.of("stations", "cars");
             case "ufos", "ships" -> Set.of("cars");
@@ -459,6 +481,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     private void checkWorlds() {
         group("worlds", this::checkLobbies);
+        group("tutorial", () -> new TutorialChecks(this).run());
         LifeChecks life = new LifeChecks(this);
         group("terrain", () -> {
             for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
@@ -466,6 +489,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             life.withoutMars();
         });
         group("world-change", () -> new WorldChangeChecks(this).run(world(LOBBY), world("test_moon")));
+        group("build-mode", () -> new BuildModeChecks(this, world(LOBBY), world("test_moon")).run());
         group("stations", this::checkStations);
         // Mars is on from here
         group("life", () -> life.worlds("test_moon", "test_mars"));
@@ -480,8 +504,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("station-pads", () -> new PadChecks(this).stations(LOBBY, "test_moon", "test_mars"));
         group("station-storage", () -> {
             new StorageChecks(this).stations("test_moon", "test_mars");
+            new BaseStorageChecks(this).run("test_moon");
             new StationChestChecks(this).stations("test_moon");
         });
+        group("own-bases", () -> new OwnBaseChecks(this, world("test_moon")).run());
         group("bedrock", () -> {
             new BedrockStationChecks(this, "test_moon").run();
             new BedrockMenuChecks(this).run();

@@ -23,6 +23,7 @@ Gruppe wählen, Item, Menge: `/shop`, Klick auf Nova oder `/menu`. Einstellen: [
 Spieler verkaufen sich gegenseitig ganze Stapel zum festen Preis, ohne Gebote: `/auction` oder an einem Auktionator (`/npc create auction`). Grenzen und Gebühr:
 [`auction.json`](../configuration/storage.md#auktionshaus-abholaufträge-und-frachtboxen).
 
+- **Tafel:** In der [Handelshalle](worlds.md#hallen-und-äußerer-ring) stehen die sechs neuesten Angebote, ein Klick öffnet das Auktionshaus.
 - **Kaufen:** sortiert nach neu, billig, Stückpreis oder teuer, nach Sorte oder mit Suche. Vor dem Bezahlen steht alles da: echter Typ neben einem eigenen Namen, Verzauberungen, Haltbarkeit,
   Inhalt von Shulkerkisten. Gekauftes liegt im Lager der Station oder Nebenbasis, die man auswählt.
 - **Verkaufen** geht in der Space Station und auf Welten mit Station, denn dorthin kommt zurück, was niemand kauft. Space Coins und Sachen aus Missionen gehen nicht.

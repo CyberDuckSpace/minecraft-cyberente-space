@@ -23,10 +23,31 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import java.util.Optional;
+import org.jspecify.annotations.Nullable;
+
 /**
- * What a finished mission of the party brings one of its players.
+ * What a finished mission of the party brings one of its players, or a mission of their own.
  *
  * @param coins already on their account of points
  * @param counted whether it counted for the levels: it does not for those who had not unlocked the mission
+ * @param base whose storage gets the items; {@code null} or a base without one if the player gets them in their hands from a
+ *     leader. In a {@link RewardGrant} they are in the storage already
  */
-record PartyReward(String mission, int stage, PartyShare share, int coins, boolean counted) {}
+record PartyReward(
+        String mission,
+        int stage,
+        PartyShare share,
+        int coins,
+        boolean counted,
+        @Nullable String base) {
+
+    PartyReward inHands() {
+        return new PartyReward(this.mission, this.stage, this.share, this.coins, this.counted, null);
+    }
+
+    /** The stage with what this player gets for it; empty if the mission is not in the file at the moment. */
+    Optional<MissionStage> stage(MissionRules rules) {
+        return rules.byId(this.mission).map(found -> this.share.of(found.stageAfter(this.stage - 1)));
+    }
+}

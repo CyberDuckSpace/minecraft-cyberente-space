@@ -48,6 +48,9 @@ record IslandPlan(long seed) {
 
     private static final int CHUNK = 16;
 
+    /** From the start to the island of a round, in points of the grid. */
+    private static final int TARGET_CELLS = 5;
+
     /** The island at a point of the grid. */
     Optional<Island> at(int cellX, int cellZ) {
         if (cellX == 0 && cellZ == 0) return Optional.empty();
@@ -65,6 +68,17 @@ record IslandPlan(long seed) {
 
     private static int around(Random random, int range) {
         return random.nextInt(2 * range + 1) - range;
+    }
+
+    /** One that is {@link #TARGET_CELLS} points away from the start, so every round is as long as the others. */
+    Island target(Random random) {
+        List<Island> ring = new ArrayList<>();
+        for (int x = -TARGET_CELLS; x <= TARGET_CELLS; x++) {
+            for (int z = -TARGET_CELLS; z <= TARGET_CELLS; z++) {
+                if (Math.round(Math.hypot(x, z)) == TARGET_CELLS) at(x, z).ifPresent(ring::add);
+            }
+        }
+        return ring.get(random.nextInt(ring.size()));
     }
 
     /** The islands that can have blocks in a chunk. */

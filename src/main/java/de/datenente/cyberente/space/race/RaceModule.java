@@ -40,8 +40,6 @@ import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.payments.Cashier;
-import de.datenente.cyberente.space.race.money.StakeDatabase;
-import de.datenente.cyberente.space.race.money.Stakes;
 import de.datenente.cyberente.space.race.room.WaitingRoom;
 import de.datenente.cyberente.space.race.run.RaceServices;
 import de.datenente.cyberente.space.race.run.RaceVisitors;
@@ -56,11 +54,10 @@ import de.datenente.cyberente.space.race.world.RaceRules;
 import de.datenente.cyberente.space.race.world.RaceWorld;
 import de.datenente.cyberente.space.race.world.TrackYard;
 import de.datenente.cyberente.space.race.world.WayHome;
-import de.datenente.cyberente.space.storage.StorageModule;
+import de.datenente.cyberente.space.stakes.Stakes;
 import de.datenente.cyberente.space.vehicles.LentCars;
 import de.datenente.cyberente.travel.TravelFade;
 import java.time.Clock;
-import java.time.Duration;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -73,12 +70,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Puts the races together: their world, the waiting room, the money, the best times and {@code /game race}. */
 public final class RaceModule {
-
-    /** Tables it needs in the database of the storage. */
-    public static final List<Class<?>> ENTITIES = StakeDatabase.ENTITIES;
-
-    /** Unfinished payments are looked for this often. */
-    private static final Duration MONEY_PERIOD = Duration.ofSeconds(30);
 
     /**
      * What it needs of the plugins.
@@ -109,7 +100,7 @@ public final class RaceModule {
     private final WaitingRoom waiting;
     private final Command command;
 
-    public RaceModule(Services services, StorageModule storage, Cashier cashier, LentCars cars) {
+    public RaceModule(Services services, Stakes stakes, Cashier cashier, LentCars cars) {
         this.services = services;
         this.enabled = services.features().when(Feature.RACES);
         CyberEnteCore core = services.core();
@@ -133,7 +124,7 @@ public final class RaceModule {
                 new TrackYard(logger, scheduler, this.world::world),
                 home,
                 services.fade(),
-                stakes(storage, cashier),
+                stakes,
                 cashier,
                 this.times));
         listen(new RaceRules(services.buildMode()));
@@ -170,21 +161,6 @@ public final class RaceModule {
 
     private void listen(Listener listener) {
         this.services.plugin().getServer().getPluginManager().registerEvents(listener, this.services.plugin());
-    }
-
-    /** Also while the races are switched off, so no stake stays where it is. */
-    private Stakes stakes(StorageModule storage, Cashier cashier) {
-        StakeDatabase book = new StakeDatabase(storage.connection(), cashier.payouts(), Clock.systemUTC());
-        Stakes stakes = new Stakes(book, cashier);
-        this.services
-                .scheduler()
-                .runAsyncTimer(
-                        timer -> {
-                            if (book.isAvailable()) stakes.goOn();
-                        },
-                        Duration.ofSeconds(1),
-                        MONEY_PERIOD);
-        return stakes;
     }
 
     private void corner(LentCars cars, TimesBoard board, RaceMenu menu) {

@@ -180,7 +180,7 @@ public final class MissionBoard implements Listener {
     }
 
     /** Everything that is known about the own missions of a player, by the id of the mission. */
-    Map<String, MissionProgress> progress(UUID player) {
+    public Map<String, MissionProgress> progress(UUID player) {
         return this.known.getOrDefault(player, Known.NOTHING).missions();
     }
 

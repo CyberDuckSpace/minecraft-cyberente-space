@@ -36,7 +36,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.PlayerInventory;
 
-/** Finds the clicks on the chests a station was built with. What players have put there stays an ordinary chest. */
+/** Finds the clicks on the chests that open something of ours, see {@link StorageChests}. All others stay ordinary chests. */
 public final class ChestClicks {
 
     /** Whoever is further away from the chest cannot reach into it. */
@@ -44,10 +44,12 @@ public final class ChestClicks {
 
     private final Messages messages;
     private final StationBases bases;
+    private final StorageChests chests;
 
     public ChestClicks(Messages messages, StationBases bases) {
         this.messages = messages;
         this.bases = bases;
+        this.chests = new StorageChests(bases);
     }
 
     /** @param place the middle of the chest */
@@ -73,7 +75,7 @@ public final class ChestClicks {
         }
         Player player = event.getPlayer();
         if (player.getGameMode() == GameMode.SPECTATOR || wantsToPlace(player)) return Optional.empty();
-        Optional<StationBase> base = this.bases.at(block).filter(found -> isOurs(block));
+        Optional<StationBase> base = baseOf(block);
         if (base.isEmpty()) return Optional.empty();
         boolean isMainHand = event.getHand() == EquipmentSlot.HAND;
         if (hasContent(block)) {
@@ -85,10 +87,10 @@ public final class ChestClicks {
         return Optional.of(new Click(player, base.get(), block.getLocation().toCenterLocation()));
     }
 
-    private boolean isOurs(Block block) {
-        return block.getType() == Material.ENDER_CHEST
-                ? this.bases.isInStation(block)
-                : this.bases.isStorageChest(block);
+    /** The chest for all belongs to the station that was built with it. */
+    private Optional<StationBase> baseOf(Block block) {
+        if (block.getType() != Material.TRAPPED_CHEST) return this.chests.baseOf(block);
+        return this.bases.at(block).filter(found -> this.bases.isStorageChest(block));
     }
 
     /** Sneaking with something in a hand uses that and not the block. */

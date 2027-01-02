@@ -27,6 +27,7 @@ import com.destroystokyo.paper.event.player.PlayerSetSpawnEvent;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.worlds.SpawnReturn;
 import de.datenente.cyberente.space.worlds.WorldChangedEvent;
+import java.util.function.Consumer;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -34,6 +35,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 
@@ -47,10 +49,13 @@ final class LuckyVisits implements Listener {
 
     private final Messages messages;
     private final SpawnReturn spawnReturn;
+    private final Consumer<Player> onLost;
 
-    LuckyVisits(Messages messages, SpawnReturn spawnReturn) {
+    /** @param onLost for whoever falls or dies, on his thread */
+    LuckyVisits(Messages messages, SpawnReturn spawnReturn, Consumer<Player> onLost) {
         this.messages = messages;
         this.spawnReturn = spawnReturn;
+        this.onLost = onLost;
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -70,8 +75,14 @@ final class LuckyVisits implements Listener {
     }
 
     private void back(Player player) {
+        this.onLost.accept(player);
         player.sendActionBar(this.messages.text("lucky.fallen"));
         this.spawnReturn.rescue(player);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDeath(PlayerDeathEvent event) {
+        if (LuckyGenerator.hasIslands(event.getPlayer().getWorld())) this.onLost.accept(event.getPlayer());
     }
 
     /** After everybody who decides for the other worlds. Folia reports no respawns, see {@link #follow}. */

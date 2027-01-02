@@ -44,6 +44,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.TestModes;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
+import de.datenente.cyberente.space.storage.RewardStorage;
 import de.datenente.cyberente.space.waiting.PlayerData;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.ArrayList;
@@ -72,6 +73,9 @@ class MissionDeskTest {
     private static final UUID PLAYER = new UUID(1, 2);
 
     private final Messages messages = TestMessages.bundled();
+    /** Where the player stands: the reward goes there. */
+    private static final String BASE = "minecraft:moon";
+
     private final TaskScheduler scheduler = mock();
     private final MissionDatabase database = mock();
     private final MissionWallet wallet = mock();
@@ -98,6 +102,7 @@ class MissionDeskTest {
     private final PartyRuns runs = new PartyRuns(mock(), this.rules, Optional::empty);
     private final MissionBoard board = new MissionBoard(this.database, this.rules, this.runs, this.enabled::get);
     private final GearKeeper gear = mock();
+    private final RewardStorage storage = mock();
     private final MissionDesk desk = new MissionDesk(
             Logger.getAnonymousLogger(),
             this.scheduler,
@@ -111,12 +116,15 @@ class MissionDeskTest {
             this.gear,
             this.runs,
             mock(),
-            mock());
+            mock(),
+            this.storage);
     private final List<String> told = new ArrayList<>();
 
     @BeforeEach
     void everythingRunsAtOnce() {
         when(this.player.getUniqueId()).thenReturn(PLAYER);
+        when(this.storage.baseAt(any())).thenReturn(BASE);
+        when(this.storage.baseForAccepted(any())).thenReturn(BASE);
         PlayerInventory inventory = mock();
         when(inventory.getContents()).thenReturn(new ItemStack[0]);
         when(this.player.getInventory()).thenReturn(inventory);
@@ -160,8 +168,8 @@ class MissionDeskTest {
 
     private void nothingHappened() {
         verify(this.database, never()).visit(any(), any());
-        verify(this.database, never()).accept(any(), any(), any(), any());
-        verify(this.database, never()).deliver(any(), any(), anyInt(), any());
+        verify(this.database, never()).accept(any(), any(), any(), any(), any());
+        verify(this.database, never()).deliver(any(), any(), anyInt(), any(), any());
         verify(this.database, never()).claimReward(any(), any(), anyInt());
         verify(this.crystal, never()).take(any(), anyInt());
         verify(this.crystal, never()).create(anyInt());
@@ -190,7 +198,7 @@ class MissionDeskTest {
     private void acceptIsRefused(Offer.State state, List<Requirement.Missing> missing, long wait, String told) {
         saved(MissionProgress.NONE);
         Offer now = new Offer(Assignment.of(PLAYER, this.mission, MissionProgress.NONE), state, missing, wait);
-        when(this.database.accept(PLAYER, this.mission, Leader.LUNA, Tracking.NOW))
+        when(this.database.accept(PLAYER, this.mission, Leader.LUNA, Tracking.NOW, BASE))
                 .thenReturn(CompletableFuture.completedFuture(new MissionDatabase.Acceptance(Map.of(), now)));
         this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
         isTold(told);
@@ -217,7 +225,7 @@ class MissionDeskTest {
     void whatTheMissionNeedsComesWithItAndAgainIfItIsLost() {
         saved(MissionProgress.NONE);
         Assignment accepted = Assignment.of(PLAYER, this.mission, active(0));
-        when(this.database.accept(PLAYER, this.mission, Leader.LUNA, Tracking.NOW))
+        when(this.database.accept(PLAYER, this.mission, Leader.LUNA, Tracking.NOW, BASE))
                 .thenReturn(CompletableFuture.completedFuture(new MissionDatabase.Acceptance(
                         Map.of("crystals", active(0)),
                         new Offer(
@@ -256,7 +264,7 @@ class MissionDeskTest {
         this.desk.accept(this.player, this.mission, new Talk(Leader.ARES, () -> true), Tracking.NOW);
         when(this.task.isOpen()).thenReturn(false);
         this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
-        verify(this.database, never()).accept(any(), any(), any(), any());
+        verify(this.database, never()).accept(any(), any(), any(), any(), any());
         assertEquals(2, this.told.size());
     }
 
@@ -285,7 +293,7 @@ class MissionDeskTest {
         when(this.player.getItemOnCursor()).thenReturn(cursor);
         Assignment shown = Assignment.of(PLAYER, this.mission, active(4));
         CompletableFuture<MissionProgress> answer = new CompletableFuture<>();
-        when(this.database.deliver(any(), any(), anyInt(), any())).thenReturn(answer);
+        when(this.database.deliver(any(), any(), anyInt(), any(), any())).thenReturn(answer);
         when(this.database.countedHandIns(any(), any())).thenReturn(new CompletableFuture<>());
 
         try (MockedStatic<ItemStack> items = mockStatic(ItemStack.class)) {
@@ -295,7 +303,7 @@ class MissionDeskTest {
             this.desk.deliver(this.player, shown, this.talk);
 
             verify(this.crystal).take(any(), anyInt());
-            verify(this.database).deliver(eq(PLAYER), eq(shown), eq(2), any());
+            verify(this.database).deliver(eq(PLAYER), eq(shown), eq(2), any(), eq(BASE));
 
             answer.completeExceptionally(new IllegalStateException("no database"));
         }
@@ -313,7 +321,7 @@ class MissionDeskTest {
         this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
         this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
         verify(this.database).claimReward(PLAYER, this.mission, 1);
-        verify(this.database, never()).accept(any(), any(), any(), any());
+        verify(this.database, never()).accept(any(), any(), any(), any(), any());
 
         // It was handed out by another click already
         answer.completeExceptionally(new IllegalStateException("not due"));

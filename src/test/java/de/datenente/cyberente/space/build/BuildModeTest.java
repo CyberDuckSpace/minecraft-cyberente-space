@@ -31,13 +31,12 @@ import static org.mockito.Mockito.when;
 import java.util.UUID;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.junit.jupiter.api.Test;
 
 class BuildModeTest {
 
     @Test
-    void itIsOffUntilSwitchedOnAndEndsWithThePermissionOrTheVisit() {
+    void itIsOffUntilSwitchedOnAndEndsWithThePermission() {
         BuildMode mode = new BuildMode();
         Player admin = mock(Player.class);
         when(admin.getUniqueId()).thenReturn(UUID.randomUUID());
@@ -46,17 +45,13 @@ class BuildModeTest {
         assertFalse(mode.isOn(null));
         assertFalse(mode.isOn(mock(Zombie.class)));
 
-        assertTrue(mode.toggle(admin));
+        mode.start(admin);
         assertTrue(mode.isOn(admin));
         when(admin.hasPermission(BuildMode.PERMISSION)).thenReturn(false);
         assertFalse(mode.isOn(admin));
         when(admin.hasPermission(BuildMode.PERMISSION)).thenReturn(true);
-        assertFalse(mode.toggle(admin));
-
-        mode.toggle(admin);
-        PlayerQuitEvent quit = mock(PlayerQuitEvent.class);
-        when(quit.getPlayer()).thenReturn(admin);
-        mode.onQuit(quit);
+        assertTrue(mode.end(admin));
         assertFalse(mode.isOn(admin));
+        assertFalse(mode.end(admin));
     }
 }

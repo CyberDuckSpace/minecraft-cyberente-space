@@ -24,13 +24,17 @@
 package de.datenente.cyberente.space.race.run;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
+import de.datenente.cyberente.space.race.money.PotShares;
 import de.datenente.cyberente.space.race.money.PrizeMoney;
-import de.datenente.cyberente.space.race.room.RaceRoom.Member;
 import de.datenente.cyberente.space.race.room.RaceSettings;
 import de.datenente.cyberente.space.race.run.Standings.Finish;
 import de.datenente.cyberente.space.race.track.Course;
 import de.datenente.cyberente.space.race.track.Track;
 import de.datenente.cyberente.space.race.world.TrackSite;
+import de.datenente.cyberente.space.rooms.Room.Member;
+import de.datenente.cyberente.space.stakes.GameId;
+import de.datenente.cyberente.space.stakes.GameResult;
+import de.datenente.cyberente.space.stakes.StakeKind;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -80,7 +84,7 @@ final class Race {
         OVER
     }
 
-    private final UUID id = UUID.randomUUID();
+    private final GameId id = GameId.next(StakeKind.RACE);
     private final RaceSettings settings;
     private final boolean isAlone;
     private final TrackSite site;
@@ -111,7 +115,7 @@ final class Race {
     }
 
     // region State
-    UUID id() {
+    GameId id() {
         return this.id;
     }
 
@@ -328,7 +332,8 @@ final class Race {
             boolean hasMoney = this.services.cashier().money().isPresent();
             double blocks = track().line().length() * this.settings.laps();
             long prize = hasMoney ? PrizeMoney.of(blocks, arrived.size()) : 0;
-            this.services.stakes().settle(this.id, arrived, this.started, prize, this::tellGains);
+            GameResult result = new GameResult(arrived, PotShares.among(this.started), prize);
+            this.services.stakes().settle(this.id, result, this::tellGains);
             tellResult(ranking);
         }
         empty();

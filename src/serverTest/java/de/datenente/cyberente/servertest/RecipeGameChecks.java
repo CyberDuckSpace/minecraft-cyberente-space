@@ -125,6 +125,7 @@ final class RecipeGameChecks {
         });
         this.server.check("players come with empty hands, and stand where they were when they come back", this::visit);
         this.server.check("who dies wakes up at the spawn or in the bed of there", this::dies);
+        new RoundChecks(this.server).recipes(world());
         this.server.check("there is nothing of Space, and the purse is another one", this::closed);
         this.server.check("every week the recipes are others, in the middle of crafting, too", this::newWeek);
         this.server.check("who was away hears of the new recipes when he comes, once", this::hearsLater);

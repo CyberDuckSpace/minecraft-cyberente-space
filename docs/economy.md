@@ -8,7 +8,7 @@ Die Zeiten sind geschätzt, nicht gemessen.
 
 | Wer | Rechnung | Ergebnis |
 |---|---|---|
-| Neu, erster Abend (2 h) | 100 Startgeld, 10 am Tag, die ersten zwei Stufen der zwölf Missionen ohne Bedingung (815, davon 135 in Quakenburg) | rund 900 |
+| Neu, erster Abend (2 h) | 100 Startgeld, 100 fürs [Tutorial](features/worlds.md#tutorial), 10 am Tag, die ersten zwei Stufen der zwölf Missionen ohne Bedingung (815, davon 135 in Quakenburg) | rund 1000 |
 | Eingespielt, je Stunde | 5 letzte Stufen auf den Planeten zu je rund 12 Minuten mit Flug: im Schnitt 108 Coins und ein Coin-Item zu 48 | rund 780 |
 | Quakenburg, eine Runde | die letzte Stufe aller sechs Missionen in rund 15 Minuten, ohne die 219 für Waren vom Markt | rund 220 |
 | Verkaufen, je Tag | Erze, Ernte und die Items aus Missionen (rund 75 je letzter Stufe) | höchstens 3000 |
@@ -32,6 +32,7 @@ in den Missionen.
   gleich abgibt, behält je Stufe höchstens 25 Coins, bei der Tagesmission rund 90 oder 125. Mehr lohnen sich die Missionen, für die man laufen muss.
 - **Rennen sind Spaß, kein Verdienst:** Einsätze wandern nur zwischen den Spielern. Vom Server kommt ein Coin je 50 Blöcke Rennen, zusammen höchstens 100
   (kleinste Strecke mit 3 Runden etwa 16), und nur, wenn mindestens zwei ins Ziel kommen. Geteilt wird es wie der Topf.
+- **Runden bringen nichts vom Server:** Der Topf ist genau das, was die Spieler einzahlen, beim Einsatz gibt es keine Obergrenze.
 - **Mining bringt Tempo, kein eigenes Geld:** Bohrer und Mining-Laser finden mit Glück 3 im Schnitt 2,2-mal so viel Erz, auch Mondkristall, Marserz und Leuchtharz. Verkaufen geht trotzdem nur bis zur
   Tagesgrenze. Aus einem Erz wird beim Abbauen immer ein Item, niemand kann es wieder hinstellen.
 - **Strom und Reparatur sind Unterhalt, kein Hindernis:** Laden kostet in jeder Station nichts, die Zelle zahlt man für den Weg. Eine Laser Gun hält 3000 Schüsse für 40 Coins. Material ist so viel wert, wie

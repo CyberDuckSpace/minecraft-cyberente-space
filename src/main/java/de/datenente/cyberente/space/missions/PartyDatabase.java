@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.party.Party;
 import de.datenente.cyberente.party.PartyMember;
+import de.datenente.cyberente.space.storage.RewardStorage;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import jakarta.persistence.LockModeType;
@@ -63,12 +64,19 @@ public final class PartyDatabase implements HibernateDatabase {
      * @param scope key of the missions of this server or group, from {@code DataScopes}
      * @param server the id of this server in the database: its player files get the rewards
      * @param clock its time zone says when a day begins
+     * @param storage gets the items of the rewards
      */
-    public PartyDatabase(PluginDatabase database, MissionRules rules, String scope, String server, Clock clock) {
+    public PartyDatabase(
+            PluginDatabase database,
+            MissionRules rules,
+            String scope,
+            String server,
+            Clock clock,
+            RewardStorage storage) {
         this.database = database;
         this.rules = rules;
         this.tables = new MissionTables(rules, scope);
-        this.grants = new GrantRows(scope, server);
+        this.grants = new GrantRows(scope, server, rules, storage);
         this.handIns = new HandInRows(scope, server);
         this.scope = scope;
         this.clock = clock;
@@ -150,9 +158,16 @@ public final class PartyDatabase implements HibernateDatabase {
      * Accepts a mission for the party. The one before ends.
      *
      * @param expected the run the player knows about, null for none
+     * @param base see {@link RewardStorage#baseForAccepted}: everybody gets their reward there
      */
     CompletableFuture<Acceptance> accept(
-            Party party, UUID player, Mission mission, Leader leader, PartyMode mode, @Nullable String expected) {
+            Party party,
+            UUID player,
+            Mission mission,
+            Leader leader,
+            PartyMode mode,
+            @Nullable String expected,
+            String base) {
         return supplyAsync("accept a mission of the party " + party.id(), session -> {
             SQLPartyRun present = lock(session, party.id());
             String running = present != null && present.isActive() ? present.getRunUuid() : null;
@@ -177,7 +192,7 @@ public final class PartyDatabase implements HibernateDatabase {
             if (isDaily) daily.store(daily.daily().asTaken());
             int stage = offer.assignment().progress().stage(mission).number();
             SQLPartyRun row = present != null ? present : new SQLPartyRun(this.scope, party.id());
-            row.start(mission.id(), stage, mode, isDaily ? player : null);
+            row.start(mission.id(), stage, mode, isDaily ? player : null, base);
             if (present == null) session.persist(row);
             return new Acceptance(run(session, row), offer);
         });
@@ -215,7 +230,12 @@ public final class PartyDatabase implements HibernateDatabase {
             if (present != null) clear(session, present);
             MissionProgress progress = own.progress();
             SQLPartyRun started = present != null ? present : new SQLPartyRun(this.scope, party.id());
-            started.start(mission.id(), progress.stage(mission).number(), mode, progress.isDaily() ? player : null);
+            started.start(
+                    mission.id(),
+                    progress.stage(mission).number(),
+                    mode,
+                    progress.isDaily() ? player : null,
+                    row.getBase());
             started.takeOver(own, used);
             if (present == null) session.persist(started);
             if (mode == PartyMode.ALONE) {
@@ -233,9 +253,16 @@ public final class PartyDatabase implements HibernateDatabase {
      * @param shown the run it was done for
      * @param isExact whether it only counts for the step that was shown, for what cannot be done twice
      * @param handIn of the items for it, null if it needed none
+     * @param base where a leader gets them, see {@link RewardStorage#baseAt}: the rewards go there. Null if it was done
+     *     outside, then they go where the mission was accepted
      */
     CompletableFuture<Advance> advance(
-            Party party, Assignment shown, int amount, boolean isExact, @Nullable String handIn) {
+            Party party,
+            Assignment shown,
+            int amount,
+            boolean isExact,
+            @Nullable String handIn,
+            @Nullable String base) {
         UUID player = shown.player();
         return supplyAsync("save the mission of the party " + party.id(), session -> {
             SQLPartyRun row = lock(session, party.id());
@@ -259,7 +286,13 @@ public final class PartyDatabase implements HibernateDatabase {
                 if (isFinished) finished.add(player);
             }
             for (int part = 0; part < finished.size(); part++) {
-                reward(session, before, shown.mission(), finished.get(part), new PartyShare(part, finished.size()));
+                reward(
+                        session,
+                        before,
+                        shown.mission(),
+                        finished.get(part),
+                        new PartyShare(part, finished.size()),
+                        base == null ? row.getBase() : base);
             }
             if (isFinished && isOver(run(session, row), party)) row.end();
             if (handIn != null) this.handIns.add(session, player, handIn);
@@ -277,8 +310,9 @@ public final class PartyDatabase implements HibernateDatabase {
         return players;
     }
 
-    /** Money at once, the rest when the player comes to a leader. For the levels it counts if it was unlocked. */
-    private void reward(Session session, PartyRun run, Mission mission, UUID player, PartyShare share) {
+    /** Money at once, the rest once the player claims it. For the levels it counts if it was unlocked. */
+    private void reward(
+            Session session, PartyRun run, Mission mission, UUID player, PartyShare share, @Nullable String base) {
         MissionStage stage = mission.stageAfter(run.stage() - 1);
         boolean isDaily = run.isDailyOf(player);
         Map<String, SQLMission> rows = this.tables.lockedRows(session, player);
@@ -293,7 +327,7 @@ public final class PartyDatabase implements HibernateDatabase {
         int coins = share.of(stage.coins()) * (isDaily ? DailyMission.COIN_FACTOR : 1);
         this.tables.addEarnings(session, player, mission, coins, share.of(stage.coinItem()));
         session.persist(new SQLPartyReward(
-                this.scope, player, new PartyReward(mission.id(), stage.number(), share, coins, isCounted)));
+                this.scope, player, new PartyReward(mission.id(), stage.number(), share, coins, isCounted, base)));
     }
 
     /** Gives the mission up for all. The answer is the run as it is now; empty if it was another one. */

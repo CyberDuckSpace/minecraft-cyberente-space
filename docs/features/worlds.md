@@ -104,22 +104,48 @@ Nach der ersten Station gebaut, auch in Stationen, die es schon gibt: Mit `space
 
 | Teil | Wo | Was dort ist |
 |---|---|---|
-| Handelshalle, gelb | Südwesten (-32/32) | Stände für die Bank (mit Tresor) und den Auktionator (mit Waren) |
+| Handelshalle, gelb | Südwesten (-32/32) | Stände für die Bank (mit Tresor) und den Auktionator (mit Waren), daneben die Tafel mit den [neuesten Angeboten](trade.md#auktionshaus) |
 | Halle der Basen, blau | Nordwesten (-32/-32) | Erdkugel und Modelle der Planeten; am Tisch in der Mitte öffnet „Basen“ die Liste von [`/bases`](stations.md#menü-einer-basis) |
-| Ausbildungshalle, türkis | Nordosten (32/-32) | Bildschirme, Sitze und Bodenproben; noch nur der Raum, das Tutorial kommt später |
+| Ausbildungshalle, türkis | Nordosten (32/-32) | Bildschirme, Sitze und Bodenproben; hier übt man im [Tutorial](#tutorial) |
 | Äußerer Ring | Radius 63 | acht Aussichtsplätze mit Bänken und vier weitere Landeplätze (Mitte 69 Blöcke vom Spawn) |
-| Terrasse für Runden | Osten, zwischen Rennecke und Landeplatz | noch nur der Platz, „Bald: Runden mit Einsatz“; kommt mit der [Spielecke](#spielecke) |
+| Terrasse für Runden | Osten, zwischen Rennecke und Landeplatz | Tafel mit den offenen [Runden mit Einsatz](#runden-mit-einsatz), ohne `rounds` steht dort „Bald“; kommt mit der [Spielecke](#spielecke) |
 
 - **Landen:** Raumschiffe nehmen zuerst die inneren Plätze, dann die äußeren. Erst wenn alle acht besetzt sind, warten sie in der Luft.
 - **Gebautes bleibt:** Steht dort schon etwas von Spielern, fehlt nur dieser Teil, das Log nennt die Stelle (`No trade hall in the space station …`). Ist sie wieder frei, kommt er beim nächsten Start.
 - **NPCs:** Bank, Auktionator und „Basen“ kommen je Welt einmal, Bank und Auktionator erst, wenn ihre Funktion an ist. Steht in der Station schon einer dieser Art, kommt keiner dazu. Es sind gewöhnliche NPCs:
   Wer sie mit `/npc` versetzt oder entfernt, hat seine Ruhe.
 
+- **Tafeln** (`lobby/StationBoard`): kommen auch in Stationen, die schon stehen, sobald ihr Teil fertig und ihre Funktion an ist. Ein Klick öffnet das Menü, auf Bedrock reicht Antippen. Gespeichert wird keine.
+
 ### Heimat und Krankenstation
 
 Mit `spaceStationHome` kommt niemand mehr von selbst in die Hauptwelt: Erster Beitritt, Beitritt mit letzter Position dort und `/spawn` führen in die Space Station; ein mitgenommenes Reittier bleibt in der Hauptwelt.
 Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Heilkapseln. Ist die Station die Hauptwelt, führt auch ohne diesen Schalter alles dorthin; er bestimmt dann nur, ob man nach dem Tod in der
 Krankenstation aufwacht, auch mit Bett.
+
+### Tutorial
+
+Mit `tutorial` zeigen die Leiter der Stationen in ein paar Minuten die Space Station (`tutorial/`, Plätze in `lobby/TutorialSpot`). Es beginnt von selbst beim ersten Beitritt auf diesem Server; wer schon
+gespielt hat, bekommt einmal einen Hinweis. Sonst `/tutorial` oder „Tutorial“ in `/menu`. Die Halte stehen in `TutorialStop`, ihre Texte unter `tutorial.`:
+
+| Halt | Wer | Was |
+|---|---|---|
+| Ankunft, Rundflug | Orion | Begrüßung, Kameraflug um die Station |
+| Das Menü | Orion | Aufgabe: im Menü auf „Tutorial“ klicken |
+| Der Raumanzug | Luna | Flug in die Ausbildungshalle, Aufgabe: den geliehenen Anzug anziehen (braucht `suit`) |
+| Fahrzeuge | Ares | Aufgabe: in das orange Auto steigen (braucht `cars`) |
+| Mond, Mars, Erde, Verdania | Luna, Ares, Gaia, Silva | vor den Modellen in der Halle der Basen, nur Welten, die an sind |
+| Abschluss | Orion | Startpaket und erste Mission |
+
+- **Überspringen und Abbrechen** wie bei [Fridolin](duck-town.md): Rechtsklick und Schlag auf die Figur, beides mit Nachfrage. Gemeinsames liegt in `tour/`. Jeder Halt ist ein Checkpoint; `/tutorial` macht dort
+  weiter oder zeigt alle zur Auswahl.
+- **Was fehlt, fällt aus:** Halte ohne fertige Halle, mit verbautem Platz oder abgeschalteter Funktion. Steht der Leiter schon dort, spricht er, sonst eine Figur, die nur dieser Spieler sieht.
+- **Aufgaben** warten höchstens zwei Minuten, dann geht es weiter.
+- **Kameraflug:** Zuschauermodus durch eine unsichtbare Anzeige (`CameraFlight`), ohne Mod. Schleichen beendet ihn. Auf Bedrock gibt es ihn nicht, dort wird kurz ausgeblendet.
+- **Zurück wie vorher:** Ort, Spielmodus und Fliegen stehen am Spieler (`BeforeTutorial`), auch nach Abmelden, Absturz oder Serverstopp spätestens beim nächsten Beitritt. Wer stirbt, weggeht oder in eine andere Welt
+  kommt, bleibt dort.
+- **Startpaket**, einmal je Spieler (`StarterPack`): Raumanzug aus Leder, 16 Brote und 100 Coins, wenn es Geld gibt. Ohne Platz wartet es. Dazu die Mission „Mondkristalle“, wenn Missionen an sind.
+- Höchstens acht Spieler gleichzeitig; wer dann beitritt, startet es später mit `/tutorial`.
 
 ## Spielecke
 
@@ -130,6 +156,27 @@ Ein Klick führt hin, ebenso `/game` (Übersicht), `/menu` unter Spiele und `/ga
 - **Eigener Spielmodus:** Lucky Block und Zufallsrezepte sind je ein [Spielmodus](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/modes.md) mit eigenem Inventar, eigener Endertruhe und eigener Tasche für Coins. **Die Bank ist überall dieselbe:** in einem Modus einzahlen, im anderen abheben. Startgeld, tägliche
   Belohnung und Spielzeit gibt es je Spieler einmal, nicht je Modus. Was zu Space gehört, geht dort nicht: Portale, Shop, Auktionshaus, Lager, Rennen, Missionslohn, Raumschiffe, Space-Geräte und ihre Rezepte. Effekte
   enden beim Verlassen. Beim Autorennen behält man, was man hat.
+
+## Runden mit Einsatz
+
+Mit `rounds` in Lucky Block und Zufallsrezepten: Alle zahlen ein, wer gewinnt, bekommt den Topf. Frei spielen ohne Runde geht immer.
+
+| Spiel | Ziel | Gewinnt | Höchstens |
+|---|---|---|---|
+| Lucky Block | Zuerst auf der Zielinsel | wer zuerst auf einer Insel etwa 100 Blöcke vom Start steht | 15 min |
+| Lucky Block | Wer zuletzt übrig bleibt | wer als Letzter weder gefallen noch gestorben ist | 15 min |
+| Lucky Block | Die meisten Lucky Blocks | wer in der Zeit die meisten öffnet | 10 min |
+| Zufallsrezepte | Zuerst den Gegenstand craften | wer das angesagte Item zuerst craftet; es geht im Feld des Inventars und ohne Werkzeug | 15 min |
+| Zufallsrezepte | Die meisten Entdeckungen | wer in der Zeit die meisten neuen Rezepte findet | 15 min |
+
+- **Öffnen und mitspielen:** `/game lucky round`, `/game recipes round`, `/game` oder die Tafel auf der Terrasse. Wer öffnet, wählt Ziel und Einsatz (auch 0, keine Obergrenze). Bis zu 16 spielen mit. Nach 10 Minuten ohne Start
+  schließt die Runde.
+- **Bezahlt wird beim Start,** aus der Tasche von Space. Wer zu wenig hat, spielt nicht mit.
+- **Mindestens zwei** müssen bezahlt haben und da sein, sonst fällt die Runde aus. Wer nach 20 Sekunden nicht da ist, tot ist oder in einem Fahrzeug sitzt, bleibt draußen und bekommt seinen Einsatz zurück.
+- **Gehen:** Bis zum „LOS!“ kommt der Einsatz zurück, danach bleibt er im Topf. Die Welt verlassen und ausloggen zählt als Gehen. Ist nur noch einer übrig, gewinnt er.
+- **Gleichstand:** Wer es in derselben Sekunde schafft oder gleich viele Punkte hat, teilt den Topf zu gleichen Teilen. Übrige Coins bekommt, wer zuerst beigetreten ist. Sind beim Überleben nach der Zeit noch mehrere da, teilen sie.
+- **Niemand gewinnt,** die Runde wird abgeschaltet oder der Server stoppt: Alle bekommen ihren Einsatz zurück, nach einem Absturz beim nächsten Start.
+- **Technik:** `rounds/` kennt nur den Ablauf. Ein Spiel meldet sich mit einem `RoundMode` an (`RoundsModule.add`) und bringt je Ziel ein `RoundGoal` mit, zum Beispiel ein `CountingGoal`. Das Geld führt `stakes/`, dasselbe wie bei den [Rennen](races.md).
 
 ## Lucky-Block-Inseln
 

@@ -7,7 +7,7 @@
 - **Rennen:** Nur das nächste Tor zählt, und nur vorwärts. 60 Sekunden ohne Tor heißt raus, nach dem ersten im Ziel bleiben 60 Sekunden. Zeiten zählen in Ticks, ein langsamer
   Server ändert sie nicht.
 - **Rückweg:** Nach Ende, Absturz, Abbruch oder Tod geht es an den alten Platz zurück.
-- **Einsatz:** Jeder landet genau einmal im Topf oder beim Spieler. Offene Einsätze eines Absturzes gehen beim nächsten Start zurück. Was man verdient: [Preise und
+- **Einsatz** (`stakes/`, wie bei den [Runden](worlds.md#runden-mit-einsatz)): Jeder landet genau einmal im Topf oder beim Spieler. Offene Einsätze eines Absturzes gehen beim nächsten Start zurück. Was man verdient: [Preise und
   Verdienst](../economy.md#regeln).
 - **Bestzeiten:** beste Runde je Spieler und fertigem Kurs (`TimedCourse`; auch das [Teichrennen](duck-town.md#bestzeiten) ist einer). In der Space Station hängen sie in der Rennecke im Südosten, gleich neben der [Spielecke](worlds.md#spielecke) mit Turbo. Beide entstehen nur, wo niemand etwas gebaut hat.
 

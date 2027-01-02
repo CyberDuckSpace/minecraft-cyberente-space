@@ -57,6 +57,13 @@ public record MissionStage(
         }
     }
 
+    /** The items of the reward. */
+    List<ItemStack> stacks() {
+        return this.rewards.stream()
+                .flatMap(kind -> kind.item().stacks(kind.amount()).stream())
+                .toList();
+    }
+
     /** Nearby and without an item with money. */
     public MissionStage(int number, int goal, int coins, int experience, List<Reward> rewards) {
         this(number, goal, coins, experience, rewards, null, 0);

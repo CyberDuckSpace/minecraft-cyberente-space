@@ -47,8 +47,10 @@ import de.datenente.cyberente.space.TestModes;
 import de.datenente.cyberente.space.flags.FlagDesign;
 import de.datenente.cyberente.space.flags.FlagItem;
 import de.datenente.cyberente.space.flags.FlagPrices;
+import de.datenente.cyberente.space.waiting.PlayerData;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -60,6 +62,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -84,6 +87,8 @@ class FlagShopMenuTest {
 
     @BeforeEach
     void shop() {
+        PersistentDataContainer data = PlayerData.container(Map.of());
+        when(this.player.getPersistentDataContainer()).thenReturn(data);
         MoneyService service = this.money.orElseThrow();
         when(service.balance(any())).thenReturn(CompletableFuture.completedFuture(1000L));
         when(service.format(anyLong())).thenAnswer(call -> call.getArgument(0) + " Coins");

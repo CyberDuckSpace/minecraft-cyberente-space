@@ -23,7 +23,9 @@
  */
 package de.datenente.cyberente.space.race.room;
 
+import de.datenente.cyberente.space.race.track.StartGrid;
 import de.datenente.cyberente.space.race.track.TrackPlan;
+import de.datenente.cyberente.space.rooms.RoomSettings;
 import java.util.List;
 
 /**
@@ -32,7 +34,7 @@ import java.util.List;
  * @param stake everybody pays it before the start, 0 for nothing
  * @param isOpen whether everybody may come along, not only who is invited
  */
-public record RaceSettings(TrackPlan plan, int laps, long stake, boolean isOpen) {
+public record RaceSettings(TrackPlan plan, int laps, long stake, boolean isOpen) implements RoomSettings {
 
     public static final RaceSettings USUAL =
             new RaceSettings(TrackPlan.USUAL, TrackPlan.USUAL.length().usualLaps(), 0, true);
@@ -41,6 +43,11 @@ public record RaceSettings(TrackPlan plan, int laps, long stake, boolean isOpen)
 
     /** To choose from. */
     static final List<Long> STAKES = List.of(0L, 10L, 25L, 50L, 100L, 250L);
+
+    @Override
+    public int places() {
+        return StartGrid.PLACES;
+    }
 
     /** With the usual number of laps for another length. */
     public RaceSettings with(TrackPlan other) {

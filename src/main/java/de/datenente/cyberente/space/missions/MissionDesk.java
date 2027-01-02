@@ -29,6 +29,8 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.storage.RewardStorage;
+import de.datenente.cyberente.space.waiting.PutAway;
 import de.datenente.cyberente.space.waiting.WaitingRoom;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +51,7 @@ import org.jspecify.annotations.Nullable;
  * again whether the player is still at the leader, and the database whether the step still fits.
  *
  * <p>Items leave the inventory before they are counted and come back if that fails ({@link HandIns}). A finished mission is saved with
- * its reward still due, which is only cleared when the player gets it: nobody loses it by leaving or a crash
+ * its reward still due, which is only cleared when the player or their storage gets it: nobody loses it by leaving or a crash
  * ({@link MissionRewards}). What is done
  * outside is up to the {@link MissionCounter}, and what is for a whole party to the {@link PartyDesk}.
  */
@@ -67,6 +69,7 @@ public final class MissionDesk {
     private final MissionMenu menu;
     private final MissionOverview overview;
     private final PartyRuns runs;
+    private final RewardStorage storage;
     private final PartyDesk party;
     private final MissionControl control;
     private final MissionCounter counter;
@@ -84,7 +87,8 @@ public final class MissionDesk {
             GearKeeper gear,
             PartyRuns runs,
             AdminDatabase admin,
-            MissionCompass compass) {
+            MissionCompass compass,
+            RewardStorage storage) {
         this.steps = new MissionSteps(scheduler, messages);
         this.messages = messages;
         this.database = database;
@@ -92,11 +96,12 @@ public final class MissionDesk {
         this.board = board;
         this.gear = gear;
         this.runs = runs;
+        this.storage = storage;
         this.texts = new MissionTexts(messages, wallet, board.timers(), gear);
-        this.rewards =
-                new MissionRewards(logger, this.steps, messages, database, rules, wallet, board, this.texts, mode);
+        this.rewards = new MissionRewards(
+                logger, this.steps, messages, database, rules, wallet, board, this.texts, mode, storage);
         this.handIns = new HandIns(logger, scheduler, this.steps, messages, database, new WaitingRoom(scheduler));
-        this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards, this.handIns);
+        this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards, this.handIns, storage);
         PartyMenu partyMenu = new PartyMenu(menus, messages, rules, runs, this.party, this);
         this.menu = new MissionMenu(menus, messages, this.texts, rules, this, partyMenu, compass);
         this.overview = new MissionOverview(
@@ -149,7 +154,15 @@ public final class MissionDesk {
     /** Tells a party what happens to its mission. */
     PartyNews news(MissionEvents events, Function<UUID, @Nullable Player> online) {
         return new PartyNews(
-                events, this.steps, this.messages, this.rules, this.board, this.runs, this.overview, online);
+                events,
+                this.steps,
+                this.messages,
+                this.rules,
+                this.board,
+                this.runs,
+                this.rewards,
+                this.overview,
+                online);
     }
 
     // region Leader
@@ -254,8 +267,9 @@ public final class MissionDesk {
             return;
         }
         if (handOutDue(player, this.board.progress(uuid))) return;
+        String base = this.storage.baseForAccepted(player.getLocation());
         this.steps.step(
-                player, () -> this.database.accept(uuid, mission, talk.leader(), tracking), () -> {}, answer -> {
+                player, () -> this.database.accept(uuid, mission, talk.leader(), tracking, base), () -> {}, answer -> {
                     if (answer.isRefused()) {
                         refuse(player, answer.before());
                         return;
@@ -318,6 +332,10 @@ public final class MissionDesk {
     /** {@code shown} is what the menu showed; only this menu can change it. */
     void deliver(Player player, Assignment shown, Talk talk) {
         if (isAway(player, talk) || isOld(player, shown) || this.steps.isBusy(player.getUniqueId())) return;
+        if (PutAway.isOn(player)) {
+            this.messages.send(player, "build.no-trade");
+            return;
+        }
         Mission mission = shown.mission();
         List<MissionStage.Reward> taken = take(player, shown, talk.leader());
         if (taken.isEmpty()) {
@@ -337,9 +355,10 @@ public final class MissionDesk {
             this.party.deliver(player, shown, amount, handIn, more, () -> this.overview.tellNext(player));
             return;
         }
+        String base = this.storage.baseAt(player.getLocation());
         boolean isStarted = this.steps.step(
                 player,
-                () -> this.database.deliver(uuid, shown, amount, handIn),
+                () -> this.database.deliver(uuid, shown, amount, handIn, base),
                 () -> this.handIns.settle(player),
                 progress -> {
                     this.handIns.counted(player, handIn);

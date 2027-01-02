@@ -165,7 +165,7 @@ Mathilde hat sechs Missionen (Stufen und Coins: [alle Missionen](missions.md#all
 | Gästehaus | Daunenkissen und Schilfkörbe vom Markt bringen, halb und halb | 8 |
 | Pakete für Quakenburg | Paket bei einer Ente abholen, einer anderen bringen: Markt, Hafen, Werkstatt, Rathaus. Ein Klick genügt; das Paket gilt nur für diesen Schritt | 10 |
 | Glitzerfedern suchen | Eine Feder nach der anderen finden. Über der Hotbar steht eiskalt bis heiß. Nur wer sucht, sieht sie | 15 |
-| Teichrennen | Am ersten Steg liegt ein geliehenes Boot. Die Zeit läuft ab dem ersten Tor (je zwei `BUOY`), das nächste leuchtet. Zu langsam heißt nur: noch einmal | 15 |
+| Teichrennen | Am ersten Steg liegt ein geliehenes Boot, der Bug zeigt zum ersten Tor. Die Zeit läuft ab dem ersten Tor (je zwei `BUOY`), das nächste leuchtet. Zu langsam heißt nur: noch einmal | 15 |
 | Es klemmt und klappert | Uhr, Pumpe und Kran reparieren. Rechtsklick in 5 Blöcken Umkreis, jedes Mal 2 Messingzahnräder, 1 Kupferfeder, 1 Uhrwerk | 10 |
 
 - **Zeit im Rennen:** Länge der Strecke durch 3 Blöcke je Sekunde, jede weitere Runde der Stufe 0,5 schneller, höchstens 4,5. Ein Boot schafft rund 8.

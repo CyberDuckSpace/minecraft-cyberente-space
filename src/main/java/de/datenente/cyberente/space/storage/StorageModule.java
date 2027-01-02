@@ -28,6 +28,9 @@ import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
+import de.datenente.cyberente.space.bases.BaseAdmin;
+import de.datenente.cyberente.space.build.AdminItem;
+import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
@@ -36,11 +39,14 @@ import de.datenente.cyberente.space.modes.SpaceMode;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
@@ -55,10 +61,15 @@ public final class StorageModule {
     private final String server;
     private final Deliveries deliveries;
     private final CrateStorage crates;
+    private final ChestAdmin chestAdmin;
+    private final List<AdminItem> adminItems;
+    private final RewardStorage rewards;
 
     /**
      * Opens the database, blocks until connected or failed.
      *
+     * @param enderChests where a station from before can have its ender chest
+     * @param things what admins have added to bases
      * @param others entities of parts that move items into the storage or out of it: with {@link #connection} they do it in
      *     one transaction
      */
@@ -70,6 +81,8 @@ public final class StorageModule {
             Features features,
             StationBases bases,
             StorageConfig config,
+            Function<World, List<Block>> enderChests,
+            PlacedThings things,
             List<Class<?>> others) {
         Logger logger = plugin.getLogger();
         BooleanSupplier enabled = features.when(Feature.STORAGE);
@@ -83,12 +96,21 @@ public final class StorageModule {
                         Stream.concat(Stream.of(StorageDatabase.ENTITIES), others.stream())
                                 .toArray(Class<?>[]::new));
         this.database = new StorageDatabase(this.connection, this.server, scope, this.deliveries);
+        this.rewards = new RewardStorage(bases, this.deliveries, this.database, enabled);
         this.desk = new StorageDesk(logger, scheduler, messages, this.database, enabled);
         Windows windows = new Windows(scheduler, messages, SpaceMenus.trade(core, messages));
         StorageTill till =
                 new StorageTill(logger, scheduler, messages, this.database, config.own(), SpaceMode.of(core)::money);
         StorageMenu menu = new StorageMenu(scheduler, messages, windows, this.database, bases, till, this.desk);
         listen(plugin, new StorageListener(messages, new ChestClicks(messages, bases), menu, this.desk, enabled));
+        // Also while it is off: they stay what they are
+        StorageChests chests = new StorageChests(bases);
+        new BuiltChests(scheduler, bases, chests, enderChests).start();
+        listen(plugin, new ChestGuard(bases, chests));
+        this.chestAdmin = new ChestAdmin(messages, bases, chests);
+        this.adminItems = List.of(
+                new StorageChestItem(enabled, this.chestAdmin),
+                new StationChestItem(features.when(Feature.STATION_CHEST), this.chestAdmin, things));
         // Also while it is off: something may be left from before
         StorageRecovery recovery = new StorageRecovery(scheduler, this.database, this.desk);
         listen(plugin, recovery);
@@ -102,6 +124,21 @@ public final class StorageModule {
     /** For other parts that have items for a player. */
     public StorageService service() {
         return this.database;
+    }
+
+    /** For what players have earned outside. */
+    public RewardStorage rewards() {
+        return this.rewards;
+    }
+
+    /** Says which chests open the storage. */
+    public BaseAdmin chestAdmin() {
+        return this.chestAdmin;
+    }
+
+    /** Places such chests. */
+    public List<AdminItem> adminItems() {
+        return this.adminItems;
     }
 
     /** With the entities of the storage and the others. */

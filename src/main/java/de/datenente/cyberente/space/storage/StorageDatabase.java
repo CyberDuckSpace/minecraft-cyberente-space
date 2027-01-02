@@ -29,6 +29,9 @@ import de.datenente.cyberente.space.storage.Shelf.Page;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import jakarta.persistence.LockModeType;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +43,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import org.bukkit.inventory.ItemStack;
 import org.hibernate.Session;
+import org.hibernate.query.SelectionQuery;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -281,16 +285,36 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
         });
     }
 
+    /** Whether not everything that waits for the player in this base would fit now. */
+    CompletableFuture<Boolean> isFull(UUID player, String base) {
+        return supplyAsync("look for room in the storage of " + player, session -> {
+            List<ItemStack> slots = new ArrayList<>();
+            pages(session, player, base)
+                    .list()
+                    .forEach(row -> slots.addAll(Arrays.asList(StoredItems.read(row.getContents(), row.size()))));
+            // Nobody has opened it yet
+            if (slots.isEmpty()) slots.addAll(Collections.nCopies(Growth.slotsOfNew(Compartment.FIRST), null));
+            List<ItemStack> waiting = waiting(session, player, base).list().stream()
+                    .flatMap(row -> StoredItems.list(row.getItems()).stream())
+                    .toList();
+            return !StoredItems.fill(slots.toArray(ItemStack[]::new), waiting).isEmpty();
+        });
+    }
+
     private List<SQLDelivery> deliveries(Session session, Compartment compartment) {
+        return waiting(session, compartment.player(), compartment.base())
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .list();
+    }
+
+    private SelectionQuery<SQLDelivery> waiting(Session session, UUID player, String base) {
         return session.createSelectionQuery(
                         "FROM SQLDelivery row WHERE row.scope = :scope AND row.playerUuid = :player AND row.base = :base"
                                 + " AND row.items IS NOT NULL ORDER BY row.id",
                         SQLDelivery.class)
                 .setParameter("scope", this.scope)
-                .setParameter("player", compartment.player().toString())
-                .setParameter("base", compartment.base())
-                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
-                .list();
+                .setParameter("player", player.toString())
+                .setParameter("base", base);
     }
     // endregion
 
@@ -335,17 +359,21 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
 
     private SortedMap<Integer, Integer> sizes(Session session, UUID player, String base) {
         SortedMap<Integer, Integer> sizes = new TreeMap<>();
-        session.createSelectionQuery(
+        pages(session, player, base)
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .list()
+                .forEach(row -> sizes.put(row.getCompartment(), row.size()));
+        return sizes;
+    }
+
+    private SelectionQuery<SQLCompartment> pages(Session session, UUID player, String base) {
+        return session.createSelectionQuery(
                         "FROM SQLCompartment row WHERE row.scope = :scope AND row.playerUuid = :player"
                                 + " AND row.base = :base",
                         SQLCompartment.class)
                 .setParameter("scope", this.scope)
                 .setParameter("player", player.toString())
-                .setParameter("base", base)
-                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
-                .list()
-                .forEach(row -> sizes.put(row.getCompartment(), row.size()));
-        return sizes;
+                .setParameter("base", base);
     }
 
     /** Everything about buying waits for this row. */

@@ -163,6 +163,7 @@ final class StorageChecks {
         eventually(() -> type(blocks[0]) == Material.CHEST && type(blocks[1]) == Material.CHEST, "no chests");
         eventually(() -> type(blocks[CHESTS + 1]) == Material.ENDER_CHEST, "no ender chest beside the furnace");
         isTrue(type(blocks[CHESTS]) == Material.FURNACE, "the block of a player is gone");
+        BaseStorageChecks.isAssigned(this.server, blocks[CHESTS + 1]);
         isTrue(
                 this.server.at(
                         blocks[0],

@@ -32,6 +32,7 @@ import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.waiting.ThingsBackEvent;
 import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
 import java.util.Map;
@@ -210,6 +211,12 @@ public final class ShopTill implements Listener {
         deliver(event.getPlayer());
     }
 
+    /** He had others in the meantime, see {@link SpaceMode#hasTrade(Player)}. */
+    @EventHandler
+    public void onThingsBack(ThingsBackEvent event) {
+        deliver(event.getPlayer());
+    }
+
     /** The dead get nothing: it would be gone after the respawn. */
     @EventHandler
     public void onRespawn(PlayerPostRespawnEvent event) {
@@ -299,11 +306,7 @@ public final class ShopTill implements Listener {
     private static void giveBack(Player player, List<ItemStack> items) {
         if (items.isEmpty()) return;
         // Of the dead the inventory is gone
-        List<ItemStack> rest = player.isDead()
-                ? items
-                : List.copyOf(player.getInventory()
-                        .addItem(items.toArray(ItemStack[]::new))
-                        .values());
+        List<ItemStack> rest = player.isDead() ? items : WaitingItems.addTo(player, items);
         rest.forEach(item -> player.getWorld().dropItem(player.getLocation(), item));
         // As when it is handed out: the order is gone, so the items must be in the file
         WaitingItems.save(player);

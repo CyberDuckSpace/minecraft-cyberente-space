@@ -87,13 +87,36 @@ public final class StationZone implements Listener {
      *
      * @param crops what grows on its fields
      * @param isMain whether it belongs to the main station of its world
+     * @param area the opposite corner of its zone, if an admin has chosen that: then nobody knows its blocks, and the site with
+     *     the floor is the first corner
      */
     public record Building(
             StationSite site,
             int floor,
             Map<BlockPos, Material> blocks,
             Map<BlockPos, Material> crops,
-            boolean isMain) {
+            boolean isMain,
+            @Nullable BlockPos area) {
+
+        /** Just a part of the world, both corners included; {@code from} has the smaller coordinates. */
+        public static Building area(BlockPos from, BlockPos to) {
+            return new Building(
+                    new StationSite(from.x(), from.z(), false),
+                    from.y(),
+                    Map.of(),
+                    Map.of(),
+                    false,
+                    new BlockPos(to.x() - from.x(), to.y() - from.y(), to.z() - from.z()));
+        }
+
+        public Building(
+                StationSite site,
+                int floor,
+                Map<BlockPos, Material> blocks,
+                Map<BlockPos, Material> crops,
+                boolean isMain) {
+            this(site, floor, blocks, crops, isMain, null);
+        }
 
         Building(StationSite site, int floor, Map<BlockPos, Material> blocks, Map<BlockPos, Material> crops) {
             this(site, floor, blocks, crops, true);
@@ -179,6 +202,7 @@ public final class StationZone implements Listener {
 
     /** Side bases of the same kind share theirs. */
     private ZoneShape shape(Building building) {
+        if (building.area() != null) return new ZoneShape(building.area());
         return this.zones.values().stream()
                 .flatMap(List::stream)
                 .filter(zone -> zone.building().blocks() == building.blocks())
@@ -288,6 +312,24 @@ public final class StationZone implements Listener {
                 .filter(Building::isMain)
                 .anyMatch(building ->
                         Math.hypot(building.site().x() - x, building.site().z() - z) < distance);
+    }
+
+    /** Whether an area an admin has chosen is this close to a place, seen from above. From any thread. */
+    public boolean isNearArea(World world, int x, int z, int distance) {
+        return zonesOf(world).stream()
+                .filter(zone -> zone.building().area() != null)
+                .anyMatch(zone -> zone.isNear(x, z, distance));
+    }
+
+    /**
+     * Whether a part of the world is free of zones. From any thread.
+     *
+     * @param besides the one that may be there
+     */
+    public boolean isFree(World world, Building area, @Nullable Building besides) {
+        return zonesOf(world).stream()
+                .filter(zone -> !zone.building().equals(besides))
+                .noneMatch(zone -> zone.overlaps(area));
     }
 
     private boolean isCrop(Block block) {

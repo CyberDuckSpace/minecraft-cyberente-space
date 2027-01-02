@@ -62,6 +62,7 @@
 - **Hallen und äußerer Ring:** Aussehen, Licht und Schilder auf Java und Bedrock, Wege zu Fuß mit echten Clients, Ruckeln beim Bauen auf dem Live-Server, Anflug auf die äußeren Landeplätze, wenn innen alles besetzt ist.
 - **Luft:** Craften des Lufterzeugers; auf Folia ist nur ohne Spieler geprüft.
 - **Basen:** Betten, Welten der Live-Server, viele neue Chunks auf einmal, zwei Spieler an einer Kiste, Nadel des Kompasses auf Mond und Mars.
+- **Admin-Modus und eigene Basen** (`/build`, `/bases admin`): auf Folia, mit echten Clients (Kreativ-Inventar, Partikel der Ecken), Weltwechsel zwischen den Live-Servern, Figuren nach einem Neustart.
 - **Menü der Basen** (`/bases <base>`, Java als Dialog, Kiste und Chat, Bedrock als Formular): ob die Texte umbrechen und passen, Knopf für Kompass, Warp und Angebot, Zurück zur Liste, Vorschläge beim Tippen von `/bases quakenburg …` und `/base`.
 - **Wachen** (`guards`, `safeZones`): Drehung beim Zielen, enge Räume, viele Monster zugleich, Chunk entladen, Neustart.
 - **Lager und Stationskiste:** Ziehen und Doppelklick, Kicken; Lagerräume, Reihen, Seiten und Stationskiste (`stationChest`) sind nicht mit Spielern geprüft.
@@ -105,6 +106,7 @@
 
 ## Bekannte Grenzen
 
+- **`/player` im Admin-Modus:** Ein anderer Admin sieht und ändert damit das Admin-Inventar, nicht die weggelegten Sachen.
 - Stürzt der Server genau beim Weltwechsel ab, kann ein Raumschiff samt Ladung doppelt sein oder fehlen, wie bei Vanilla-Portalen: Beide Welten werden einzeln gespeichert.
 - `/warp` meldet „kein freier Platz“, wenn die Chunks am Ziel genau dann entladen werden (10 Sekunden, nachdem der Letzte weg ist); beim nächsten Versuch geht es. Das liegt an `Arrival` in
   CyberEnte und gilt für alle Warps.

@@ -84,6 +84,13 @@ public final class Gear {
         return item;
     }
 
+    /** The same item, but lent: what it is otherwise stays. */
+    public static ItemStack lend(ItemStack item, String run) {
+        ItemStack lent = item.clone();
+        lent.editPersistentDataContainer(data -> data.set(KEY, PersistentDataType.STRING, run));
+        return lent;
+    }
+
     private static Component upright(Component text) {
         return text.decoration(TextDecoration.ITALIC, false);
     }

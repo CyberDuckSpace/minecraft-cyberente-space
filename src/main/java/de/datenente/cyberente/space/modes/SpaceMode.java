@@ -28,6 +28,7 @@ import de.datenente.cyberente.modes.PlayMode;
 import de.datenente.cyberente.modes.PlayModes;
 import de.datenente.cyberente.money.CoinItems;
 import de.datenente.cyberente.money.MoneyService;
+import de.datenente.cyberente.space.waiting.PutAway;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.bukkit.World;
@@ -63,10 +64,20 @@ public final class SpaceMode {
 
     /**
      * Whether the player can trade: shops, auction house, storages, races and rewards of missions. They take and give items, so
-     * it counts which inventory he carries, not in which world he is. From any thread.
+     * it counts which inventory he carries, not in which world he is. That of {@code /build} is none of his. From any thread.
      */
     public boolean hasTrade(Player player) {
-        return this.modes.of(player).isMain();
+        return !isInMinigame(player) && !PutAway.isOn(player);
+    }
+
+    /** The key of the message that says why he cannot. */
+    public String noTradeKey(Player player) {
+        return isInMinigame(player) ? "mode.only-space" : "build.no-trade";
+    }
+
+    /** From any thread. */
+    boolean isInMinigame(Player player) {
+        return !this.modes.of(player).isMain();
     }
 
     /** Whether vehicles, portals and warps lead here, as into all worlds that are in no minigame. */

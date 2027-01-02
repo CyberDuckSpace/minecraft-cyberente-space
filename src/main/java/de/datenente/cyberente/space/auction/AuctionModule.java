@@ -32,6 +32,7 @@ import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.lobby.StationBoard;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.modes.SpaceMode;
@@ -105,6 +106,14 @@ public final class AuctionModule {
                         enabled,
                         Material.GOLD_INGOT,
                         menu::open));
+        StationBoard board = new StationBoard(
+                scheduler,
+                StationBoard.Place.OFFERS,
+                hasOffers,
+                new OffersBoard(messages, database, cashier::money),
+                menu::open);
+        services.plugin().getServer().getPluginManager().registerEvents(board, services.plugin());
+        board.start();
         Npcs npcs = services.core().getNpcs();
         npcs.register(new Auctioneer(messages, menu::open));
         services.plugin()

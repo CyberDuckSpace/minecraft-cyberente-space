@@ -41,6 +41,7 @@ final class PartyNews implements PartyRuns.Listener {
     private final MissionRules rules;
     private final MissionBoard board;
     private final PartyRuns runs;
+    private final MissionRewards rewards;
     private final MissionOverview overview;
     private final Function<UUID, @Nullable Player> online;
 
@@ -52,6 +53,7 @@ final class PartyNews implements PartyRuns.Listener {
             MissionRules rules,
             MissionBoard board,
             PartyRuns runs,
+            MissionRewards rewards,
             MissionOverview overview,
             Function<UUID, @Nullable Player> online) {
         this.events = events;
@@ -60,6 +62,7 @@ final class PartyNews implements PartyRuns.Listener {
         this.rules = rules;
         this.board = board;
         this.runs = runs;
+        this.rewards = rewards;
         this.overview = overview;
         this.online = online;
     }
@@ -129,8 +132,7 @@ final class PartyNews implements PartyRuns.Listener {
             });
         } else if (after.isFinishedFor(player, mission)) {
             tell(player, online -> {
-                this.messages.send(online, "mission.task.finished-outside", mission.name());
-                next(online);
+                this.rewards.payFinished(online, mission, () -> next(online));
             });
         } else if (!after.active()) {
             tell(player, online -> {

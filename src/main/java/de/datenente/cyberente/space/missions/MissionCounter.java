@@ -145,7 +145,7 @@ public final class MissionCounter {
     private void countForParty(
             Player player, Assignment shown, boolean isExact, @Nullable String handIn, Consumer<Boolean> done) {
         UUID uuid = player.getUniqueId();
-        this.runs.advance(shown, 1, isExact, handIn, null).whenComplete((answer, error) -> {
+        this.runs.advance(shown, 1, isExact, handIn, null, null).whenComplete((answer, error) -> {
             this.steps.end(uuid);
             done.accept(error == null && answer.isCounted());
         });
@@ -162,9 +162,10 @@ public final class MissionCounter {
                 if (progress.active()) {
                     this.overview.tellProgress(player, Assignment.of(uuid, mission, progress));
                 } else if (progress.reward(mission).isPresent()) {
-                    this.messages.send(player, "mission.task.finished-outside", mission.name());
-                    this.rewards.tellGain(player, mission);
-                    this.overview.tellNext(player);
+                    this.rewards.payFinished(player, mission, () -> {
+                        this.rewards.tellGain(player, mission);
+                        this.overview.tellNext(player);
+                    });
                 }
             });
         });

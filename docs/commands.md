@@ -17,7 +17,7 @@
 | `/mission share [Mission]` | `/mis share` | Eine eigene laufende Mission mit der Party teilen, ohne Angabe die aktive; gemeinsam oder jeder für sich. Der Stand bleibt ([Regeln](features/missions.md#missionen-in-der-party)) | `cyberente.missions` | alle |
 | `/mission level` | `/mis level` | Fenster mit deinem Level in jedem Missionstyp und dem Weg zum nächsten; ein Klick zeigt die Missionen des Typs | `cyberente.missions` | alle |
 | `/mission admin show <Spieler>` | `/mis admin` | Level, angenommene Missionen, Pausen und Freischaltungen. Alles unter `admin` geht auch von der Konsole, für sich selbst (`@s`) und für Spieler, die offline sind; jede Änderung steht mit dem Namen des Admins im Log | `cyberente.missions.admin` | OP |
-| `/mission admin give\|finish <Spieler> <Mission>` | – | Mission geben, egal ob Level, Freischaltung und Pause passen, oder die Stufe abschließen. Die Belohnung gibt es wie immer beim Missionsleiter | `cyberente.missions.admin` | OP |
+| `/mission admin give\|finish <Spieler> <Mission>` | – | Mission geben, egal ob Level, Freischaltung und Pause passen, oder die Stufe abschließen. Die Belohnung gibt es [wie immer](features/missions.md#belohnung-ins-lager), nach `give` beim Missionsleiter | `cyberente.missions.admin` | OP |
 | `/mission admin cancel\|fail <Spieler> <Mission> [confirm]` | – | Abbrechen (ohne Pause) oder scheitern lassen (mit Pause), bei der Mission der Party für alle. Ohne `confirm` steht nur da, was verloren geht | `cyberente.missions.admin` | OP |
 | `/mission admin unlock\|lock <Spieler> <Mission>` | – | Mission ohne ihre Bedingungen freischalten oder das zurücknehmen | `cyberente.missions.admin` | OP |
 | `/mission admin pause <Spieler> <Mission> <Minuten>` | – | Pause der Mission ändern, 0 bis 5; 0 beendet sie | `cyberente.missions.admin` | OP |
@@ -34,6 +34,7 @@
 | `/game` | – | Übersicht aller offenen [Spiele](features/worlds.md#spielecke), ein Klick führt hin | `cyberente.game` | alle |
 | `/game leave` | – | Aus dem Spiel, in dem man ist: von den Inseln und aus der Welt der Zufallsrezepte zum Spawn, aus Warteraum oder Rennen heraus | `cyberente.game` | alle |
 | `/game lucky` | – | Zu den [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln), mit dem Inventar von dort. Nur mit `luckyIslands` | `cyberente.lucky` | alle |
+| `/game lucky round`, `/game recipes round` | – | [Runden mit Einsatz](features/worlds.md#runden-mit-einsatz): öffnen, mitspielen, starten, aufgeben. Nur mit `rounds` | wie das Spiel | alle |
 | `/game recipes` | – | In die Welt der [Zufallsrezepte](features/worlds.md#zufallsrezepte-welt), an den Platz vom letzten Mal. Nur mit `recipes` | `cyberente.recipes` | alle |
 | `/game recipes list [seite]` | – | In dieser Welt: was du diese Woche schon entdeckt hast (Rezept → Ergebnis), 10 je Seite | `cyberente.recipes` | alle |
 | `/game recipes admin reshuffle <welt> [seed]` | – | Macht eine normale Welt zur Welt der Zufallsrezepte oder mischt sie neu, ohne Seed zufällig | `cyberente.recipes.admin` | OP |
@@ -48,11 +49,19 @@
 | `/auction own` | – | Deine Angebote, dort nimmst du sie zurück | `cyberente.auction` | alle |
 | `/auction orders` | – | Abholaufträge: ansehen, annehmen, abgeben, dazu deine Verladekisten oder Frachtboxen | `cyberente.auction` | alle |
 | `/npc create auction\|flags\|bases` | – | Stellt einen Auktionator (wie `/auction`), Iris mit dem Flaggen-Shop oder jemanden auf, der die Liste von `/bases` zeigt | `cyberente.npc` | OP |
-| `/build` | – | Schaltet für dich das Bauen in geschützten Zonen an und aus (Space Station, Stationen, Landeplätze, Gang); endet, wenn du den Server verlässt | `cyberente.build` | OP |
+| `/build` | – | [Admin-Modus](features/stations.md#admin-modus) an und aus: bauen in geschützten Zonen, Admin-Items statt der eigenen Sachen. Er endet auch beim Verlassen, beim Tod und beim Weltwechsel | `cyberente.build` | OP |
 | `/return` | – | Aus der Space Station an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
+| `/tutorial` | – | Startet das [Tutorial](features/worlds.md#tutorial) der Space Station, macht am letzten Halt weiter oder zeigt alle zur Auswahl | `cyberente.tutorial` | alle |
 | `/bases` | `/base` | Space Station, Stationen, Quakenburg und entdeckte Nebenbasen mit Koordinaten, von den anderen Nebenbasen nur die Anzahl; ein Klick öffnet das [Menü der Basis](features/stations.md#menü-einer-basis). Mit `bases`, `spaceStation` oder `duckTown`, jeder Schalter zeigt seine eigenen | `cyberente.bases` | alle |
 | `/bases <base>` | `/base <base>` | Menü der Basis, z. B. `space_station`, `moon_station`, `aurora` oder `quakenburg`: was sie ist, Kompass, Warp und was es dort gibt. Die Konsole liest es als Text | `cyberente.bases` | alle |
 | `/bases <base> compass` | `/base <base> compass` | Macht die Basis ohne Menü zu deinem [Ziel](features/stations.md#ziel-und-kompass) | `cyberente.bases` | alle |
+| `/bases admin chest assign <base>` | `/base admin chest` | Die Kiste oder Endertruhe im Blick wird zur [Lagerkiste](features/stations.md#lager) dieser Basis. Sie muss leer sein | `cyberente.bases.admin` | OP |
+| `/bases admin chest release` | `/base admin chest` | Macht sie wieder zur normalen Kiste | `cyberente.bases.admin` | OP |
+| `/bases admin create <name>` | `/base admin create` | [Eigene Basis](features/stations.md#eigene-basen) im gewählten Bereich | `cyberente.bases.admin` | OP |
+| `/bases admin rename <base> <name>` | `/base admin rename` | Anderer Name, die Kennung bleibt | `cyberente.bases.admin` | OP |
+| `/bases admin area <base>` | `/base admin area` | Nimmt den neu gewählten Bereich | `cyberente.bases.admin` | OP |
+| `/bases admin warp <base> [off]` | `/base admin warp` | Warp an deine Stelle, oder keiner | `cyberente.bases.admin` | OP |
+| `/bases admin delete <base> [confirm]` | `/base admin delete` | Löscht die Basis, nicht ihre Blöcke | `cyberente.bases.admin` | OP |
 | `/bases quakenburg tour` | `/base quakenburg tour` | Startet Fridolins Führung, nur in der Stadt. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
 | `/bases quakenburg guide on\|off` | `/base quakenburg guide` | Ob Fridolin dich grüßt, wenn du in die Stadt kommst. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
 | `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |

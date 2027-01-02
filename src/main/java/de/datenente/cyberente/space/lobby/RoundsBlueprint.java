@@ -63,6 +63,9 @@ final class RoundsBlueprint {
 
     static final BlockPos SIGN = new BlockPos(WALL_X - 1, PANEL_HEIGHT + 2, DIE_Z);
 
+    /** In front of the middle panel. */
+    static final BlockPos BOARD = new BlockPos(WALL_X - 1, 1, DIE_Z);
+
     private RoundsBlueprint() {}
 
     static LobbyPart create() {

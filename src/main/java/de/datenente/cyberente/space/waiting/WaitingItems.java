@@ -67,7 +67,8 @@ public final class WaitingItems {
     public static void save(Player player) {
         ItemStack held = player.getItemOnCursor();
         PersistentDataContainer data = player.getPersistentDataContainer();
-        if (held.isEmpty() || WINDOWS.stream().anyMatch(data::has)) {
+        // While his own things are put away it is none of them
+        if (held.isEmpty() || PutAway.isOn(player) || WINDOWS.stream().anyMatch(data::has)) {
             player.saveData();
             return;
         }
@@ -83,7 +84,12 @@ public final class WaitingItems {
 
     /** The worlds that share the inventory the player has now: items must not get into another one. */
     public String group() {
-        return data().getOrDefault(INVENTORY_GROUP, PersistentDataType.STRING, GroupItems.NO_GROUP);
+        return inventoryGroup(this.player);
+    }
+
+    static String inventoryGroup(Player player) {
+        return player.getPersistentDataContainer()
+                .getOrDefault(INVENTORY_GROUP, PersistentDataType.STRING, GroupItems.NO_GROUP);
     }
 
     private PersistentDataContainer data() {
@@ -100,13 +106,13 @@ public final class WaitingItems {
 
     /**
      * Puts what is waiting into the inventory it belongs to, as far as there is room. Of the dead the inventory is gone, so
-     * they get it later.
+     * they get it later, and so does whoever has {@link PutAway} his own things.
      *
      * @return how many items there was no room for; those of other worlds do not count
      */
     public int handBack() {
         List<GroupItems> kept = kept();
-        if (kept.isEmpty()) return 0;
+        if (kept.isEmpty() || PutAway.isOn(this.player)) return 0;
         String here = group();
         // While changing the world, isDead() is true for the living as well
         boolean isDead = this.player.getHealth() <= 0;
@@ -127,9 +133,18 @@ public final class WaitingItems {
         return waiting;
     }
 
-    /** @return what there is no room for */
+    /**
+     * For his own inventory: while that is {@link PutAway} they are waiting for him.
+     *
+     * @return what there is no room for
+     */
     public static List<ItemStack> addTo(Player player, List<ItemStack> items) {
         if (items.isEmpty()) return List.of();
+        if (PutAway.isOn(player)) {
+            WaitingItems waiting = new WaitingItems(player, () -> {});
+            waiting.keep(waiting.group(), items.stream().map(ItemStack::clone).toList());
+            return List.of();
+        }
         return List.copyOf(player.getInventory()
                 .addItem(items.stream().map(ItemStack::clone).toArray(ItemStack[]::new))
                 .values());

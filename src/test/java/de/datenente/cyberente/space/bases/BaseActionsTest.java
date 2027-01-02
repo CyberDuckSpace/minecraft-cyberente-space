@@ -37,6 +37,7 @@ import static org.mockito.Mockito.when;
 import de.datenente.cyberente.menu.Menu;
 import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
@@ -110,7 +111,8 @@ class BaseActionsTest extends BaseFixture {
                                             .filter(this.shops::contains)
                                             .map(sold -> buyer -> this.ran.add("shop " + sold.id())),
                                     area -> List.of(Component.text("Luna")),
-                                    () -> this.games)),
+                                    () -> this.games),
+                            new PlacedThings(mock())),
                     new BaseMenu.Travel(this.warps, () -> this.hasWarps),
                     this.extra));
 

@@ -26,6 +26,8 @@ package de.datenente.cyberente.space.storage;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.bases.OfficialBase;
+import de.datenente.cyberente.space.bases.own.OwnBase;
+import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import java.util.List;
@@ -36,6 +38,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
 
 /** The stations with a storage on this server, and which blocks open it. From any thread. */
 public final class StationBases {
@@ -46,27 +49,40 @@ public final class StationBases {
     private final StationZone zone;
     private final Messages messages;
     private final BaseDirectory directory;
+    private final PlacedThings things;
 
-    public StationBases(StationZone zone, Messages messages, BaseDirectory directory) {
+    public StationBases(StationZone zone, Messages messages, BaseDirectory directory, PlacedThings things) {
         this.zone = zone;
         this.messages = messages;
         this.directory = directory;
+        this.things = things;
     }
 
-    /** All finished stations of the loaded worlds, and the side bases that players have found. */
+    /** All finished stations of the loaded worlds, the side bases that players have found and the own bases of admins. */
     public List<StationBase> all() {
         return Bukkit.getWorlds().stream()
                 .flatMap(world -> Stream.concat(
                         of(world).stream(),
-                        this.directory.sideBases(world).stream()
+                        Stream.concat(this.directory.sideBases(world).stream(), this.directory.ownBases(world).stream())
                                 .filter(OfficialBase::isFound)
                                 .map(StationBases::sideBase)))
                 .toList();
     }
 
-    /** The base this block is in: a side base, otherwise the main station of the world. */
+    /** The base this block is in: a side base or one of an admin, otherwise the main station of the world. */
     public Optional<StationBase> at(Block block) {
-        return this.directory.sideBaseAt(block).map(StationBases::sideBase).or(() -> of(block.getWorld()));
+        return this.directory.baseAt(block).map(StationBases::sideBase).or(() -> of(block.getWorld()));
+    }
+
+    /** The same, but only in the buildings and the ground around them: empty out in the world and in the town. */
+    Optional<StationBase> around(Block block) {
+        return this.directory
+                .baseAt(block)
+                .map(StationBases::sideBase)
+                .or(() -> this.zone
+                        .stationAt(block)
+                        .filter(station -> station.site() == null)
+                        .flatMap(station -> of(block.getWorld())));
     }
 
     /** Their storage belongs to the world and the name. */
@@ -98,10 +114,25 @@ public final class StationBases {
         return all().stream().filter(base -> base.id().equals(id)).findFirst().orElseGet(() -> missing(id));
     }
 
+    /** The one an admin means with this name, also a side base nobody has found yet: first one in this world. */
+    Optional<StationBase> named(String name, World here) {
+        return this.directory
+                .find(name, here)
+                .flatMap(base -> base.kind() == OfficialBase.Kind.MAIN
+                        ? of(base.place().getWorld())
+                        : Optional.of(sideBase(base)));
+    }
+
+    /** What can be typed for {@link #named}. */
+    List<String> names() {
+        return this.directory.names();
+    }
+
     /** A base that is not on this server, e.g. because its world is not loaded. */
     StationBase missing(String id) {
         String place = id.substring(id.indexOf(SIDE_BASE) + 1);
-        if (BaseDirectory.isSideBase(place)) return new StationBase(id, this.directory.nameOf(place));
+        if (BaseDirectory.isSideBase(place) || OwnBase.isOne(place))
+            return new StationBase(id, this.directory.nameOf(place));
         return new StationBase(id, Component.text(id.substring(id.indexOf(':') + 1)));
     }
 
@@ -115,17 +146,41 @@ public final class StationBases {
         return several ? this.messages.text("storage.base.of-world", name, world.getName()) : name;
     }
 
-    /** A chest the station was built with; one that a player has put there is just a chest. */
+    /**
+     * A chest of any kind the station was built with, or the one for all that an admin has added to a base. One that a player
+     * has put there is just a chest.
+     */
     public boolean isStorageChest(Block block) {
-        return this.zone.isBuiltOf(block);
+        return this.zone.isBuiltOf(block)
+                || this.things.has(PlacedThings.Kind.STATION_CHEST, block)
+                        && around(block).isPresent();
     }
 
-    /** Where {@link #isStorageChest} can be true in a world, whatever stands there now. */
+    /** Whether the base may be gone one day although its chests stay. */
+    boolean canBeDeleted(StationBase base) {
+        return OwnBase.isOne(base.id().substring(base.id().indexOf(SIDE_BASE) + 1));
+    }
+
+    /** Where a station was built with a chest, whatever stands there now. */
     public List<Block> chestPlaces(World world) {
         return this.zone.chestPlaces(world);
     }
 
+    /** The same for the chests of all players. */
+    public List<Block> stationChestPlaces(World world) {
+        return Stream.concat(
+                        chestPlaces(world).stream(),
+                        this.things.in(world, PlacedThings.Kind.STATION_CHEST).stream()
+                                .filter(chest -> around(chest).isPresent()))
+                .toList();
+    }
+
     public boolean isInStation(Block block) {
         return this.zone.isProtected(block);
+    }
+
+    /** See {@link StationZone#mayBuild}. */
+    boolean mayBuild(Player player) {
+        return this.zone.mayBuild(player);
     }
 }

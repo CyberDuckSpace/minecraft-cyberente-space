@@ -26,7 +26,11 @@ package de.datenente.cyberente.space;
 import de.datenente.cyberente.CyberEnteServices;
 import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.space.bases.BaseModule;
+import de.datenente.cyberente.space.bases.BasesCommand;
 import de.datenente.cyberente.space.bases.OfficialBase;
+import de.datenente.cyberente.space.build.AdminItem;
+import de.datenente.cyberente.space.build.PlacedThings;
+import de.datenente.cyberente.space.build.PlainAdminItem;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
@@ -106,9 +110,25 @@ final class StationSetup {
                 .start();
     }
 
+    /** The one players make, for admins. */
+    AdminItem airGeneratorItem(PlacedThings things) {
+        AirItem generator = new AirItems(this.context.messages()).generator();
+        return new PlainAdminItem(
+                generator.id(),
+                new AdminItem.Texts("build.item.air-generator", "build.item.air-generator.info"),
+                BasesCommand.ADMIN_PERMISSION,
+                this.context.features().when(Feature.AIR_GENERATOR),
+                () -> generator.create(1),
+                block -> things.add(PlacedThings.Kind.AIR_GENERATOR, block));
+    }
+
     /** Larger main stations, side bases and broken bases out in the worlds. */
     BaseModule bases(
-            LandingPads pads, List<PlanetStation> planets, WayCompass compass, Supplier<Optional<OfficialBase>> town) {
+            LandingPads pads,
+            List<PlanetStation> planets,
+            WayCompass compass,
+            Supplier<Optional<OfficialBase>> town,
+            PlacedThings things) {
         CyberEnteServices cyberEnte = this.context.cyberEnte();
         BaseModule.Services services = new BaseModule.Services(
                 this.context.plugin(),
@@ -120,7 +140,9 @@ final class StationSetup {
                 compass,
                 town,
                 cyberEnte.getFeatures().when(de.datenente.cyberente.features.Feature.WARPS),
-                this.moon.air()::changed);
+                this.moon.air()::changed,
+                this.context.buildMode(),
+                things);
         return new BaseModule(services, this.moon.station(), pads, planets, this.moon.zone());
     }
 

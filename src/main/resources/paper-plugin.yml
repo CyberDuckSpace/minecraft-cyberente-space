@@ -39,7 +39,7 @@ permissions:
     description: Erlaubt, die Fahrzeuge anderer zu fahren, zu färben, einzupacken und ihren Laderaum zu öffnen.
     default: op
   cyberente.build:
-    description: Erlaubt /build - in geschützten Zonen (Space Station, Stationen, Landeplätze) bauen und abbauen.
+    description: Erlaubt /build - Admin-Modus, um in geschützten Zonen (Space Station, Stationen, Landeplätze) zu bauen, mit Kreativ und Admin-Items.
     default: op
   cyberente.flag:
     description: Erlaubt /flag (/flags) und das Setzen, Entfernen und Abholen von Flaggen-Items (/flag item).
@@ -50,6 +50,9 @@ permissions:
   cyberente.bases:
     description: Erlaubt /bases (/base) - Basen mit Menü, Koordinaten und Kompass dorthin.
     default: true
+  cyberente.bases.admin:
+    description: Erlaubt /bases admin - eigene Basen anlegen und ändern, bestimmen, welche Kisten das Lager einer Basis öffnen.
+    default: op
   cyberente.missions:
     description: Erlaubt /mission (/mis) - eigener Fortschritt.
     default: true
@@ -57,7 +60,7 @@ permissions:
     description: Erlaubt /mission admin - Missionen, Level und Pausen aller Spieler ändern.
     default: op
   cyberente.recipes:
-    description: Erlaubt /game recipes - in die Welt mit Zufallsrezepten und eigene Entdeckungen ansehen.
+    description: Erlaubt /game recipes - in die Welt mit Zufallsrezepten, eigene Entdeckungen ansehen und Runden spielen.
     default: true
   cyberente.recipes.admin:
     description: Erlaubt /game recipes admin - Zufallsrezepte einer Welt mischen oder abschalten.
@@ -65,11 +68,14 @@ permissions:
   cyberente.return:
     description: Erlaubt /return - aus der Space Station an die letzte Position zurück.
     default: true
+  cyberente.tutorial:
+    description: Erlaubt /tutorial - das Tutorial in der Space Station starten und fortsetzen.
+    default: true
   cyberente.game:
     description: Erlaubt /game - alle Spiele ansehen und verlassen. Jedes Spiel hat dazu seine eigene Permission.
     default: true
   cyberente.lucky:
-    description: Erlaubt /game lucky - zu den Lucky-Block-Inseln.
+    description: Erlaubt /game lucky - zu den Lucky-Block-Inseln und Runden spielen.
     default: true
   cyberente.race:
     description: Erlaubt /game race - Autorennen erstellen und mitfahren.

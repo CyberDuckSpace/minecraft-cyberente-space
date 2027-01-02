@@ -30,6 +30,7 @@ import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.auction.AuctionConfig;
 import de.datenente.cyberente.space.auction.AuctionModule;
 import de.datenente.cyberente.space.bases.BaseModule;
+import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.cargo.CargoModule;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
@@ -42,6 +43,7 @@ import de.datenente.cyberente.space.moon.station.StationStorage;
 import de.datenente.cyberente.space.npc.KindMarker;
 import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcMarkers;
+import de.datenente.cyberente.space.npc.NpcPlaces;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Payouts;
@@ -50,12 +52,16 @@ import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.race.RaceModule;
 import de.datenente.cyberente.space.shop.SalesDatabase;
 import de.datenente.cyberente.space.shop.ShopModule;
+import de.datenente.cyberente.space.stakes.StakeDatabase;
+import de.datenente.cyberente.space.stakes.Stakes;
 import de.datenente.cyberente.space.stationchest.StationChestModule;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.suit.SuitRules;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
+import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
@@ -66,12 +72,17 @@ import org.jspecify.annotations.Nullable;
 /** Everything with coins and storages: shops, station storages, auction house, orders, races. */
 final class TradeSetup {
 
+    /** Unfinished payments of stakes are looked for this often. */
+    private static final Duration STAKES_PERIOD = Duration.ofSeconds(30);
+
     private final SpaceContext context;
     private final Moon moon;
     private final NpcMarkers markers;
 
     private @Nullable StorageModule storage;
+    private @Nullable StationBases bases;
     private @Nullable StationChestModule stationChest;
+    private @Nullable Stakes stakes;
 
     TradeSetup(SpaceContext context, Moon moon, NpcMarkers markers) {
         this.context = context;
@@ -93,7 +104,12 @@ final class TradeSetup {
     }
 
     ShopModule shop(
-            StationNpcs npcs, LandingPads pads, List<PlanetStation> planets, BaseModule bases, SuitRules suits) {
+            StationNpcs npcs,
+            NpcPlaces places,
+            LandingPads pads,
+            List<PlanetStation> planets,
+            BaseModule bases,
+            SuitRules suits) {
         ShopModule.Services services = new ShopModule.Services(
                 this.context.plugin(),
                 this.context.core(),
@@ -102,6 +118,7 @@ final class TradeSetup {
                 this.context.messages(),
                 this.context.features(),
                 npcs,
+                places,
                 suits);
         return new ShopModule(
                 services,
@@ -112,13 +129,8 @@ final class TradeSetup {
                 () -> Objects.requireNonNull(this.storage).connection());
     }
 
-    /** The storages of the stations, and what brings items into them; returns {@code /auction}. */
-    Command storage(
-            LandingPads pads,
-            BaseModule smallBases,
-            VehicleModule vehicles,
-            HeavyObjects heavyObjects,
-            StorageConfig limits) {
+    /** The storages of the stations. */
+    StorageModule storage(LandingPads pads, BaseModule smallBases, PlacedThings things, StorageConfig limits) {
         Features features = this.context.features();
         StationStorage chests = new StationStorage(
                 this.context.logger(),
@@ -129,13 +141,15 @@ final class TradeSetup {
         features.onChange(Feature.STORAGE, on -> {
             if (on) chests.buildMissing();
         });
-        StationBases bases = new StationBases(this.moon.zone(), this.context.messages(), smallBases.directory());
+        StationBases stations =
+                new StationBases(this.moon.zone(), this.context.messages(), smallBases.directory(), things);
+        this.bases = stations;
         List<Class<?>> tables = Stream.of(
                         List.<Class<?>>of(SQLPayout.class),
                         AuctionModule.ENTITIES,
                         StationChestModule.ENTITIES,
                         FreightModule.ENTITIES,
-                        RaceModule.ENTITIES,
+                        StakeDatabase.ENTITIES,
                         SalesDatabase.ENTITIES)
                 .flatMap(List::stream)
                 .toList();
@@ -145,16 +159,20 @@ final class TradeSetup {
                 this.context.scheduler(),
                 this.context.messages(),
                 features,
-                bases,
+                stations,
                 limits,
+                chests::enderChests,
+                things,
                 tables);
         this.storage = module;
-        return registerTrade(module, bases, vehicles, heavyObjects);
+        this.stakes = openStakes(module);
+        return module;
     }
 
-    /** The auction house and the pickup orders. */
-    private Command registerTrade(
-            StorageModule storage, StationBases bases, VehicleModule vehicles, HeavyObjects heavyObjects) {
+    /** What brings items into the storages: the auction house and the pickup orders; returns {@code /auction}. */
+    Command auction(VehicleModule vehicles, HeavyObjects heavyObjects) {
+        StorageModule storage = Objects.requireNonNull(this.storage);
+        StationBases bases = Objects.requireNonNull(this.bases);
         CyberEnteCore core = this.context.core();
         AuctionConfig config = AuctionConfig.load(this.context.folder(), this.context.logger());
         Cashier cashier = new Cashier(payouts(storage), SpaceMode.of(core)::money);
@@ -208,7 +226,27 @@ final class TradeSetup {
         return auction.command();
     }
 
-    /** The stakes are in the database of the storage. */
+    /** In the database of the storage. It always runs, so no stake stays in a pot while the games are switched off. */
+    private Stakes openStakes(StorageModule database) {
+        Cashier cashier = new Cashier(payouts(database), SpaceMode.of(this.context.core())::money);
+        StakeDatabase book = new StakeDatabase(database.connection(), cashier.payouts(), Clock.systemUTC());
+        Stakes all = new Stakes(book, cashier);
+        this.context
+                .scheduler()
+                .runAsyncTimer(
+                        timer -> {
+                            if (book.isAvailable()) all.goOn();
+                        },
+                        Duration.ofSeconds(1),
+                        STAKES_PERIOD);
+        return all;
+    }
+
+    /** The only ones of the server, for races and rounds; there once the {@link #storage} is. */
+    Stakes stakes() {
+        return Objects.requireNonNull(this.stakes);
+    }
+
     RaceModule races(VehicleModule cars, GamesModule games, BooleanSupplier isInPack) {
         CyberEnteCore core = this.context.core();
         CyberEnteServices cyberEnte = this.context.cyberEnte();
@@ -225,7 +263,7 @@ final class TradeSetup {
                         cyberEnte.getTravelFade(),
                         isInPack,
                         cyberEnte.getMainSpawn()::location),
-                database,
+                stakes(),
                 new Cashier(payouts(database), SpaceMode.of(core)::money),
                 cars.lentCars());
     }

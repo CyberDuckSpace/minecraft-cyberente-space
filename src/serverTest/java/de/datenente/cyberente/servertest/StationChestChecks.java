@@ -59,7 +59,7 @@ import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
-/** The chest all players of a station share, used from two servers at once. The windows need players. */
+/** The chest all players of a station share, used from two servers at once. Its window: {@link StationChestWindowChecks}. */
 final class StationChestChecks {
 
     private static final int PLAYERS = 20;
@@ -299,13 +299,21 @@ final class StationChestChecks {
     // region Text above the chest
     void stations(String moon) {
         this.server.check("the station chest has its text while it is there and switched on", () -> label(moon));
+        if (!ServerTestPlugin.DATABASE) return;
+        this.server.check(
+                "a player comes to the station chest",
+                () -> new StationChestWindowChecks(this.server, chest(moon)).run());
     }
 
-    private void label(String name) throws Exception {
+    private Location chest(String name) throws Exception {
         World world = this.server.onServer(() -> SpaceServerTest.world(name));
         int[] middle = this.server.onServer(() -> world.getPersistentDataContainer()
                 .get(new NamespacedKey("cyberente", "moon_station"), PersistentDataType.INTEGER_ARRAY));
-        Location chest = new Location(world, middle[0] + MOON_CHEST[0], middle[1] + 1, middle[2] + MOON_CHEST[1]);
+        return new Location(world, middle[0] + MOON_CHEST[0], middle[1] + 1, middle[2] + MOON_CHEST[1]);
+    }
+
+    private void label(String name) throws Exception {
+        Location chest = chest(name);
         load(chest, true);
         this.server.space("enable storage");
         this.server.space("enable " + Feature.STATION_CHEST.word());

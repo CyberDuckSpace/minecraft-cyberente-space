@@ -40,6 +40,7 @@ import de.datenente.cyberente.space.missions.MissionResult;
 import de.datenente.cyberente.space.missions.MissionRules;
 import de.datenente.cyberente.space.missions.Missions;
 import de.datenente.cyberente.space.missions.PartyDatabase;
+import de.datenente.cyberente.space.storage.RewardStorage;
 import java.lang.reflect.Method;
 import java.time.Clock;
 import java.util.Arrays;
@@ -62,7 +63,7 @@ final class PartyMissionChecks {
     private final Missions missions;
     private final PartyDatabase database;
 
-    PartyMissionChecks(SpaceServerTest test, Missions missions) {
+    PartyMissionChecks(SpaceServerTest test, Missions missions, RewardStorage storage) {
         this.missions = missions;
         CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
         this.database = new PartyDatabase(
@@ -70,7 +71,8 @@ final class PartyMissionChecks {
                 new MissionRules(List.copyOf(missions.all())),
                 core.getCoreConfig().getDataScopes().key(DataKind.MISSIONS),
                 core.getCoreConfig().getServerId(),
-                Clock.systemDefaultZone());
+                Clock.systemDefaultZone(),
+                storage);
     }
 
     // region Not public
@@ -151,7 +153,7 @@ final class PartyMissionChecks {
             isTrue(shared.stepId().equals(before.stepId()), "her things are not good any more");
             isTrue(!PartyMissionChecks.<Boolean>get(await(share(party, before, mode)), "isDone"), "shared twice");
 
-            Object done = await(ask("advance", party, shared, shared.missing(), true, null));
+            Object done = await(ask("advance", party, shared, shared.missing(), true, null, null));
             List<UUID> finished = get(done, "finished");
             isTrue(finished.equals(mode.equals("TOGETHER") ? List.of(anna, ben) : List.of(anna)), "paid " + finished);
             isTrue(own(anna).progress().completed() == 0, "counted although it is locked for her");

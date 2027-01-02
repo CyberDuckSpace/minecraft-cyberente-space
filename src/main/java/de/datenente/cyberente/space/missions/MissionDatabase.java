@@ -24,10 +24,13 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.hibernate.PluginDatabase;
+import de.datenente.cyberente.space.storage.RewardStorage;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import jakarta.persistence.LockModeType;
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -64,11 +67,13 @@ public final class MissionDatabase implements HibernateDatabase {
     private final HandInRows handIns;
     private final Clock clock;
     private final MissionEvents events;
+    private final RewardStorage storage;
 
     /**
      * @param scope key of the missions of this server or group (ADR-074)
      * @param server the id of this server in the database: its player files get the rewards
      * @param clock its time zone says when a day begins
+     * @param storage gets the items of the rewards
      */
     MissionDatabase(
             PluginDatabase database,
@@ -76,14 +81,16 @@ public final class MissionDatabase implements HibernateDatabase {
             String scope,
             String server,
             Clock clock,
-            MissionEvents events) {
+            MissionEvents events,
+            RewardStorage storage) {
         this.database = database;
         this.rules = rules;
         this.tables = new MissionTables(rules, scope);
-        this.grants = new GrantRows(scope, server);
+        this.grants = new GrantRows(scope, server, rules, storage);
         this.handIns = new HandInRows(scope, server);
         this.clock = clock;
         this.events = events;
+        this.storage = storage;
     }
 
     /**
@@ -165,8 +172,10 @@ public final class MissionDatabase implements HibernateDatabase {
     /**
      * Accepts a mission if the player may do that now: checked here again, the menu can be old. Without another one it is
      * tracked in any case.
+     *
+     * @param base where the reward goes, see {@link RewardStorage#baseForAccepted}
      */
-    CompletableFuture<Acceptance> accept(UUID player, Mission mission, Leader leader, Tracking tracking) {
+    CompletableFuture<Acceptance> accept(UUID player, Mission mission, Leader leader, Tracking tracking, String base) {
         return supplyAsync("accept a mission of " + player, session -> {
                     Moment now = Moment.now(this.clock);
                     Map<String, SQLMission> rows = this.tables.rows(session, player);
@@ -189,6 +198,7 @@ public final class MissionDatabase implements HibernateDatabase {
                     }
                     SQLMission row = this.tables.row(session, player, mission.id(), rows.get(mission.id()));
                     row.store(accepted);
+                    row.setBase(base);
                     rows.put(mission.id(), row);
                     MissionTables.markTracked(rows, tracking == Tracking.LATER ? before.orElse(mission) : mission);
                     return new Acceptance(MissionTables.progress(rows), offer);
@@ -267,10 +277,11 @@ public final class MissionDatabase implements HibernateDatabase {
      * Hands in items for what the player was shown; the coins of a finished stage are added at once.
      *
      * @param handIn see {@link HandIns#hold}
+     * @param base where the player hands them in, see {@link RewardStorage#baseAt}: the reward goes there
      */
-    CompletableFuture<MissionProgress> deliver(UUID player, Assignment shown, int items, String handIn) {
+    CompletableFuture<MissionProgress> deliver(UUID player, Assignment shown, int items, String handIn, String base) {
         Mission mission = shown.mission();
-        return work("save the delivery of " + player, player, mission, handIn, progress -> {
+        return work("save the delivery of " + player, player, mission, handIn, base, progress -> {
             // The items were for another step: an old menu
             if (progress.completed() != shown.progress().completed()
                     || progress.delivered() != shown.progress().delivered()) {
@@ -291,12 +302,13 @@ public final class MissionDatabase implements HibernateDatabase {
                 player,
                 mission,
                 handIn,
+                null,
                 progress -> progress.advance(mission, this.clock.millis()));
     }
 
     /**
      * The items of a finished stage are handed out now: in the same transaction they become a {@link RewardGrant} of this
-     * server. Fails if somebody else was faster, so nobody gets them twice.
+     * server, and go into the storage of the base if there is one. Fails if somebody else was faster, so nobody gets them twice.
      */
     CompletableFuture<Claim> claimReward(UUID player, Mission mission, int stage) {
         return supplyAsync("save the reward of " + player, session -> {
@@ -307,9 +319,70 @@ public final class MissionDatabase implements HibernateDatabase {
                 return progress.withRewardDue(0);
             });
             this.tables.fetchCoinItems(session, player, List.of(mission.id()));
-            RewardGrant grant = this.grants.add(
-                    session, player, List.of(new PartyReward(mission.id(), stage, PartyShare.WHOLE, coins[0], true)));
-            return new Claim(step.after(), grant);
+            PartyReward reward = new PartyReward(
+                    mission.id(),
+                    stage,
+                    PartyShare.WHOLE,
+                    coins[0],
+                    true,
+                    step.row().getBase());
+            return new Claim(step.after(), this.grants.add(session, player, List.of(reward)));
+        });
+    }
+
+    /**
+     * What a player gets without a leader.
+     *
+     * @param progress of all missions afterwards
+     * @param gained those of the grant whose level is not told yet: what leaders take, and what the party has done
+     * @param due the missions whose reward waits at a leader
+     */
+    record Payment(RewardGrant grant, Map<String, MissionProgress> progress, List<String> gained, Set<String> due) {}
+
+    /**
+     * Hands out every due reward that can go into a storage, own ones and those of parties, like {@link #claimReward}. The
+     * others stay due.
+     */
+    CompletableFuture<Payment> payStored(UUID player) {
+        return supplyAsync("save the stored rewards of " + player, session -> {
+            Map<String, SQLMission> rows = this.tables.lockedRows(session, player);
+            List<PartyReward> paid = new ArrayList<>();
+            List<String> gained = new ArrayList<>();
+            Set<String> due = new HashSet<>();
+            for (Mission mission : this.rules.missions()) {
+                SQLMission row = rows.get(mission.id());
+                if (row == null || row.progress().rewardDue() == 0) continue;
+                MissionProgress progress = row.progress();
+                if (!this.storage.isOpen(row.getBase())) {
+                    due.add(mission.id());
+                    continue;
+                }
+                paid.add(new PartyReward(
+                        mission.id(),
+                        progress.rewardDue(),
+                        PartyShare.WHOLE,
+                        progress.rewardCoins(mission),
+                        true,
+                        row.getBase()));
+                row.store(progress.withRewardDue(0));
+                boolean isForLeaders = !mission.task()
+                        .receivers(Assignment.of(player, mission, progress))
+                        .isEmpty();
+                if (isForLeaders) gained.add(mission.id());
+            }
+            for (SQLPartyReward row : this.tables.partyRewards(session, player, LockModeType.PESSIMISTIC_WRITE)) {
+                PartyReward reward = row.reward();
+                if (!this.storage.isOpen(reward.base())) {
+                    due.add(reward.mission());
+                    continue;
+                }
+                paid.add(reward);
+                if (reward.counted()) gained.add(reward.mission());
+                session.remove(row);
+            }
+            this.tables.fetchCoinItems(
+                    session, player, paid.stream().map(PartyReward::mission).toList());
+            return new Payment(this.grants.add(session, player, paid), MissionTables.progress(rows), gained, due);
         });
     }
 
@@ -326,12 +399,17 @@ public final class MissionDatabase implements HibernateDatabase {
         });
     }
 
-    /** Progress; fails while the mission rests, e.g. because the player chose another one meanwhile. */
+    /**
+     * Progress; fails while the mission rests, e.g. because the player chose another one meanwhile.
+     *
+     * @param base from now on the reward goes there, null if that stays as it is
+     */
     private CompletableFuture<MissionProgress> work(
             String action,
             UUID player,
             Mission mission,
             @Nullable String handIn,
+            @Nullable String base,
             UnaryOperator<MissionProgress> change) {
         return supplyAsync(action, session -> {
                     boolean rests = tracked(player, this.tables.lockedRows(session, player))
@@ -345,6 +423,7 @@ public final class MissionDatabase implements HibernateDatabase {
                         return change.apply(progress);
                     });
                     if (handIn != null) this.handIns.add(session, player, handIn);
+                    if (base != null) step.row().setBase(base);
                     return step;
                 })
                 .thenApply(step -> {
@@ -367,7 +446,7 @@ public final class MissionDatabase implements HibernateDatabase {
         });
     }
 
-    private record Step(MissionProgress before, MissionProgress after) {}
+    private record Step(SQLMission row, MissionProgress before, MissionProgress after) {}
 
     /** Locked: the mission can be shared with a party at the same moment, and must not count for both. */
     private Step change(Session session, UUID player, Mission mission, UnaryOperator<MissionProgress> change) {
@@ -387,7 +466,7 @@ public final class MissionDatabase implements HibernateDatabase {
                     before.coins(mission),
                     before.stage(mission).coinItem());
         }
-        return new Step(before, after);
+        return new Step(row, before, after);
     }
 
     /** The money the player still has to get for finished missions. */

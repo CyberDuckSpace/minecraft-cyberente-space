@@ -34,6 +34,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -172,6 +174,23 @@ public final class LeaderPosts implements Listener {
         Entity spawned = this.figure.spawn(post.leader(), post.place());
         this.figures.put(post.spot(), spawned);
         this.markers.above(spawned, NpcMarker.MISSIONS, this.enabled);
+    }
+    // endregion
+
+    // region For guides
+    /** The one who stands in a world right now. On their region. */
+    public Optional<Entity> present(World world, Leader leader) {
+        return Optional.ofNullable(this.figures.get(new Spot(world.getUID(), leader)))
+                .filter(Entity::isValid);
+    }
+
+    /**
+     * A second figure of somebody for a single player, without missions and not saved. On the region of the place.
+     *
+     * @param before what else it needs before it is in the world
+     */
+    public Entity appear(Leader leader, Location place, Component name, Consumer<Entity> before) {
+        return this.figure.spawn(leader, place, name, before);
     }
     // endregion
 

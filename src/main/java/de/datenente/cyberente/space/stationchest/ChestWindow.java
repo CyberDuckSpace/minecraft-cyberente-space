@@ -43,12 +43,13 @@ final class ChestWindow implements InventoryHolder {
     private final Component title;
     private final Location place;
     private final Inventory inventory;
-    private volatile ChestView view;
+    private final ShownPage shown;
+    private final ClickQueue clicks = new ClickQueue();
 
     /** @param place of the chest */
     ChestWindow(PageKey page, ChestView view, Component title, Location place) {
         this.page = page;
-        this.view = view;
+        this.shown = new ShownPage(view);
         this.title = title;
         this.place = place;
         this.inventory = OwnWindow.create(this, view.items().length, title);
@@ -72,18 +73,23 @@ final class ChestWindow implements InventoryHolder {
         return player.getOpenInventory().getTopInventory().getHolder(false) == this;
     }
 
+    /** Those that wait, gone with the window. */
+    ClickQueue clicks() {
+        return this.clicks;
+    }
+
     /** What is in a slot as far as the player knows; null if that is nothing. */
     @Nullable ItemStack item(int slot) {
-        return slot >= 0 && slot < this.view.items().length ? this.view.items()[slot] : null;
+        return this.shown.item(slot);
     }
 
     /** From any thread. */
     long version() {
-        return this.view.version();
+        return this.shown.version();
     }
 
     boolean isOlderThan(ChestView other) {
-        return this.view.version() < other.version();
+        return version() < other.version();
     }
 
     /** Whether the page has more slots by now. */
@@ -97,7 +103,24 @@ final class ChestWindow implements InventoryHolder {
     }
 
     void show(ChestView now) {
-        this.view = now;
+        this.shown.news(now);
+        draw();
+    }
+
+    /** See {@link ShownPage#isExpecting}. */
+    boolean isExpecting() {
+        return this.shown.isExpecting();
+    }
+
+    /** Shows the order as if it was done. */
+    void expect(ChestOrder order) {
+        this.shown.expect(order);
+        draw();
+    }
+
+    /** Shows what is really there. */
+    void answered(ChestOrder order) {
+        this.shown.answered(order.id());
         draw();
     }
 

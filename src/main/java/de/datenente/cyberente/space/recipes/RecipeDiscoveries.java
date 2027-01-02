@@ -91,14 +91,19 @@ public final class RecipeDiscoveries {
                 .toList();
     }
 
-    /** Remembers a craft; outdated entries of the same world are dropped. */
-    void add(Player player, Discovery discovery, RandomRecipeMapping mapping) {
+    /**
+     * Remembers a craft; outdated entries of the same world are dropped.
+     *
+     * @return false if the player knew it
+     */
+    boolean add(Player player, Discovery discovery, RandomRecipeMapping mapping) {
         List<String> stored = stored(player, this.key);
-        if (stored.contains(discovery.serialize())) return;
+        if (stored.contains(discovery.serialize())) return false;
         List<String> updated = with(parse(stored), discovery, mapping).stream()
                 .map(Discovery::serialize)
                 .toList();
         store(player, this.key, updated);
+        return true;
     }
 
     static List<Discovery> with(List<Discovery> known, Discovery discovery, RandomRecipeMapping mapping) {

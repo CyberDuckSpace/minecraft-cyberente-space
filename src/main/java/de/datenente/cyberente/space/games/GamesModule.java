@@ -37,6 +37,7 @@ import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.StationNpc;
 import de.datenente.cyberente.space.npc.StationNpcs;
+import de.datenente.cyberente.space.rounds.RoundsModule;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.kyori.adventure.text.Component;
@@ -60,7 +61,8 @@ public final class GamesModule {
             Messages messages,
             Features features,
             LobbyExpansion station,
-            StationNpcs npcs) {}
+            StationNpcs npcs,
+            RoundsModule rounds) {}
 
     /**
      * Who leads to a game.
@@ -87,9 +89,12 @@ public final class GamesModule {
                 () -> FEATURES.stream().anyMatch(features::isOn),
                 this::moveIn);
         services.plugin().getServer().getPluginManager().registerEvents(this.corner.listener(), services.plugin());
-        GameMenu menu =
-                new GameMenu(services.messages(), SpaceMenus.games(services.core(), services.messages()), this.games);
-        this.command = new GameCommand(services.messages(), this.games, menu);
+        GameMenu menu = new GameMenu(
+                services.messages(),
+                SpaceMenus.games(services.core(), services.messages()),
+                this.games,
+                services.rounds());
+        this.command = new GameCommand(services.messages(), this.games, menu, services.rounds()::leaveRoom);
         services.quickMenu()
                 .addButton(new MenuButton(
                         services.messages().text("menu.games"),
@@ -140,6 +145,10 @@ public final class GamesModule {
                         .messages()
                         .text("game.host", host.name(), host.game().name()))
                 .toList();
+    }
+
+    public RoundsModule rounds() {
+        return this.services.rounds();
     }
 
     /** With the car and the best times of the races. */

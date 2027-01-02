@@ -29,7 +29,9 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 🌍 [Erde, Nether und End](features/worlds.md#erde-nether-und-end) | Drei Welten mit je einer geschützten Station | `/warp`, `/bases` | `earth`, `nether`, `end` |
 | 🦆 [Quakenburg](features/duck-town.md) | Stadt mit achtzehn Enten auf der Erde, Missionen, Markt und Bank, Werkstatt mit Erfindungen, eine Seilbahn über den Teich, Fridolin führt herum | `/bases quakenburg`, `/warp` | `duckTown` |
 | 🛰️ [Space Station](features/worlds.md#space-station) | Ankunft, Krankenstation, Landeplätze, Warps | `/return`, `/warp` | `spaceStation`, `spaceStationHome`, `worldWarps` |
+| 🎓 [Tutorial](features/worlds.md#tutorial) | Die Leiter zeigen Neuen die Space Station, mit Kameraflügen, Aufgaben und einmaligem Startpaket | `/tutorial` | `tutorial` |
 | 🍀 [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln) | Minispiel auf schwebenden Inseln: Blöcke öffnen, weiterbauen, eigenes Inventar | `/game lucky` | `luckyIslands` |
+| 🏆 [Runden mit Einsatz](features/worlds.md#runden-mit-einsatz) | In Lucky Block und Zufallsrezepten: alle zahlen ein, wer gewinnt, bekommt den Topf | `/game lucky round`, `/game recipes round` | `rounds` |
 | 🗺️ [Welten verwalten](features/worlds.md#welten-verwalten) | Welten anlegen, entladen, löschen, Gruppen mit eigenem Inventar | `/worlds` | `worlds` |
 | 🎲 [Zufallsrezepte](features/worlds.md#zufallsrezepte-welt) | Überleben in eigener Welt, jedes Rezept ergibt ein anderes Item, jede Woche neu | `/game recipes` | `recipes` |
 | 🍞 [Brote und Cola](recipes.md) | Fünf Brote und ein Trank, der schnell macht | – | `snacks` |
@@ -39,10 +41,10 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
 | 💨 [Luft](features/stations.md#luft) | Dichte Räume haben Luft und normale Schwerkraft | – | – |
-| 🚧 [Schutz](features/stations.md#schutz) | Was in und um Stationen fest ist, sichtbare Grenze | `/build` | `zoneBorder` |
+| 🚧 [Schutz](features/stations.md#schutz) | Was in und um Stationen fest ist, sichtbare Grenze, Admin-Modus mit eigenen Items | `/build` | `zoneBorder` |
 | 🌬️ [Lufterzeuger und Luftleitungen](features/stations.md#lufterzeuger-und-luftleitungen) | Räume brauchen ein Gerät für Luft | – | `airGenerator` |
 | 💂 [Wachen](features/stations.md#wachen) | Schießen Monster in den geschützten Zonen ab | – | `guards`, `safeZones` |
-| 🏕️ [Basen](features/stations.md#basen) | Flügel, Startbahn, Nebenbasen und kaputte Basen, für jede Basis ein Menü mit Kompass und Warp | `/bases` | `bases` |
+| 🏕️ [Basen](features/stations.md#basen) | Flügel, Startbahn, Nebenbasen, kaputte Basen und eigene von Admins, für jede Basis ein Menü mit Kompass und Warp | `/bases` | `bases` |
 | 📦 [Lager](features/stations.md#lager) | Eigenes Lager je Station, mit Space Coins erweiterbar | – | `storage` |
 | 🧺 [Stationskiste](features/stations.md#stationskiste) | Gemeinsame Kiste für alle, mit Verlauf | – | `stationChest` |
 
