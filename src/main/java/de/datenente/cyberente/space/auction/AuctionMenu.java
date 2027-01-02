@@ -27,9 +27,9 @@ import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
-import de.datenente.cyberente.space.auction.AuctionDatabase.Kind;
 import de.datenente.cyberente.space.auction.AuctionDatabase.Page;
 import de.datenente.cyberente.space.menus.Windows;
+import de.datenente.cyberente.space.payments.Cashier.Outcome;
 import de.datenente.cyberente.space.payments.Cashier.Receipt;
 import de.datenente.cyberente.space.storage.StationBase;
 import de.datenente.cyberente.space.storage.StationBases;
@@ -148,7 +148,7 @@ final class AuctionMenu {
                 }));
     }
 
-    private MenuEntry kindButton(MoneyService service, Kind kind) {
+    private MenuEntry kindButton(MoneyService service, OfferKind kind) {
         Material type = Objects.requireNonNullElse(Material.matchMaterial(kind.id()), Material.PAPER);
         return this.windows.button(
                 this.messages.text(
@@ -178,9 +178,9 @@ final class AuctionMenu {
             buttons.add(this.windows.button(
                     this.messages.text(
                             "auction.list.entry",
-                            this.facts.label(offer.item()),
+                            this.facts.label(offer.items()),
                             visit.service().text(offer.price())),
-                    MenuIcon.of(offer.item()),
+                    MenuIcon.of(offer.items().getFirst()),
                     clicker -> show(clicker, offer, query)));
         }
         if (!page.offers().isEmpty()) {
@@ -217,11 +217,16 @@ final class AuctionMenu {
     // region One offer
     private void show(Player player, Offer offer, OfferQuery query) {
         this.access.visit(player, visit -> {
-            List<Component> text = new ArrayList<>(this.facts.describe(offer.item()));
+            List<Component> text = new ArrayList<>(this.facts.describe(offer.items()));
             text.add(
                     this.messages.text("auction.offer.price", visit.service().text(offer.price()), offer.sellerName()));
             List<MenuEntry> buttons = new ArrayList<>();
             if (offer.seller().equals(player.getUniqueId())) {
+                add(
+                        buttons,
+                        "auction.offer.change",
+                        Material.WRITABLE_BOOK,
+                        clicker -> this.counter.change(clicker, offer, next -> browse(next, query)));
                 add(
                         buttons,
                         "auction.offer.take-back",
@@ -237,7 +242,7 @@ final class AuctionMenu {
                             clicker -> this.seller.remove(clicker, offer, next -> browse(next, query)));
                 }
             }
-            this.windows.show(player, this.facts.name(offer.item()), text, buttons, clicker -> browse(clicker, query));
+            this.windows.show(player, this.facts.name(offer.items()), text, buttons, clicker -> browse(clicker, query));
         });
     }
 
@@ -253,16 +258,14 @@ final class AuctionMenu {
                             Material.EMERALD,
                             clicker -> buy(clicker, offer, base, query)))
                     .toList();
+            List<Component> text = new ArrayList<>(this.facts.lines(offer.items()));
+            text.add(this.messages.text("auction.confirm.price", visit.service().text(offer.price())));
+            text.add(this.messages.text("auction.menu.balance", visit.money()));
+            text.add(this.messages.text(buttons.isEmpty() ? "auction.confirm.no-station" : "auction.confirm.where"));
             this.windows.show(
                     player,
                     this.messages.text("auction.confirm.title"),
-                    List.of(
-                            this.facts.label(offer.item()),
-                            this.messages.text(
-                                    "auction.confirm.price", visit.service().text(offer.price())),
-                            this.messages.text("auction.menu.balance", visit.money()),
-                            this.messages.text(
-                                    buttons.isEmpty() ? "auction.confirm.no-station" : "auction.confirm.where")),
+                    text,
                     buttons,
                     clicker -> show(clicker, offer, query));
         });
@@ -271,11 +274,35 @@ final class AuctionMenu {
     private void buy(Player player, Offer offer, StationBase base, OfferQuery query) {
         this.access.visit(player, visit -> {
             Purchase purchase = new Purchase(
-                    UUID.randomUUID(), offer.id(), player.getUniqueId(), player.getName(), base.id(), offer.price());
+                    UUID.randomUUID(),
+                    offer.id(),
+                    offer.version(),
+                    player.getUniqueId(),
+                    player.getName(),
+                    base.id(),
+                    offer.price());
             this.windows.load(player, this.house.buy(purchase, offer), receipt -> {
+                if (receipt.outcome() == Outcome.GONE) {
+                    gone(player, offer, query);
+                    return;
+                }
                 player.sendMessage(this.messages.shownTo(player, result(visit.service(), offer, base, receipt)));
                 browse(player, query);
             });
+        });
+    }
+
+    /** Somebody has it, or the seller has changed it: then the buyer sees what it is now. */
+    private void gone(Player player, Offer offer, OfferQuery query) {
+        this.windows.load(player, this.database.find(offer.id()), found -> {
+            Offer now = found.orElse(offer);
+            if (now.version() == offer.version()) {
+                this.messages.send(player, "auction.gone");
+                browse(player, query);
+            } else {
+                this.messages.send(player, "auction.changed");
+                show(player, now, query);
+            }
         });
     }
 
@@ -284,7 +311,7 @@ final class AuctionMenu {
             case PAID ->
                 this.messages.text(
                         "auction.bought",
-                        this.facts.label(offer.item()),
+                        this.facts.label(offer.items()),
                         service.text(offer.price()),
                         base.name(),
                         service.textShort(receipt.balance()));

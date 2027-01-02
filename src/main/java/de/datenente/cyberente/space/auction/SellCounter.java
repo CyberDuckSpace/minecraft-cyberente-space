@@ -43,7 +43,7 @@ import org.bukkit.entity.Player;
 
 /**
  * How players put something up: they choose it in the {@link SellWindow}, type the price and say where it goes if nobody
- * buys it. Only then the {@link ConsignmentDesk} takes it. On the player's thread.
+ * buys it. Only then the {@link ConsignmentDesk} takes it. An offer is changed in the same way. On the player's thread.
  */
 final class SellCounter {
 
@@ -84,21 +84,32 @@ final class SellCounter {
         open(player, SellDraft.empty(back));
     }
 
+    /** Opens the window with what is in one of his offers now. */
+    void change(Player player, Offer offer, Consumer<Player> back) {
+        this.windows.load(player, this.database.find(offer.id()), now -> {
+            if (now.filter(found -> found.seller().equals(player.getUniqueId())).isPresent()) {
+                open(player, SellDraft.of(now.get(), back));
+                return;
+            }
+            this.messages.send(player, "auction.gone");
+            back.accept(player);
+        });
+    }
+
     private void open(Player player, SellDraft draft) {
         this.access.visit(player, visit -> {
-            if (tell(player, this.desk.problem(player))) return;
+            if (tell(player, draft.offer() == null ? this.desk.problem(player) : this.desk.waiting(player))) return;
             SellWindow window = new SellWindow(player, this.texts, visit.service(), checked(player, draft));
             this.pictures.open(player, window.getInventory(), window.pictures());
             if (window.isShown()) this.open.put(player.getUniqueId(), window);
         });
     }
 
-    /** Without the item if it is not there any more. */
+    /** Without what is not there any more. */
     private SellDraft checked(Player player, SellDraft draft) {
-        Choice choice = draft.choice();
-        if (choice == null || choice.isStillThere(player)) return draft;
-        this.messages.send(player, "auction.sell.item-changed");
-        return draft.with(null);
+        SellDraft there = draft.withoutMissing(player);
+        if (there != draft) this.messages.send(player, "auction.sell.one-missing");
+        return there;
     }
 
     void closed(Player player, SellWindow window) {
@@ -115,23 +126,43 @@ final class SellCounter {
         this.open.clear();
     }
 
-    /** A click on a slot of his own inventory: this is what he wants to sell. */
+    /** A click on a slot of his own inventory: this is what he wants to sell, too. */
     void choose(Player player, SellWindow window, int slot) {
         if (!window.isShown() || !Choice.isPossible(slot)) return;
         Choice choice = Choice.of(player, slot);
-        if (choice.item().isEmpty() || tell(player, this.desk.problem(player, choice.item()))) return;
-        window.show(window.draft().with(choice));
+        if (choice.item().isEmpty()) return;
+        SellDraft draft = window.draft();
+        if (!draft.hasPlaceFor(slot)) {
+            this.messages.send(player, "auction.sell.full", Goods.MAX_STACKS);
+            return;
+        }
+        if (tell(player, this.desk.problem(player, draft.offer(), choice.item()))) return;
+        SellDraft more = draft.with(choice);
+        if (!tell(player, this.desk.problem(more.items()))) window.show(more);
     }
 
     /** A click on a slot of the window. */
     void click(Player player, SellWindow window, int slot) {
         if (!window.isShown()) return;
+        SellDraft draft = window.draft();
+        int place = slot - SellWindow.PLACES;
+        if (place >= 0 && place < Goods.MAX_STACKS) {
+            window.show(draft.select(place));
+            return;
+        }
+        Integer step = SellWindow.STEPS.get(slot);
+        if (step != null) {
+            window.show(draft.add(step));
+            return;
+        }
         switch (slot) {
+            case SellWindow.ALL -> window.show(draft.add(Integer.MAX_VALUE));
+            case SellWindow.REMOVE -> window.show(draft.remove());
             case SellWindow.PRICE -> askForPrice(player, window);
             case SellWindow.OFFER -> offer(player, window);
             case SellWindow.BACK -> {
                 player.closeInventory();
-                window.draft().back().accept(player);
+                draft.back().accept(player);
             }
             default -> {}
         }
@@ -142,8 +173,7 @@ final class SellCounter {
             if (!window.isShown()) return;
             SellDraft draft = window.draft();
             List<Component> text = new ArrayList<>();
-            if (draft.choice() != null)
-                text.addAll(this.facts.describe(draft.choice().item()));
+            if (!draft.isEmpty()) text.add(this.facts.label(draft.items()));
             text.add(this.texts.range(visit.service()));
             // Bedrock shows no form in front of a chest
             player.closeInventory();
@@ -159,52 +189,75 @@ final class SellCounter {
 
     private void offer(Player player, SellWindow window) {
         SellDraft draft = window.draft();
-        if (draft.choice() == null) return;
+        if (draft.isEmpty() || !draft.isChanged()) return;
         if (!draft.hasPrice()) {
             askForPrice(player, window);
             return;
         }
         SellDraft now = checked(player, draft);
-        if (now.choice() == null) window.show(now);
-        else offer(player, now.choice(), now.price(), clicker -> open(clicker, now));
+        if (now == draft) offer(player, draft, clicker -> open(clicker, draft));
+        else window.show(now);
     }
     // endregion
 
     // region Question
     /** What he has in the hand, without the window. */
     void offerHand(Player player, long price, Consumer<Player> back) {
-        offer(player, Choice.ofHand(player), price, back);
+        offer(player, SellDraft.empty(back).with(Choice.ofHand(player)).withPrice(price), back);
     }
 
-    /** Asks before it is put up. */
-    private void offer(Player player, Choice choice, long price, Consumer<Player> back) {
+    /** Asks before it is put up or changed. */
+    private void offer(Player player, SellDraft draft, Consumer<Player> back) {
         this.access.visit(player, visit -> {
-            if (tell(player, this.desk.problem(player, choice.item()))) return;
-            if (!isPrice(player, price, visit.service())) return;
+            if (tell(player, this.desk.problem(player, draft))) return;
+            if (!isPrice(player, draft.price(), visit.service())) return;
+            if (draft.offer() != null) {
+                confirm(player, draft, visit.service(), changeButtons(draft, draft.offer()), back);
+                return;
+            }
             this.windows.load(player, this.database.of(player.getUniqueId()), own -> {
-                if (own.size() < this.limits.maxPerPlayer()) confirm(player, choice, price, visit.service(), back);
+                if (own.size() < this.limits.maxPerPlayer())
+                    confirm(player, draft, visit.service(), offerButtons(player, draft), back);
                 else this.messages.send(player, "auction.sell.too-many", this.limits.maxPerPlayer());
             });
         });
     }
 
-    private void confirm(Player player, Choice choice, long price, MoneyService service, Consumer<Player> back) {
-        List<Component> text = new ArrayList<>(this.facts.describe(choice.item()));
-        text.add(this.texts.price(service, price));
-        this.texts.fee(service, price).ifPresent(text::add);
-        text.add(this.texts.duration());
-        List<MenuEntry> buttons = this.desk.basesFor(player).stream()
+    private void confirm(
+            Player player, SellDraft draft, MoneyService service, List<MenuEntry> buttons, Consumer<Player> back) {
+        Offer offer = draft.offer();
+        List<Component> text = new ArrayList<>(this.facts.overview(draft.items()));
+        text.add(this.texts.price(service, draft.price()));
+        this.texts.fee(service, draft.price()).ifPresent(text::add);
+        if (offer == null) text.add(this.texts.duration());
+        else if (draft.takesOut()) text.add(this.texts.text("auction.change.takes-out", this.desk.name(offer.base())));
+        player.closeInventory();
+        this.windows.show(
+                player,
+                this.messages.text(offer == null ? "auction.sell.title" : "auction.change.title"),
+                text,
+                buttons,
+                back);
+    }
+
+    /** One for each station where the items can go if nobody buys them. */
+    private List<MenuEntry> offerButtons(Player player, SellDraft draft) {
+        return this.desk.basesFor(player).stream()
                 .map(base -> this.windows.button(
                         this.messages.text("auction.sell.confirm", base.name()),
                         Material.EMERALD,
-                        clicker -> put(clicker, choice, price, base)))
+                        clicker -> put(clicker, draft, base)))
                 .toList();
-        player.closeInventory();
-        this.windows.show(player, this.messages.text("auction.sell.title"), text, buttons, back);
     }
 
-    private void put(Player player, Choice choice, long price, StationBase base) {
-        if (this.access.isAllowed(player)) this.desk.sell(player, choice, price, base);
+    private void put(Player player, SellDraft draft, StationBase base) {
+        if (this.access.isAllowed(player)) this.desk.sell(player, draft, base);
+    }
+
+    private List<MenuEntry> changeButtons(SellDraft draft, Offer offer) {
+        return List.of(this.windows.button(this.messages.text("auction.change.save"), Material.EMERALD, clicker -> {
+            if (this.access.isAllowed(clicker)) this.desk.change(clicker, draft, offer);
+        }));
     }
     // endregion
 

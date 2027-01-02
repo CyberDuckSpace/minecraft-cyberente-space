@@ -34,6 +34,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -116,13 +117,16 @@ public final class AuctionHouse {
     }
 
     private void sold(Purchase purchase, Offer offer) {
-        this.logger.info(purchase.buyerName() + " bought " + offer.item().getAmount() + " "
-                + offer.item().getType().getKey().getKey() + " of " + offer.sellerName() + " for " + offer.price());
+        String items = offer.items().stream()
+                .map(item -> item.getAmount() + " " + item.getType().getKey().getKey())
+                .collect(Collectors.joining(", "));
+        this.logger.info(
+                purchase.buyerName() + " bought " + items + " of " + offer.sellerName() + " for " + offer.price());
         this.cashier
                 .money()
                 .map(service -> service.text(offer.price() - offer.fee()))
                 .ifPresent(income -> tell(
-                        offer.seller(), "auction.sold", this.facts.label(offer.item()), purchase.buyerName(), income));
+                        offer.seller(), "auction.sold", this.facts.label(offer.items()), purchase.buyerName(), income));
     }
 
     /** Only while the player is here. From any thread. */

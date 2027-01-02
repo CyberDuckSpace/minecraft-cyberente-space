@@ -20,15 +20,20 @@ Gruppe wählen, Item, Menge: `/shop`, Klick auf Nova oder `/menu`. Einstellen: [
 
 ## Auktionshaus
 
-Spieler verkaufen sich gegenseitig ganze Stapel zum festen Preis, ohne Gebote: `/auction` oder an einem Auktionator (`/npc create auction`). Grenzen und Gebühr:
+Spieler verkaufen sich gegenseitig Items und Pakete zum festen Preis, ohne Gebote: `/auction` oder an einem Auktionator (`/npc create auction`). Grenzen und Gebühr:
 [`auction.json`](../configuration/storage.md#auktionshaus-abholaufträge-und-frachtboxen).
 
 - **Tafel:** In der [Handelshalle](worlds.md#hallen-und-äußerer-ring) stehen die sechs neuesten Angebote, ein Klick öffnet das Auktionshaus.
-- **Kaufen:** sortiert nach neu, billig, Stückpreis oder teuer, nach Sorte oder mit Suche. Vor dem Bezahlen steht alles da: echter Typ neben einem eigenen Namen, Verzauberungen, Haltbarkeit,
-  Inhalt von Shulkerkisten. Gekauftes liegt im Lager der Station oder Nebenbasis, die man auswählt.
-- **Verkaufen:** Im Fenster unten ein Item anklicken oder antippen, Preis eingeben, anbieten. Gebühr und Erlös stehen dabei. Immer der ganze Stapel; er bleibt im Inventar, bis man die letzte Frage
-  bestätigt. `/auction sell <preis>` nimmt das Item in der Hand.
-- **Wo man verkaufen kann:** in der Space Station und auf Welten mit Station, denn dorthin kommt zurück, was niemand kauft. Space Coins und Sachen aus Missionen gehen nicht.
+- **Pakete:** Bis zu 9 Stapel für einen Preis, zum Beispiel 3 Brote und 2 Äpfel für 200 Coins. Man kauft immer das ganze Paket.
+- **Kaufen:** sortiert nach neu, billig, Stückpreis oder teuer, nach Sorte oder mit Suche; ein Paket findet man über jedes seiner Items. Beim Stückpreis stehen gemischte Pakete hinter allen
+  anderen, nach dem Durchschnitt ihrer Items. Vor dem Bezahlen steht alles da: echter Typ neben einem eigenen Namen, Verzauberungen, Haltbarkeit, Inhalt von Shulkerkisten. Gekauftes liegt im
+  Lager der Station oder Nebenbasis, die man auswählt; was dort nicht hineinpasst, wartet, bis Platz ist.
+- **Verkaufen:** Im Fenster unten Items anklicken oder antippen, Preis eingeben, anbieten. Gebühr und Erlös stehen dabei. Jeder Klick nimmt den ganzen Stapel dazu, die Knöpfe unter den Plätzen
+  ändern die Menge des gelb markierten oder nehmen ihn heraus. Alles bleibt im Inventar, bis man die letzte Frage bestätigt. `/auction sell <preis>` nimmt den Stapel in der Hand.
+- **Ändern:** Solange niemand gekauft hat, legt man unter „Meine Angebote“ Items dazu, nimmt welche heraus oder ändert den Preis. Herausgenommenes kommt in das Lager, in das auch das Angebot
+  zurückkäme; dazulegen geht nur dort oder in der Space Station. Die Laufzeit bleibt. Wer gerade kaufen will, bezahlt nie für etwas anderes, als er gesehen hat: Er sieht erst das neue Angebot.
+- **Wo man verkaufen kann:** in der Space Station und auf Welten mit Station, denn dorthin kommt zurück, was niemand kauft. Space Coins und Sachen aus Missionen gehen nicht, auch
+  nicht, was sehr viel enthält (mehr als 64 KB je Stapel oder 128 KB je Angebot).
 - **Sicherheit:** Jedes Item ist immer an genau einer Stelle: am Spieler, im Angebot oder im Lager. Nach Absturz oder Ausfall geht ein Kauf dort weiter, wo er war.
 
 ## Abholaufträge

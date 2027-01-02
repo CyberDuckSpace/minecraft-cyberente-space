@@ -28,6 +28,7 @@ import de.datenente.cyberente.menu.SlotPicture;
 import de.datenente.cyberente.money.MoneyService;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
@@ -37,32 +38,31 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Where a player puts an offer together: a place for the item, the price and the button to offer it. Everything in it is a
- * copy or a picture, the item itself stays in his inventory. So nobody can lose or double it, however the window goes. On
- * the player's thread.
+ * Where a player puts an offer together or changes one: a row of places for the items, below it the amount of the selected
+ * one, then the price and the button to offer all of it. Everything in it is a copy or a picture, the items themselves stay
+ * where they are. So nobody can lose or double them, however the window goes. On the player's thread.
  */
 final class SellWindow implements InventoryHolder {
 
     private static final int ROW = 9;
-    private static final int SIZE = 3 * ROW;
+    private static final int SIZE = 4 * ROW;
 
-    static final int INFO = ROW - 1;
-    static final int PLACE = ROW + 2;
-    static final int PRICE = ROW + 5;
-    static final int OFFER = ROW + 7;
-    static final int BACK = 2 * ROW;
+    /** Above each place: whether it is used and which one is selected. */
+    private static final int MARKS = 0;
 
-    /** All around the {@link #PLACE}, so everybody sees where the item belongs. */
-    private static final int[] FRAME = {
-        PLACE - ROW - 1,
-        PLACE - ROW,
-        PLACE - ROW + 1,
-        PLACE - 1,
-        PLACE + 1,
-        PLACE + ROW - 1,
-        PLACE + ROW,
-        PLACE + ROW + 1
-    };
+    /** The first of {@link Goods#MAX_STACKS}. */
+    static final int PLACES = ROW;
+
+    static final int ALL = 2 * ROW + 4;
+    static final int REMOVE = 2 * ROW + 8;
+
+    /** How much these slots add to the selected stack. */
+    static final Map<Integer, Integer> STEPS = Map.of(ALL - 2, -10, ALL - 1, -1, ALL + 1, 1, ALL + 2, 10);
+
+    static final int BACK = 3 * ROW;
+    static final int PRICE = BACK + 3;
+    static final int OFFER = BACK + 5;
+    static final int INFO = BACK + 8;
 
     private final Player player;
     private final SellTexts texts;
@@ -76,13 +76,17 @@ final class SellWindow implements InventoryHolder {
         this.player = player;
         this.texts = texts;
         this.service = service;
-        this.inventory = OwnWindow.create(this, SIZE, texts.text("auction.sell.title"));
-        for (int slot = 0; slot < SIZE; slot++) {
+        this.inventory = OwnWindow.create(this, SIZE, title(draft));
+        for (int slot = BACK; slot < SIZE; slot++) {
             if (slot != INFO) this.inventory.setItem(slot, pane(Material.GRAY_STAINED_GLASS_PANE));
         }
         this.inventory.setItem(BACK, named(Material.ARROW, texts.text("menu.back"), List.of()));
         this.draft = draft;
         show(draft);
+    }
+
+    private Component title(SellDraft now) {
+        return this.texts.text(now.offer() == null ? "auction.sell.title" : "auction.change.title");
     }
 
     @Override
@@ -99,8 +103,8 @@ final class SellWindow implements InventoryHolder {
     }
 
     List<SlotPicture> pictures() {
-        return List.of(new SlotPicture.Info(
-                INFO, this.texts.text("auction.sell.title"), List.of(this.texts.text("auction.sell.window.info"))));
+        String help = this.draft.offer() == null ? "auction.sell.window.help" : "auction.change.help";
+        return List.of(new SlotPicture.Info(INFO, title(this.draft), List.of(this.texts.text(help, Goods.MAX_STACKS))));
     }
 
     /** Once nobody stops the clicks any more there must be nothing to take. */
@@ -111,16 +115,51 @@ final class SellWindow implements InventoryHolder {
     // region Content
     void show(SellDraft now) {
         this.draft = now;
-        Choice choice = now.choice();
-        Material frame = choice == null ? Material.YELLOW_STAINED_GLASS_PANE : Material.LIME_STAINED_GLASS_PANE;
-        for (int slot : FRAME) this.inventory.setItem(slot, pane(frame));
-        this.inventory.setItem(
-                PLACE,
-                choice == null
-                        ? named(Material.ITEM_FRAME, this.texts.text("auction.sell.window.place"), List.of())
-                        : choice.item().clone());
+        for (int place = 0; place < Goods.MAX_STACKS; place++) {
+            this.inventory.setItem(MARKS + place, pane(mark(now, place)));
+            this.inventory.setItem(PLACES + place, place(now, place));
+        }
+        for (int slot = PLACES + ROW; slot < BACK; slot++) {
+            this.inventory.setItem(slot, pane(Material.GRAY_STAINED_GLASS_PANE));
+        }
+        if (!now.isEmpty()) showAmount(now.entries().get(now.selected()));
         this.inventory.setItem(PRICE, price(now));
         this.inventory.setItem(OFFER, offer(now));
+    }
+
+    private static Material mark(SellDraft now, int place) {
+        if (place >= now.entries().size()) return Material.GRAY_STAINED_GLASS_PANE;
+        return place == now.selected() ? Material.YELLOW_STAINED_GLASS_PANE : Material.LIME_STAINED_GLASS_PANE;
+    }
+
+    private ItemStack place(SellDraft now, int place) {
+        int used = now.entries().size();
+        if (place < used) return now.entries().get(place).picked();
+        if (place > used) return pane(Material.LIGHT_GRAY_STAINED_GLASS_PANE);
+        return named(
+                Material.ITEM_FRAME,
+                this.texts.text(used == 0 ? "auction.sell.window.place" : "auction.sell.window.more"),
+                List.of());
+    }
+
+    /** Only what is possible. */
+    private void showAmount(Entry entry) {
+        List<Component> lore = List.of(this.texts.text("auction.sell.window.amount", entry.amount(), entry.max()));
+        STEPS.forEach((slot, step) -> {
+            boolean isMore = step > 0;
+            if (isMore ? entry.amount() == entry.max() : entry.amount() == 1) return;
+            ItemStack button = named(
+                    isMore ? Material.LIME_DYE : Material.RED_DYE,
+                    this.texts.text(isMore ? "auction.sell.window.plus" : "auction.sell.window.minus", Math.abs(step)),
+                    lore);
+            button.setAmount(Math.abs(step));
+            this.inventory.setItem(slot, button);
+        });
+        if (entry.amount() < entry.max()) {
+            this.inventory.setItem(ALL, named(Material.HOPPER, this.texts.text("auction.sell.window.all"), lore));
+        }
+        this.inventory.setItem(
+                REMOVE, named(Material.BARRIER, this.texts.text("auction.sell.window.remove"), List.of()));
     }
 
     private ItemStack price(SellDraft now) {
@@ -137,13 +176,16 @@ final class SellWindow implements InventoryHolder {
     }
 
     private ItemStack offer(SellDraft now) {
-        if (now.choice() == null) {
-            return named(Material.GRAY_DYE, this.texts.text("auction.sell.window.item-first"), List.of());
-        }
-        if (!now.hasPrice()) {
-            return named(Material.GRAY_DYE, this.texts.text("auction.sell.window.price-first"), List.of());
-        }
+        boolean isNew = now.offer() == null;
+        if (now.isEmpty()) return notYet(isNew ? "auction.sell.window.item-first" : "auction.change.empty");
+        if (!now.hasPrice()) return notYet("auction.sell.window.price-first");
+        if (!now.isChanged()) return notYet("auction.change.nothing");
+        if (!isNew) return named(Material.EMERALD, this.texts.text("auction.change.save"), List.of());
         return named(Material.EMERALD, this.texts.text("auction.sell.window.offer"), List.of(this.texts.duration()));
+    }
+
+    private ItemStack notYet(String key) {
+        return named(Material.GRAY_DYE, this.texts.text(key), List.of());
     }
     // endregion
 

@@ -113,6 +113,12 @@ final class BedrockStationChecks {
                 storage::trades,
                 Feature.STORAGE,
                 Feature.AUCTION);
+        check(
+                "a package is offered and changed while somebody wants to buy it",
+                "Packs",
+                storage::tradesPackages,
+                Feature.STORAGE,
+                Feature.AUCTION);
     }
 
     private void check(String name, String player, Scene scene, Feature... features) {

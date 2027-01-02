@@ -765,9 +765,10 @@
         "<yellow>/auction</yellow>: Angebote ansehen und kaufen. Auch an der Tafel in der Handelshalle",
         "<yellow>/auction sell \\<preis></yellow>: verkaufen, was du in der Hand hast",
         "<yellow>/auction search \\<name></yellow>: suchen, mit englischem Namen wie <white>diamond</white>",
-        "<yellow>/auction own</yellow>: deine Angebote, auch zum Zurücknehmen",
+        "<yellow>/auction own</yellow>: deine Angebote, auch zum Ändern und Zurücknehmen",
         { "type": "section", "text": "Gut zu wissen" },
         "Verkaufen geht in der Space Station und auf Welten mit einer Station.",
+        "Ein Angebot kann ein Paket sein: bis zu 9 Stapel für einen Preis, zum Beispiel 3 Brote und 2 Äpfel.",
         "Gekauftes liegt in deinem Lager, in der Station, die du wählst.",
         "Was niemand kauft, kommt in dein Lager zurück."
       ]

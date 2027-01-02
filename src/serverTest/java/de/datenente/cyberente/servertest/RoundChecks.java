@@ -379,7 +379,7 @@ final class RoundChecks {
             Location place = StationBoard.Place.OFFERS.in(SpaceServerTest.world(name));
             AuctionDatabase offers = offers();
             Consignment offer = Consignment.create(
-                    UUID.randomUUID(), "Seller", ItemStack.of(Material.DIAMOND, 3), 1234, TradeWorld.BASE);
+                    UUID.randomUUID(), "Seller", List.of(ItemStack.of(Material.DIAMOND, 3)), 1234, TradeWorld.BASE);
             this.server.keepLoaded(place, true);
             switchAuction(true);
             try (BedrockPlayer player = reader(place, "Kunde")) {

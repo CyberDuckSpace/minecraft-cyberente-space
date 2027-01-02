@@ -41,8 +41,9 @@ final class BedrockStorageChecks {
     private static final int[] SHARED_CHEST = {9, 18};
 
     // See SellWindow
-    private static final int PRICE = 14;
-    private static final int OFFER = 16;
+    private static final int ONE_LESS = 21;
+    private static final int PRICE = 30;
+    private static final int OFFER = 32;
 
     private static final int SOME_TICKS = 300;
 
@@ -191,6 +192,58 @@ final class BedrockStorageChecks {
         player.reads("gibt es nicht mehr");
         is(3, this.station.count(player, Material.DIAMOND), "of the seller");
         eventually(() -> balance(player) > MONEY, "the seller is not paid");
+    }
+
+    void tradesPackages(BedrockPlayer player) throws Exception {
+        this.station.goTo(player, CHEST);
+        this.station.give(player, ItemStack.of(Material.DIAMOND, 3), ItemStack.of(Material.EMERALD, 2));
+        player.command("auction");
+        player.form("Auktionshaus").press("Verkaufen");
+        this.station.sees(player, InventoryType.CHEST);
+        tap(player, player.client().act(() -> player.client().ownSlot(0)));
+        tap(player, ONE_LESS);
+        tap(player, player.client().act(() -> player.client().ownSlot(1)));
+        is(2, shown(player), "diamonds in the window");
+        typePrice(player, "100");
+        tap(player, OFFER);
+        player.form("Anbieten").press("Anbieten");
+        player.reads("steht im Auktionshaus");
+        is(1, this.station.count(player, Material.DIAMOND), "diamonds that stay");
+        is(0, this.station.count(player, Material.EMERALD), "emeralds that stay");
+        try (BedrockPlayer buyer = BedrockPlayer.joined(this.server, "BedPackBuys")) {
+            pay(buyer, 250);
+            buyer.client().teleport(this.station.place(CHEST).add(0.5, 0, -2));
+            buyer.command("auction");
+            buyer.form("Auktionshaus").press("Alle Angebote");
+            buyer.form("Emerald").press("Diamond");
+            buyer.form("Kaufen").press("Kaufen");
+            BedrockForm buy = buyer.form("Wirklich kaufen");
+
+            player.command("auction own");
+            player.form("1 von").press("noch");
+            player.form("Zurücknehmen").press("Ändern");
+            this.station.sees(player, InventoryType.CHEST);
+            tap(player, ONE_LESS);
+            typePrice(player, "120");
+            tap(player, OFFER);
+            player.form("Was du herausnimmst").press("Angebot ändern");
+            player.reads("ist geändert");
+
+            buy.press("Kaufen, ins Lager");
+            buyer.reads("gerade geändert");
+            is(250, balance(buyer), "paid for what he has not seen");
+            buyer.form("120").press("Kaufen");
+            buyer.form("Wirklich kaufen").press("Kaufen, ins Lager");
+            buyer.form("Es gibt nichts");
+            is(130, balance(buyer), "money of the buyer");
+        }
+        eventually(() -> balance(player) > MONEY, "the seller is not paid");
+    }
+
+    private void typePrice(BedrockPlayer player, String price) throws Exception {
+        tap(player, PRICE);
+        player.form("Preis für alles").type("text", price).press("Weiter");
+        this.station.sees(player, InventoryType.CHEST);
     }
 
     /** There is no button back: an empty field and the X lead there. */

@@ -30,13 +30,14 @@ import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.storage.StationBases;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-/** What a player has on offer, and taking it back. Putting something up is in {@link SellCounter}. */
+/** What a player has on offer, and taking it back. Putting something up and changing it is in {@link SellCounter}. */
 final class SellerMenu {
 
     private final Messages messages;
@@ -44,6 +45,7 @@ final class SellerMenu {
     private final ItemFacts facts;
     private final AuctionDatabase database;
     private final StationBases bases;
+    private final SellCounter counter;
     private final AuctionConfig.Offers limits;
     private final AuctionAccess access;
     private final Clock clock;
@@ -53,6 +55,7 @@ final class SellerMenu {
             Windows windows,
             AuctionDatabase database,
             StationBases bases,
+            SellCounter counter,
             AuctionConfig.Offers limits,
             AuctionAccess access,
             Clock clock) {
@@ -61,6 +64,7 @@ final class SellerMenu {
         this.facts = new ItemFacts(messages);
         this.database = database;
         this.bases = bases;
+        this.counter = counter;
         this.limits = limits;
         this.access = access;
         this.clock = clock;
@@ -75,10 +79,10 @@ final class SellerMenu {
                             .map(offer -> this.windows.button(
                                     this.messages.text(
                                             "auction.own.entry",
-                                            this.facts.label(offer.item()),
+                                            this.facts.label(offer.items()),
                                             visit.service().text(offer.price()),
                                             hoursLeft(offer)),
-                                    MenuIcon.of(offer.item()),
+                                    MenuIcon.of(offer.items().getFirst()),
                                     clicker -> showOwn(clicker, offer, back)))
                             .toList();
                     this.windows.list(
@@ -91,14 +95,22 @@ final class SellerMenu {
     }
 
     private void showOwn(Player player, Offer offer, Consumer<Player> back) {
-        List<MenuEntry> buttons = List.of(this.windows.button(
+        List<MenuEntry> buttons = new ArrayList<>();
+        // Somebody is paying for it: then it is gone or free again in a moment
+        if (!offer.isReserved()) {
+            buttons.add(this.windows.button(
+                    this.messages.text("auction.offer.change"),
+                    Material.WRITABLE_BOOK,
+                    clicker -> this.counter.change(clicker, offer, next -> own(next, back))));
+        }
+        buttons.add(this.windows.button(
                 this.messages.text("auction.offer.take-back"),
                 Material.CHEST,
                 clicker -> takeBack(clicker, offer, next -> own(next, back))));
         this.windows.show(
                 player,
-                this.facts.name(offer.item()),
-                this.facts.describe(offer.item()),
+                this.facts.name(offer.items()),
+                this.facts.describe(offer.items()),
                 buttons,
                 clicker -> own(clicker, back));
     }
@@ -114,7 +126,7 @@ final class SellerMenu {
         end(player, offer, this.database.withdraw(offer.id(), player.getUniqueId()), "auction.taken-back", then);
     }
 
-    /** By an admin. The seller gets the item. */
+    /** By an admin. The seller gets the items. */
     void remove(Player player, Offer offer, Consumer<Player> then) {
         if (!player.hasPermission(AuctionAccess.ADMIN)) {
             this.messages.send(player, "common.no-permission");
@@ -130,7 +142,7 @@ final class SellerMenu {
                 this.messages.send(
                         player,
                         success,
-                        this.facts.label(offer.item()),
+                        this.facts.label(offer.items()),
                         this.bases.find(offer.base()).name());
             } else {
                 this.messages.send(player, "auction.gone");
