@@ -47,6 +47,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class PutAway {
 
+    /** The hotbar of who builds a camera flight with CyberEnte lies there: one after the other. */
+    private static final NamespacedKey CAMERA = new NamespacedKey("cyberente", "put_away");
+
     private static final NamespacedKey THINGS = SpaceKeys.of("put_away");
 
     /** What for; only whoever has put them away gives them back. */
@@ -108,10 +111,11 @@ public final class PutAway {
     /**
      * Takes everything from the player.
      *
-     * @return false if it is not possible now: something is put away already and would be gone, or Core does not know yet to
+     * @return false if it is not possible now: something is put away already and would be gone, he builds a camera flight, or Core does not know yet to
      *     which worlds his inventory belongs
      */
     public static boolean start(Player player, Reason reason) {
+        if (player.getPersistentDataContainer().has(CAMERA)) return false;
         if (isSomewhere(player) || WaitingItems.inventoryGroup(player).equals(GroupItems.NO_GROUP)) return false;
         // Brings back what he holds with the mouse and what lies in the crafting grid or a window of ours
         player.closeInventory();
