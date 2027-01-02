@@ -13,7 +13,7 @@ alle Zeilen darunter. Das Wichtigste kommt in den ersten Abschnitt: Ab vier Absc
 | `ufo` | `raumschiff` | fliegen, reisen, Strahl und Blitz |
 | `ships` | `raumschiffe` | Späher, Rettungsschiff, Frachter, Jäger |
 | `planes` | `flugzeug`, `flugzeuge` | Flugzeuge und die Startbahn |
-| `moon` | `mond` | Mond, Luft, Meteoroiden, Abwehr-Laser |
+| `moon` | `mond` | Mond, Luft, draußen ohne Anzug, Meteoroiden, Abwehr-Laser |
 | `mars` | – | Mars, sein Erz und seine Bewohner |
 | `earth` | `erde`, `nether`, `end` | Erde, Nether und End |
 | `duck_town` | `quakenburg`, `enten`, `fridolin` | Quakenburg, `/bases quakenburg` |
