@@ -49,6 +49,7 @@ import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Villager;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -92,6 +93,7 @@ final class TutorialChecks {
         check("a side tutorial is one stop, and the main one goes on where it was", this::teachesMore);
         check("without room the pack waits, also after a disconnect", this::packWaits);
         check("a click asks before a stop is skipped, a hit before the end", this::asks);
+        check("/tutorial cancel ends it at once, and its menu has a button for it", this::cancels);
         check("who leaves in the middle of a flight is back as he was", this::leavesInFlight);
         check("who is taken to another world stays there and can play", this::goesAway);
         check("who dies in a flight can play again and loses nothing", this::dies);
@@ -213,12 +215,21 @@ final class TutorialChecks {
         Entity camera = guest.act(() -> guest.player().getSpectatorTarget());
         isTrue(camera instanceof ItemDisplay, "he looks through " + camera);
         isTrue(!other.act(() -> other.player().canSee(camera)), "others see the camera");
+        Location stand = TutorialSpot.ORION.guest(lobby());
+        eventually(() -> figures(stand).size() == 1, "he does not see himself");
+        Mannequin figure = figures(stand).getFirst();
+        isTrue(guest.act(() -> guest.player().canSee(figure)), "his figure is hidden from him");
+        isTrue(!other.act(() -> other.player().canSee(figure)), "others see his figure");
         Location first = place(guest);
         eventually(() -> place(guest).distance(first) > 20, "it does not move");
         BaseChecks.patiently(() -> guest.act(() -> guest.player().getGameMode() == GameMode.SURVIVAL), "it never ends");
-        Location stand = TutorialSpot.ORION.guest(lobby());
         isTrue(place(guest).distance(stand) < 1, "he is at " + place(guest));
         isTrue(guest.act(() -> !camera.isValid()), "the camera stays");
+        eventually(() -> figures(stand).isEmpty(), "his figure stays");
+    }
+
+    private List<Mannequin> figures(Location place) throws Exception {
+        return this.server.at(place, () -> List.copyOf(place.getNearbyEntitiesByType(Mannequin.class, 0.5)));
     }
 
     private Optional<Entity> camera(TestPlayer guest) throws Exception {
@@ -456,6 +467,21 @@ final class TutorialChecks {
         }
     }
 
+    private void cancels() throws Exception {
+        try (TestPlayer guest = starting("TutorialCancel")) {
+            Location before = place(guest);
+            eventually(() -> chat(guest).contains("Willkommen an Bord"), "nobody greets");
+            command(guest, "tutorial");
+            eventually(() -> guest.act(() -> button(guest, "Abbrechen")).isPresent(), "no button to cancel");
+            command(guest, "tutorial cancel");
+            eventually(() -> chat(guest).contains("Das Tutorial ist zu Ende"), "it goes on");
+            eventually(() -> isFree(guest), "he is not released");
+            isBack(guest, before);
+            command(guest, "tutorial cancel");
+            eventually(() -> chat(guest).contains("in keinem Tutorial"), "nobody tells that there is none");
+        }
+    }
+
     private void bedrock() throws Exception {
         try (BedrockPlayer guest = BedrockPlayer.joined(this.server, "TutorialPhone")) {
             TestPlayer client = guest.client();
@@ -477,7 +503,7 @@ final class TutorialChecks {
                 client.hit(orion);
                 return true;
             });
-            guest.form("Diesen Halt \u00FCberspringen").press("F\u00FChrung beenden");
+            guest.form("Diesen Halt \u00FCberspringen").press("Abbrechen");
             guest.form("wirklich abbrechen").press("Abbrechen");
             eventually(() -> isFree(client), "he is not released");
             isBack(client, before);

@@ -46,7 +46,8 @@ class CameraPathTest {
     @ParameterizedTest
     @MethodSource("flights")
     void aFlightEndsInTheEyesOfThePlayer(TutorialStop stop) {
-        Location end = stop.flight().orElseThrow().at(null, 1);
+        CameraPath path = stop.flight().orElseThrow();
+        Location end = path.at(null, path.ticks());
         Location guest = stop.spot().guest(null);
         assertEquals(0, end.toVector().distance(stop.spot().eyes()), 0.001);
         assertEquals(guest.getYaw(), end.getYaw(), 0.1);
@@ -60,11 +61,26 @@ class CameraPathTest {
         CameraPath path = stop.flight().orElseThrow();
         Location before = path.at(null, 0);
         for (int tick = 2; tick <= path.ticks(); tick += 2) {
-            Location now = path.at(null, (double) tick / path.ticks());
+            Location now = path.at(null, tick);
             assertTrue(now.toVector().distance(before.toVector()) < 4, stop + " jumps at " + tick);
             double angle = Math.toDegrees(now.getDirection().angle(before.getDirection()));
             assertTrue(angle < 6, stop + " turns by " + angle + " at " + tick);
             before = now;
+        }
+    }
+
+    /** A moment before he sees himself from behind. */
+    @ParameterizedTest
+    @MethodSource("flights")
+    void itComesFromBehind(TutorialStop stop) {
+        CameraPath path = stop.flight().orElseThrow();
+        Vector eyes = stop.spot().eyes();
+        for (int tick = 0; tick < path.ticks(); tick++) {
+            Location now = path.at(null, tick);
+            Vector toHim = eyes.clone().subtract(now.toVector());
+            if (toHim.length() > 4 || toHim.length() < 1.5) continue;
+            double angle = Math.toDegrees(now.getDirection().angle(toHim));
+            assertTrue(angle < 30, stop + " looks past him by " + angle + " at " + tick);
         }
     }
 
@@ -73,25 +89,38 @@ class CameraPathTest {
     @MethodSource("flights")
     void itStaysAroundTheStation(TutorialStop stop) {
         CameraPath path = stop.flight().orElseThrow();
-        for (double part = 0; part <= 1; part += 0.01) {
-            Location now = path.at(null, part);
+        for (int tick = 0; tick <= path.ticks(); tick++) {
+            Location now = path.at(null, tick);
             assertTrue(Math.hypot(now.getX(), now.getZ()) < 95);
             assertTrue(now.getY() > 101 && now.getY() < 150);
         }
     }
 
     @Test
-    void itGoesThroughEveryFrame() {
-        Vector view = new Vector(0, 0, 10);
-        CameraPath path = new CameraPath(
-                List.of(
-                        CameraPath.Frame.of(0, 0, 0, view),
-                        CameraPath.Frame.of(5, 3, 0, view),
-                        CameraPath.Frame.of(10, 0, 0, view)),
-                40);
+    void itIsInEveryFrameAtItsTime() {
+        CameraPath path = new CameraPath(List.of(
+                new CameraPath.Frame(0, new Vector(0, 0, 0), 170, 0),
+                new CameraPath.Frame(10, new Vector(5, 3, 0), -170, 10),
+                new CameraPath.Frame(30, new Vector(10, 0, 0), -150, 0)));
+        assertEquals(40, path.ticks());
         assertEquals(0, path.at(null, 0).toVector().distance(new Vector(0, 0, 0)), 0.001);
-        assertEquals(0, path.at(null, 0.5).toVector().distance(new Vector(5, 3, 0)), 0.001);
-        assertEquals(0, path.at(null, 1).toVector().distance(new Vector(10, 0, 0)), 0.001);
+        assertEquals(0, path.at(null, 10).toVector().distance(new Vector(5, 3, 0)), 0.001);
+        assertEquals(0, path.at(null, 40).toVector().distance(new Vector(10, 0, 0)), 0.001);
+        // The short way around
+        assertTrue(Math.abs(Location.normalizeYaw(path.at(null, 5).getYaw())) > 165);
+    }
+
+    /** The end of the one part is as fast as the start of the next one. */
+    @ParameterizedTest
+    @MethodSource("flights")
+    void theSpeedNeverJumps(TutorialStop stop) {
+        CameraPath path = stop.flight().orElseThrow();
+        for (int tick = 1; tick < path.ticks(); tick++) {
+            Vector here = path.at(null, tick).toVector();
+            Vector before = here.clone().subtract(path.at(null, tick - 1).toVector());
+            Vector after = path.at(null, tick + 1).toVector().subtract(here);
+            assertTrue(after.distance(before) < 0.15, stop + " jerks at " + tick + " by " + after.distance(before));
+        }
     }
 
     @Test

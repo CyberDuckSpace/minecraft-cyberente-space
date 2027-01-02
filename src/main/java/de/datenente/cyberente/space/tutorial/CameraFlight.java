@@ -34,7 +34,7 @@ import org.bukkit.plugin.Plugin;
 
 /**
  * Lets a spectator look through an invisible entity that nobody else sees and that moves along a {@link CameraPath}. The game of the
- * player makes the steps smooth, without any mod. Runs on the timer of that entity.
+ * player makes the steps smooth, without any mod. He sees himself stand at the end, and the camera flies into him. Runs on the timer of that entity.
  */
 final class CameraFlight implements Consumer<TaskHandle> {
 
@@ -46,21 +46,32 @@ final class CameraFlight implements Consumer<TaskHandle> {
     /** The game of the player has to know the entity first. */
     private static final int PATIENCE_TICKS = 60;
 
+    /** Nearer the camera would be inside his head. */
+    private static final double INSIDE = 0.7;
+
     private final TaskScheduler scheduler;
     private final Player guest;
     private final CameraPath path;
     private final ItemDisplay camera;
+    private final OwnFigure figure;
     private final Runnable onEnd;
     private int ticks;
     private int waited;
     private boolean isLooking;
     private volatile boolean isOver;
 
-    private CameraFlight(TaskScheduler scheduler, Player guest, CameraPath path, ItemDisplay camera, Runnable onEnd) {
+    private CameraFlight(
+            TaskScheduler scheduler,
+            Player guest,
+            CameraPath path,
+            ItemDisplay camera,
+            OwnFigure figure,
+            Runnable onEnd) {
         this.scheduler = scheduler;
         this.guest = guest;
         this.path = path;
         this.camera = camera;
+        this.figure = figure;
         this.onEnd = onEnd;
     }
 
@@ -77,7 +88,9 @@ final class CameraFlight implements Consumer<TaskHandle> {
             display.setTeleportDuration(SMOOTH_TICKS);
         });
         guest.showEntity(plugin, camera);
-        CameraFlight flight = new CameraFlight(scheduler, guest, path, camera, onEnd);
+        Location feet = path.at(guest.getWorld(), path.ticks()).subtract(0, guest.getEyeHeight(true), 0);
+        OwnFigure figure = OwnFigure.stand(plugin, scheduler, guest, feet);
+        CameraFlight flight = new CameraFlight(scheduler, guest, path, camera, figure, onEnd);
         scheduler.runOnTimer(camera, flight, null, STEP_TICKS, STEP_TICKS);
         return flight;
     }
@@ -94,8 +107,9 @@ final class CameraFlight implements Consumer<TaskHandle> {
             end();
             return;
         }
-        this.camera.teleportAsync(
-                this.path.at(this.camera.getWorld(), (double) this.ticks / this.path.ticks()), TeleportCause.PLUGIN);
+        Location next = this.path.at(this.camera.getWorld(), this.ticks);
+        if (next.distance(this.path.at(this.camera.getWorld(), this.path.ticks())) < INSIDE) this.figure.remove();
+        this.camera.teleportAsync(next, TeleportCause.PLUGIN);
     }
 
     private void lookThrough() {
@@ -126,6 +140,7 @@ final class CameraFlight implements Consumer<TaskHandle> {
     /** From any thread. The player stays a spectator where he is. */
     void cancel() {
         this.isOver = true;
+        this.figure.remove();
         this.scheduler.runOn(
                 this.guest,
                 () -> {

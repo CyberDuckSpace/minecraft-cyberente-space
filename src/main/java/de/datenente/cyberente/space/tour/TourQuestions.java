@@ -48,21 +48,27 @@ public final class TourQuestions<S extends TourStep> {
     private final Messages messages;
     private final Predicate<Player> isBedrock;
     private final Supplier<Component> guide;
+    private final String stopKey;
     private final Tours<S> tours;
     private final TourMemory<S> memory;
 
-    /** @param guide his name */
+    /**
+     * @param guide his name
+     * @param stopKey key of a message: the button that ends the tour
+     */
     public TourQuestions(
             Menus menus,
             Messages messages,
             Predicate<Player> isBedrock,
             Supplier<Component> guide,
+            String stopKey,
             Tours<S> tours,
             TourMemory<S> memory) {
         this.menus = menus;
         this.messages = messages;
         this.isBedrock = isBedrock;
         this.guide = guide;
+        this.stopKey = stopKey;
         this.tours = tours;
         this.memory = memory;
     }
@@ -133,8 +139,7 @@ public final class TourQuestions<S extends TourStep> {
                         .button(goOn())
                         .button(MenuEntry.of(
                                 this.messages.text("town.guide.menu.skip"), Material.ARROW, this::askToSkip))
-                        .button(MenuEntry.of(
-                                this.messages.text("town.guide.menu.stop"), Material.BARRIER, this::askToStop))
+                        .button(MenuEntry.of(this.messages.text(this.stopKey), Material.BARRIER, this::askToStop))
                         .oneColumn()
                         .build());
     }

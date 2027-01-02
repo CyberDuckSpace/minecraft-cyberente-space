@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * The second figure of an NPC, with the skin of the resource pack. It stands in the first one, which wears a skin of the
  * game, and looks the same way; every player sees only one of them. Runs on the timer of the first figure.
  */
-final class PackFigure implements Consumer<TaskHandle> {
+public final class PackFigure implements Consumer<TaskHandle> {
 
     /** What the figure is besides its skin. */
     interface Role {
@@ -137,7 +137,7 @@ final class PackFigure implements Consumer<TaskHandle> {
     }
 
     /** Nobody can push, hurt or save it. */
-    static void prepare(Mannequin npc) {
+    public static void prepare(Mannequin npc) {
         npc.setPersistent(false);
         npc.setInvulnerable(true);
         npc.setImmovable(true);

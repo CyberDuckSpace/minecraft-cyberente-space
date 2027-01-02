@@ -116,6 +116,7 @@ public final class TutorialModule {
                 messages,
                 services.isBedrock(),
                 () -> Leader.ORION.name(messages),
+                "tutorial.cancel",
                 this.tutorials,
                 this.tutorials.memory());
         services.plugin()
@@ -132,12 +133,17 @@ public final class TutorialModule {
                         enabled,
                         Material.BOOK,
                         this::clickButton));
-        this.command = new SwitchedCommand(new TutorialCommand(messages, this::open), enabled);
+        this.command = new SwitchedCommand(new TutorialCommand(messages, this::open, this::cancel), enabled);
     }
 
     /** {@code /tutorial}. */
     public Command command() {
         return this.command;
+    }
+
+    private void cancel(Player player) {
+        if (this.tutorials.isGuiding(player)) this.tutorials.stop(player);
+        else this.services.messages().send(player, "tutorial.none-running");
     }
 
     private void clickButton(Player player) {

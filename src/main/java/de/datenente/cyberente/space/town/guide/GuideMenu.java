@@ -69,7 +69,13 @@ final class GuideMenu {
         this.speech = speech;
         this.tours = tours;
         this.questions = new TourQuestions<>(
-                menus, messages, viewers.bedrock(), () -> speech.name(Townsfolk.FRIDOLIN), tours, tours.memory());
+                menus,
+                messages,
+                viewers.bedrock(),
+                () -> speech.name(Townsfolk.FRIDOLIN),
+                "town.guide.menu.stop",
+                tours,
+                tours.memory());
         tours.onClick(this.questions::clicked, this.questions::hit);
         this.ponds = ponds;
     }
