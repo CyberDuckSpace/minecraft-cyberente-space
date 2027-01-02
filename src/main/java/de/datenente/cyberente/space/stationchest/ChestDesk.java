@@ -27,6 +27,8 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.GearSweep;
 import de.datenente.cyberente.space.stationchest.ChestOrder.Kind;
+import de.datenente.cyberente.space.stationchest.ChestResult.Answer;
+import de.datenente.cyberente.space.stationchest.ClickQueue.Click;
 import de.datenente.cyberente.space.storage.ChestClicks;
 import de.datenente.cyberente.space.storage.ChestSound;
 import de.datenente.cyberente.space.storage.StoredItems;
@@ -193,37 +195,71 @@ final class ChestDesk implements ChestTrades.Traders {
 
     // region Clicks
     /**
-     * Takes a stack out or puts one in. On the player's thread.
+     * Takes a stack out or puts one in, after the clicks before. On the player's thread.
      *
      * @param isOwn whether the slot is one of the inventory of the player
      * @param isPart only half of a stack in the chest, or one of the own items
      */
     void click(Player player, ChestWindow window, int slot, boolean isOwn, boolean isPart) {
-        if (this.open.get(player.getUniqueId()) != window || !canReach(player, window.place())) return;
+        if (!isAt(player, window)) return;
         PlayerTrader trader = trader(player);
-        // One after the other
-        if (this.trades.goOn(trader)) return;
-        if (!this.database.isAvailable()) {
-            this.messages.send(player, "common.database-unavailable");
-            return;
-        }
-        if (isOwn) put(player, trader, window.page(), slot, isPart);
-        else take(player, trader, window, slot, isPart);
+        boolean isBusy = trader.order() != null;
+        ItemStack item = item(player, window, slot, isOwn);
+        if (item != null) window.clicks().add(new Click(slot, isOwn, isPart, item.clone()));
+        if (!isBusy) work(player, trader, window);
+        // An order from before that is stuck
+        else if (!window.isExpecting()) this.trades.goOn(trader);
     }
 
-    private void put(Player player, PlayerTrader trader, PageKey page, int slot, boolean isOne) {
-        ItemStack stack = StoredItems.orNull(player.getInventory().getItem(slot));
-        if (stack == null) return;
+    private boolean isAt(Player player, ChestWindow window) {
+        return this.open.get(player.getUniqueId()) == window && canReach(player, window.place());
+    }
+
+    private static @Nullable ItemStack item(Player player, ChestWindow window, int slot, boolean isOwn) {
+        return isOwn ? StoredItems.orNull(player.getInventory().getItem(slot)) : window.item(slot);
+    }
+
+    /** The clicks that wait, until one of them has become an order. */
+    private void work(Player player, PlayerTrader trader, ChestWindow window) {
+        while (trader.order() == null && isAt(player, window)) {
+            Click click = window.clicks().next();
+            if (click == null) return;
+            if (!this.database.isAvailable()) {
+                window.clicks().clear();
+                this.messages.send(player, "common.database-unavailable");
+                return;
+            }
+            ItemStack item = item(player, window, click.slot(), click.isOwn());
+            int amount = click.amount(item);
+            if (item == null || amount == 0) continue;
+            if (click.isOwn()) put(player, trader, window, click.slot(), item, amount);
+            else take(player, trader, window, click.slot(), item, amount);
+        }
+    }
+
+    @Override
+    public void tried(Trader trader, ChestOrder order, @Nullable ChestResult result) {
+        ChestWindow window = this.open.get(trader.id());
+        Player player = Bukkit.getPlayer(trader.id());
+        if (window == null || player == null) return;
+        ChestView now = result == null ? null : result.view();
+        if (now != null && window.page().equals(order.page())) update(player, window, now);
+        window.answered(order);
+        boolean goesOn = result != null && (result.answer() == Answer.DONE || result.answer() == Answer.CHANGED);
+        if (goesOn) work(player, trader(player), window);
+        else window.clicks().clear();
+    }
+
+    private void put(Player player, PlayerTrader trader, ChestWindow window, int slot, ItemStack stack, int amount) {
         Optional<String> problem = problem(stack);
         if (problem.isPresent()) {
             this.messages.send(player, problem.get());
             return;
         }
-        int amount = isOne ? 1 : stack.getAmount();
         ItemStack item = stack.asQuantity(amount);
         int left = stack.getAmount() - amount;
         player.getInventory().setItem(slot, left == 0 ? null : stack.asQuantity(left));
-        this.trades.trade(trader, new ChestOrder(UUID.randomUUID(), trader.group(), page, Kind.PUT, 0, item));
+        trade(trader, window, Kind.PUT, 0, item);
     }
 
     /** Why others must not have it. */
@@ -233,18 +269,21 @@ final class ChestDesk implements ChestTrades.Traders {
         return isLarge ? Optional.of("station-chest.too-big") : Optional.empty();
     }
 
-    private void take(Player player, PlayerTrader trader, ChestWindow window, int slot, boolean isHalf) {
-        @Nullable ItemStack item = window.item(slot);
-        if (item == null) return;
-        int wanted = isHalf ? (item.getAmount() + 1) / 2 : item.getAmount();
+    private void take(Player player, PlayerTrader trader, ChestWindow window, int slot, ItemStack item, int wanted) {
         int amount = Math.min(wanted, Room.in(player.getInventory().getStorageContents(), item));
         if (amount == 0) {
             this.messages.send(player, "station-chest.no-room");
             return;
         }
-        ItemStack part = item.asQuantity(amount);
-        this.trades.trade(
-                trader, new ChestOrder(UUID.randomUUID(), trader.group(), window.page(), Kind.TAKE, slot, part));
+        trade(trader, window, Kind.TAKE, slot, item.asQuantity(amount));
+    }
+
+    private void trade(PlayerTrader trader, ChestWindow window, Kind kind, int slot, ItemStack item) {
+        ChestOrder order = new ChestOrder(UUID.randomUUID(), trader.group(), window.page(), kind, slot, item);
+        this.trades.trade(trader, order);
+        // The answer comes in a later tick at the earliest. If the order could not be saved, the next click goes on
+        // with it
+        window.expect(order);
     }
     // endregion
 }

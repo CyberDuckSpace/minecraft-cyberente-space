@@ -158,6 +158,8 @@ Mit `stationChest` gehört die Redstone-Truhe im Lagerraum neuer Stationen und N
 
 - **Benutzen:** Ein Klick auf ein Item legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick die Hälfte oder eines. Mehrere sehen gleichzeitig hinein, Änderungen von anderen Servern erscheinen nach etwa
   einer Sekunde. Geliehenes für Missionen und sehr große Items kommen nicht hinein.
+- **Schnelle Klicks:** Das Fenster zeigt das erwartete Ergebnis sofort (`ShownPage`), ein genommenes Item kommt aber erst nach der Antwort der Datenbank ins Inventar. Weitere Klicks warten und laufen
+  der Reihe nach, höchstens 10 (`ClickQueue`). Bis dahin liegen ihre Items, wo sie waren. Schließen, Blättern, Tod, eine volle Seite oder eine Störung der Datenbank verwirft die wartenden.
 - **Menü:** Der erste Klick auf die Truhe zeigt eine Erklärung, die Seiten und den Verlauf: wer hat wann was hineingelegt oder genommen, mit Suche.
 - **Platz:** 324 Plätze (6 Seiten zu 54), kostenlos und fest. Dazukaufen kann man nichts (User, 2026-12-29).
 - **Sicherheit:** Jeder Klick ist ein Auftrag mit eigener Nummer. Er steht mit dem Inventar in der Spielerdatei, bevor die Datenbank ihn ausführt, und die führt jede Nummer nur einmal aus.

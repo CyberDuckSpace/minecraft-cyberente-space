@@ -56,6 +56,13 @@ final class ChestTrades {
 
         /** On the player's thread, if he is here; later at the earliest after so many ticks. */
         void visit(UUID player, long ticks, Consumer<Trader> work);
+
+        /**
+         * The last thing after a try. On the player's thread, so the next order can begin in here.
+         *
+         * @param result null if nobody knows whether it has happened: then the order is still open
+         */
+        void tried(Trader trader, ChestOrder order, @Nullable ChestResult result);
     }
 
     private final ChestBook book;
@@ -127,6 +134,7 @@ final class ChestTrades {
         if (result == null) {
             if (isNew) trader.tell("station-chest.kept");
             this.traders.visit(trader.id(), TRY_AGAIN_TICKS, this::goOn);
+            this.traders.tried(trader, order, null);
             return;
         }
         trader.setOrder(null);
@@ -135,6 +143,7 @@ final class ChestTrades {
         // Now, or a crash would bring the order back after the items are already somewhere else
         trader.save();
         tell(trader, result.answer(), waiting);
+        this.traders.tried(trader, order, result);
     }
 
     private static void tell(Trader trader, Answer answer, int waiting) {

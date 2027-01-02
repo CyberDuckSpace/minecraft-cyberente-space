@@ -283,6 +283,13 @@ final class TownMissionChecks {
         Thread.sleep(2000);
         double surface = place(this.layout.spot("swim_1").orElseThrow().feet()).getY() + 0.5;
         isTrue(this.server.at(jetty, () -> boat.getLocation().getY()) > surface, "it sinks");
+        Location berth = this.server.at(jetty, boat::getLocation);
+        Location first = middle(this.layout.spots(TownLayout.Kind.BUOY), 1);
+        float away = first.subtract(berth)
+                .toVector()
+                .setY(0)
+                .angle(berth.getDirection().setY(0));
+        isTrue(away < 0.1, "it does not look at the first gate but " + berth.getYaw());
         this.server.at(jetty, () -> {
             isTrue(!boat.isPersistent(), "it is saved");
             isTrue(boat.addPassenger(guest.player()), "it is locked");
@@ -290,9 +297,7 @@ final class TownMissionChecks {
         });
         List<TownLayout.Spot> buoys = this.layout.spots(TownLayout.Kind.BUOY);
         for (int i = 1; i < buoys.size(); i += 2) {
-            Location gate =
-                    place(buoys.get(i - 1).feet()).add(place(buoys.get(i).feet()));
-            gate = new Location(this.earth, gate.getX() / 2, gate.getY() / 2 + 1, gate.getZ() / 2);
+            Location gate = middle(buoys, i);
             // The way there leads past the other gates
             for (int side : new int[] {-1, 1}) drive(guest, boat, gate.clone().add(side * (i < 6 ? 1.5 : -1.5), 0, 0));
         }
@@ -301,6 +306,13 @@ final class TownMissionChecks {
         isTrue(guest.act(() -> guest.player().getVehicle()) == null, "still in it");
         eventually(() -> guest.act(guest::chat).contains("neue Bestzeit"), "no best time");
         BaseChecks.patiently(() -> board(jetty).contains("TownGuest"), "it is not on the board");
+    }
+
+    /** Of the gate between a buoy and the one before. */
+    private Location middle(List<TownLayout.Spot> buoys, int second) {
+        Location sum =
+                place(buoys.get(second - 1).feet()).add(place(buoys.get(second).feet()));
+        return new Location(this.earth, sum.getX() / 2, sum.getY() / 2 + 1, sum.getZ() / 2);
     }
 
     private String board(Location jetty) throws Exception {

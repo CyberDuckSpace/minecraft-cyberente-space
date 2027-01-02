@@ -91,8 +91,9 @@ final class RaceWork implements FieldWork, Listener {
     private void appear(UUID owner, RaceTask.Start start) {
         Location water = start.water();
         if (!water.isChunkLoaded() || this.boats.containsKey(owner)) return;
-        Boat boat = water.getWorld()
-                .spawn(water.clone().add(0, SURFACE, 0), OakBoat.class, made -> made.setPersistent(false));
+        Location berth = water.clone().add(0, SURFACE, 0);
+        berth.setYaw(start.course().yawFrom(start.point(water)));
+        Boat boat = water.getWorld().spawn(berth, OakBoat.class, made -> made.setPersistent(false));
         RaceBoat raced = new RaceBoat(this.messages, this.missions, this.times, owner, boat, start);
         this.boats.put(owner, raced);
         Player player = Bukkit.getPlayer(owner);
