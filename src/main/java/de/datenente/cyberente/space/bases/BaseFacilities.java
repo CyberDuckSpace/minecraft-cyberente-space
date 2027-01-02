@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.bases;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
@@ -54,13 +55,21 @@ final class BaseFacilities {
     private final StationZone zone;
     private final BaseDirectory directory;
     private final BaseOffers offers;
+    private final PlacedThings things;
 
-    BaseFacilities(Messages messages, Features features, StationZone zone, BaseDirectory directory, BaseOffers offers) {
+    BaseFacilities(
+            Messages messages,
+            Features features,
+            StationZone zone,
+            BaseDirectory directory,
+            BaseOffers offers,
+            PlacedThings things) {
         this.messages = messages;
         this.features = features;
         this.zone = zone;
         this.directory = directory;
         this.offers = offers;
+        this.things = things;
     }
 
     /** What somebody can use there, each in a word or two. */
@@ -69,18 +78,30 @@ final class BaseFacilities {
         boolean isTown = base.kind() == OfficialBase.Kind.TOWN;
         if (shop(base).isPresent()) all.add(this.messages.text(isTown ? "base.has.market" : "base.has.shop"));
         Set<Material> built = built(base);
-        if (this.features.isOn(Feature.STORAGE) && built.contains(Material.CHEST)) {
+        boolean isOwn = base.kind() == OfficialBase.Kind.OWN;
+        if (this.features.isOn(Feature.STORAGE) && (isOwn || built.contains(Material.CHEST))) {
             all.add(this.messages.text("base.has.storage"));
         }
-        if (this.features.isOn(Feature.STATION_CHEST) && built.contains(Material.TRAPPED_CHEST)) {
+        if (this.features.isOn(Feature.STATION_CHEST)
+                && (built.contains(Material.TRAPPED_CHEST) || hasPlaced(base, PlacedThings.Kind.STATION_CHEST))) {
             all.add(this.messages.text("base.has.chest"));
         }
         if (built.stream().anyMatch(type -> type.name().endsWith(BED))) all.add(this.messages.text("base.has.beds"));
         addAirfield(all, airfield(base));
-        if (Planet.of(base.place().getWorld()).filter(Planet::isAirless).isPresent()) {
+        boolean isAirless =
+                Planet.of(base.place().getWorld()).filter(Planet::isAirless).isPresent();
+        if (isAirless && (!isOwn || hasPlaced(base, PlacedThings.Kind.AIR_GENERATOR))) {
             all.add(this.messages.text("base.has.air"));
         }
         return List.copyOf(all);
+    }
+
+    /** Whether an admin has added it. */
+    private boolean hasPlaced(OfficialBase base, PlacedThings.Kind kind) {
+        Optional<StationZone.Station> station = this.zone.stationAt(base.place().getBlock());
+        return station.isPresent()
+                && this.things.in(base.place().getWorld(), kind).stream()
+                        .anyMatch(block -> this.zone.stationAt(block).equals(station));
     }
 
     private Airfield airfield(OfficialBase base) {

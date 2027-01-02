@@ -47,7 +47,7 @@ class TourGuideTest {
         assertEquals(all, ids(TourGuide.from(null, STOPS)));
         for (TourStop stop : TourStop.values()) {
             List<String> rest = ids(TourGuide.from(stop, STOPS));
-            assertEquals(stop.spot(), rest.getFirst());
+            assertEquals(stop.id(), rest.getFirst());
             assertEquals(all.subList(all.size() - rest.size(), all.size()), rest);
         }
     }
@@ -62,7 +62,7 @@ class TourGuideTest {
     @Test
     void theStopsAreThoseOfTheTown() {
         assertEquals(
-                ids(STOPS), Arrays.stream(TourStop.values()).map(TourStop::spot).toList());
+                ids(STOPS), Arrays.stream(TourStop.values()).map(TourStop::id).toList());
         assertTrue(TourStop.at("").isEmpty());
     }
 }

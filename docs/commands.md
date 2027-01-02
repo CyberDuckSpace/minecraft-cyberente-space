@@ -49,13 +49,19 @@
 | `/auction own` | – | Deine Angebote, dort nimmst du sie zurück | `cyberente.auction` | alle |
 | `/auction orders` | – | Abholaufträge: ansehen, annehmen, abgeben, dazu deine Verladekisten oder Frachtboxen | `cyberente.auction` | alle |
 | `/npc create auction\|flags\|bases` | – | Stellt einen Auktionator (wie `/auction`), Iris mit dem Flaggen-Shop oder jemanden auf, der die Liste von `/bases` zeigt | `cyberente.npc` | OP |
-| `/build` | – | Schaltet für dich das Bauen in geschützten Zonen an und aus (Space Station, Stationen, Landeplätze, Gang); endet, wenn du den Server verlässt | `cyberente.build` | OP |
+| `/build` | – | [Admin-Modus](features/stations.md#admin-modus) an und aus: bauen in geschützten Zonen, Admin-Items statt der eigenen Sachen. Er endet auch beim Verlassen, beim Tod und beim Weltwechsel | `cyberente.build` | OP |
 | `/return` | – | Aus der Space Station an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
+| `/tutorial` | – | Startet das [Tutorial](features/worlds.md#tutorial) der Space Station, macht am letzten Halt weiter oder zeigt alle zur Auswahl | `cyberente.tutorial` | alle |
 | `/bases` | `/base` | Space Station, Stationen, Quakenburg und entdeckte Nebenbasen mit Koordinaten, von den anderen Nebenbasen nur die Anzahl; ein Klick öffnet das [Menü der Basis](features/stations.md#menü-einer-basis). Mit `bases`, `spaceStation` oder `duckTown`, jeder Schalter zeigt seine eigenen | `cyberente.bases` | alle |
 | `/bases <base>` | `/base <base>` | Menü der Basis, z. B. `space_station`, `moon_station`, `aurora` oder `quakenburg`: was sie ist, Kompass, Warp und was es dort gibt. Die Konsole liest es als Text | `cyberente.bases` | alle |
 | `/bases <base> compass` | `/base <base> compass` | Macht die Basis ohne Menü zu deinem [Ziel](features/stations.md#ziel-und-kompass) | `cyberente.bases` | alle |
 | `/bases admin chest assign <base>` | `/base admin chest` | Die Kiste oder Endertruhe im Blick wird zur [Lagerkiste](features/stations.md#lager) dieser Basis. Sie muss leer sein | `cyberente.bases.admin` | OP |
 | `/bases admin chest release` | `/base admin chest` | Macht sie wieder zur normalen Kiste | `cyberente.bases.admin` | OP |
+| `/bases admin create <name>` | `/base admin create` | [Eigene Basis](features/stations.md#eigene-basen) im gewählten Bereich | `cyberente.bases.admin` | OP |
+| `/bases admin rename <base> <name>` | `/base admin rename` | Anderer Name, die Kennung bleibt | `cyberente.bases.admin` | OP |
+| `/bases admin area <base>` | `/base admin area` | Nimmt den neu gewählten Bereich | `cyberente.bases.admin` | OP |
+| `/bases admin warp <base> [off]` | `/base admin warp` | Warp an deine Stelle, oder keiner | `cyberente.bases.admin` | OP |
+| `/bases admin delete <base> [confirm]` | `/base admin delete` | Löscht die Basis, nicht ihre Blöcke | `cyberente.bases.admin` | OP |
 | `/bases quakenburg tour` | `/base quakenburg tour` | Startet Fridolins Führung, nur in der Stadt. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
 | `/bases quakenburg guide on\|off` | `/base quakenburg guide` | Ob Fridolin dich grüßt, wenn du in die Stadt kommst. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
 | `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |

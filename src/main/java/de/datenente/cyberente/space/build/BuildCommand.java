@@ -33,18 +33,18 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /build}: switches {@link BuildMode} on and off. */
+/** {@code /build}: switches {@link BuildMode} on and off, see {@link BuildThings}. */
 public final class BuildCommand extends Command implements TreeCommand {
 
-    private final BuildMode mode;
+    private final BuildThings things;
     private final Messages messages;
 
-    public BuildCommand(BuildMode mode, Messages messages) {
+    public BuildCommand(BuildThings things, Messages messages) {
         super("build");
         this.setDescription(messages.raw("command.build.description"));
         this.setUsage(messages.raw("command.build.usage"));
         this.setPermission(BuildMode.PERMISSION);
-        this.mode = mode;
+        this.things = things;
         this.messages = messages;
     }
 
@@ -56,7 +56,7 @@ public final class BuildCommand extends Command implements TreeCommand {
             this.messages.send(sender, "common.player-only");
             return true;
         }
-        this.messages.send(player, this.mode.toggle(player) ? "build.on" : "build.off");
+        this.things.toggle(player);
         return true;
     }
 

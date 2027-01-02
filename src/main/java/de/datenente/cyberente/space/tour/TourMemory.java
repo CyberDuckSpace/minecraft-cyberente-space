@@ -21,41 +21,56 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.town.guide;
+package de.datenente.cyberente.space.tour;
 
 import de.datenente.cyberente.space.SpaceKeys;
+import java.util.List;
 import java.util.Optional;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 
-/** Where the tour of a player goes on next time, saved with him. On his thread. */
-final class TourMemory {
-
-    private static final NamespacedKey NEXT = SpaceKeys.of("town_tour");
+/**
+ * Where a tour goes on for a player next time, saved on him. On his thread.
+ *
+ * @param <S> its stops
+ */
+public final class TourMemory<S extends TourStep> {
 
     /** Of who has seen everything. */
     private static final String DONE = "";
 
-    private TourMemory() {}
+    private final NamespacedKey next;
+    private final List<S> stops;
 
-    /** Whether he has been on a tour before. */
-    static boolean knowsTour(Player player) {
-        return player.getPersistentDataContainer().has(NEXT, PersistentDataType.STRING);
+    /** @param name of the mark on the player: each tour has its own */
+    public TourMemory(String name, List<S> stops) {
+        this.next = SpaceKeys.of(name);
+        this.stops = List.copyOf(stops);
+    }
+
+    /** All stops of the tour, in their order. */
+    public List<S> stops() {
+        return this.stops;
+    }
+
+    /** Whether he has been on this tour before. */
+    public boolean knowsTour(Player player) {
+        return player.getPersistentDataContainer().has(this.next, PersistentDataType.STRING);
     }
 
     /** The stop he has not seen yet; empty without a tour that was broken off. */
-    static Optional<TourStop> next(Player player) {
-        return Optional.ofNullable(player.getPersistentDataContainer().get(NEXT, PersistentDataType.STRING))
-                .flatMap(TourStop::at);
+    public Optional<S> next(Player player) {
+        String id = player.getPersistentDataContainer().get(this.next, PersistentDataType.STRING);
+        return this.stops.stream().filter(stop -> stop.id().equals(id)).findFirst();
     }
 
-    /** @param spot of the stop he is on the way to */
-    static void setNext(Player player, String spot) {
-        player.getPersistentDataContainer().set(NEXT, PersistentDataType.STRING, spot);
+    /** @param id of the stop he is on the way to */
+    public void setNext(Player player, String id) {
+        player.getPersistentDataContainer().set(this.next, PersistentDataType.STRING, id);
     }
 
-    static void finish(Player player) {
+    public void finish(Player player) {
         setNext(player, DONE);
     }
 }

@@ -323,6 +323,7 @@
   "base.about.mars": "<gray>Eine Kuppel im roten Sand, der Landeplatz ist gleich daneben. Von hier aus suchst du Marserz, das gibt es nur auf dem Mars.</gray>",
   "base.about.moon": "<gray>Eine Raumstation mit Kuppel, Gewächshaus, Labor und Garage. Von hier aus suchst du Mondkristalle, die gibt es nur auf dem Mond.</gray>",
   "base.about.nether": "<gray>Ein Schloss auf Pfeilern. Das Portal der Erdstation bringt dich her, das im Schloss wieder zurück. Eine Tür nach draußen gibt es nicht.</gray>",
+  "base.about.own": "<gray>Eine Basis, die Admins gebaut haben. Im Umkreis ist alles geschützt, und dein Lager ist auch hier.</gray>",
   "base.about.quakenburg": "<gray>Die Stadt der Enten: bunte Häuser rund um einen Teich, mit Markt und Hafen. Sprich die Enten an oder fahr mit der Teichbahn über das Wasser.</gray>",
   "base.about.side-mars": "<gray>Ein Außenposten im roten Sand, weit weg von der Marsstation. Gut, um unterwegs durchzuatmen: Werkbank und Ofen stehen bereit.</gray>",
   "base.about.side-moon": "<gray>Ein Außenposten, weit weg von der Mondstation. Gut für eine Pause auf langen Wegen: Werkbank und Ofen stehen bereit.</gray>",
@@ -358,6 +359,32 @@
   "base.orbit": "Über der Erde",
   "base.npc.name": "<aqua>Basen</aqua>",
   "base.npc.description": "<gray>Alle Basen im Überblick</gray>",
+  "base.own.area": "<green>Bereich gewählt:</green> <yellow>{0} mal {1}</yellow> <gray>Blöcke, {2} hoch. Stell dich hinein:</gray> <yellow>/bases admin create \\<Name></yellow>",
+  "base.own.bad-name": "<red>Der Name geht nicht.</red> <gray>Nimm 2 bis 24 Buchstaben, Zahlen oder Leerzeichen.</gray>",
+  "base.own.corner-one": "<green>Erste Ecke gewählt.</green> <gray>Rechtsklick wählt die zweite.</gray>",
+  "base.own.corner-two": "<green>Zweite Ecke gewählt.</green> <gray>Linksklick wählt die erste.</gray>",
+  "base.own.created": "<green>Die Basis</green> <yellow>{0}</yellow> <green>ist da und geschützt.</green> <gray>Stell als Nächstes eine Lagerkiste auf. Einen Warp bekommt sie mit</gray> <yellow>/bases admin warp {1}</yellow><gray>.</gray>",
+  "base.own.delete-question": "<red>Die Basis</red> <yellow>{0}</yellow> <red>wirklich löschen?</red> <gray>Blöcke und Lager bleiben, der Schutz endet. Bestätige mit</gray> <yellow>/bases admin delete {1} confirm</yellow>",
+  "base.own.deleted": "<green>Die Basis</green> <yellow>{0}</yellow> <green>ist gelöscht.</green> <gray>Ihre Blöcke stehen noch, Lagerkisten öffnen weiter das alte Lager.</gray>",
+  "base.own.moved": "<green>Der geschützte Bereich von</green> <yellow>{0}</yellow> <green>ist geändert.</green>",
+  "base.own.no-area": "<red>Wähle zuerst zwei Ecken.</red> <gray>Das Werkzeug dafür gibt es mit</gray> <yellow>/build</yellow><gray>.</gray>",
+  "base.own.no-floor": "<red>Stell dich auf festen Boden.</red> <gray>Dort kommen Besucher an.</gray>",
+  "base.own.no-planet": "<red>In dieser Welt gibt es keine Basen.</red>",
+  "base.own.outside": "<red>Stell dich in den Bereich der Basis.</red> <gray>Dort kommen Besucher an.</gray>",
+  "base.own.overlaps": "<red>Hier ist schon eine Station oder Basis.</red> <gray>Die Bereiche dürfen sich nicht berühren.</gray>",
+  "base.own.renamed": "<green>Die Basis heißt jetzt</green> <yellow>{0}</yellow><green>.</green>",
+  "base.own.taken": "<red>So heißt schon etwas.</red> <gray>Nimm einen anderen Namen.</gray>",
+  "base.own.too-large": "<red>Der Bereich ist zu groß.</red> <gray>Höchstens 200 mal 200 Blöcke.</gray>",
+  "base.own.too-small": "<red>Der Bereich ist zu klein.</red> <gray>Mindestens 5 mal 5 Blöcke.</gray>",
+  "base.own.usage": [
+    "<yellow>/bases admin create \\<Name></yellow> <gray>neue Basis im gewählten Bereich</gray>",
+    "<yellow>/bases admin rename \\<Basis> \\<Name></yellow> <gray>neuer Name</gray>",
+    "<yellow>/bases admin area \\<Basis></yellow> <gray>anderer Bereich</gray>",
+    "<yellow>/bases admin warp \\<Basis> [off]</yellow> <gray>Warp hierher, oder keiner</gray>",
+    "<yellow>/bases admin delete \\<Basis></yellow> <gray>löschen</gray>"
+  ],
+  "base.own.warp-off": "<green>Zur Basis</green> <yellow>{0}</yellow> <green>führt kein Warp mehr.</green>",
+  "base.own.warp-on": "<green>Zur Basis</green> <yellow>{0}</yellow> <green>geht es jetzt mit</green> <yellow>/warp {1}</yellow><green>. Besucher kommen hier an.</green>",
   "base.side": "Nebenbasis {0}",
   "base.found": "<green>Du hast die Nebenbasis</green> <aqua>{0}</aqua> <green>entdeckt.</green>",
   "base.found-warp": "<gray>Ab jetzt führt</gray> <yellow>/warp {0}</yellow> <gray>für alle hierher.</gray>",
@@ -365,9 +392,54 @@
   "base.way-by-ship": "<gray>Im Raumschiff:</gray> <yellow>{0}</yellow><gray>. Dort zeigt dir der Kompass den Weg.</gray>",
   "base.way-by-portal": "<gray>Dorthin geht es durch das Portal auf der Erde.</gray>",
   "base.way-warp": "<gray>Oder direkt:</gray> {0}",
-  "build.off": "<gray>Bauen in geschützten Zonen ist wieder aus.</gray>",
-  "build.on": "<green>Du kannst jetzt in geschützten Zonen bauen.</green> <gray>Noch einmal <yellow>/build</yellow> schaltet es aus.</gray>",
+  "build.closed": "<red>Kisten und Werkbänke gehen erst wieder auf, wenn du</red> <yellow>/build</yellow> <red>ausschaltest.</red>",
+  "build.ended": "<green>Du hast deine eigenen Sachen wieder.</green>",
+  "build.item.air-generator": "<aqua>Lufterzeuger</aqua>",
+  "build.item.air-generator.info": [
+    "<gray>Gibt einem dichten Raum Luft.</gray>"
+  ],
+  "build.item.base-area": "<yellow>Basis-Bereich</yellow>",
+  "build.item.base-area.info": [
+    "<gray>Linksklick: erste Ecke. Rechtsklick: zweite Ecke.</gray>",
+    "<gray>Dann: /bases admin create</gray>"
+  ],
+  "build.item.charging-pad": "<aqua>Ladepad</aqua>",
+  "build.item.charging-pad.info": [
+    "<gray>Lädt auf, was darauf steht.</gray>"
+  ],
+  "build.item.landing-pad": "<yellow>Landeplatz</yellow>",
+  "build.item.landing-pad.info": [
+    "<gray>Rechtsklick auf den Boden: dort ist die Mitte.</gray>",
+    "<gray>Mittleren Block abbauen: kein Landeplatz mehr.</gray>"
+  ],
+  "build.item.mission-leader": "<green>Missionsleiter</green>",
+  "build.item.mission-leader.info": [
+    "<gray>Rechtsklick auf den Boden stellt ihn hin.</gray>",
+    "<gray>Entfernen: /npc remove</gray>"
+  ],
+  "build.item.station-chest": "<gold>Stationskiste</gold>",
+  "build.item.station-chest.info": [
+    "<gray>Hinstellen: eine Kiste für alle Spieler.</gray>"
+  ],
+  "build.item.storage-chest": "<gold>Lagerkiste</gold>",
+  "build.item.storage-chest.info": [
+    "<gray>Hinstellen: öffnet das Lager dieser Basis.</gray>",
+    "<gray>Klick auf eine Kiste: Lager an oder aus.</gray>"
+  ],
+  "build.item.trader": "<green>Händlerin</green>",
+  "build.item.trader.info": [
+    "<gray>Rechtsklick auf den Boden stellt sie hin.</gray>",
+    "<gray>Entfernen: /npc remove</gray>"
+  ],
+  "build.no-base": "<red>Das geht nur in einer Basis.</red> <gray>Eine neue legst du mit</gray> <yellow>/bases admin create</yellow> <gray>an.</gray>",
+  "build.no-trade": "<red>Schalte dafür zuerst</red> <yellow>/build</yellow> <red>aus.</red>",
+  "build.not-now": "<red>Das geht gerade nicht.</red> <gray>Warte kurz und versuch es noch einmal.</gray>",
+  "build.npc.no-room": "<red>Hier ist kein Platz.</red> <gray>Klick oben auf einen freien Boden.</gray>",
+  "build.npc.placed": "<green>Hier steht jetzt</green> {0}<green>.</green>",
+  "build.pad.no-room": "<red>Hier ist zu wenig Platz.</red> <gray>Rundherum braucht es 6 Blöcke freien Boden.</gray>",
+  "build.pad.placed": "<green>Hier können jetzt Schiffe landen.</green>",
   "build.protected": "<red>Hier ist alles geschützt.</red>",
+  "build.started": "<green>Du baust jetzt auch in geschützten Zonen.</green> <gray>Deine Sachen sind sicher verwahrt. Noch einmal <yellow>/build</yellow> bringt sie zurück.</gray>",
   "build.unripe": "<yellow>Das ist noch nicht reif.</yellow>",
   "build.protected-admin": "<red>Hier ist alles geschützt.</red> <yellow>/build</yellow> <gray>schaltet das Bauen frei.</gray>",
   "chicken.busy": "<red>Hier wird gerade schon ein Huhn beschworen.</red>",
@@ -418,6 +490,8 @@
   "command.game-recipes.usage-admin": "/game recipes admin reshuffle <welt> [seed] | disable <welt>",
   "command.return.about": "Von der Space Station an deine letzte Position zurück",
   "command.return.usage": "/return",
+  "command.tutorial.about": "Orion und die anderen Leiter zeigen dir die Space Station",
+  "command.tutorial.usage": "/tutorial",
   "command.shop.description": "Raumschiffe, Ausrüstung und Sachen für Missionen kaufen",
   "command.shop.usage-admin": "/shop admin reset|npc",
   "command.shop.usage-base": "/shop [base <basis>]",
@@ -643,6 +717,7 @@
   "feature.lasers": "Abwehr-Laser",
   "feature.space-station": "Space Station (Welt mit Schutz)",
   "feature.space-station-home": "Space Station als Heimat: Beitritt, Tod, /spawn",
+  "feature.tutorial": "Tutorial für neue Spieler in der Space Station (/tutorial)",
   "feature.lucky-block": "Lucky Block: Spiel auf Inseln in eigener Welt (/game lucky)",
   "feature.rounds": "Runden mit Einsatz in den Minispielen (/game lucky round, /game recipes round)",
   "feature.mars": "Mars",
@@ -790,7 +865,7 @@
   "space-station.trade.auction": "<dark_aqua><bold>Auktionshaus</bold></dark_aqua>",
   "space-station.bases.title": "<dark_aqua><bold>Basen</bold></dark_aqua>",
   "space-station.training.title": "<dark_aqua><bold>Ausbildung</bold></dark_aqua>",
-  "space-station.training.soon": "<dark_blue><bold>Bald: Ausbildung</bold></dark_blue>",
+  "space-station.training.sign": "<dark_blue><bold>Ausbildung</bold></dark_blue>",
   "space-station.training.for-whom": "<dark_blue>für neue Piloten</dark_blue>",
   "space-station.rounds.soon": "<dark_blue><bold>Bald:</bold></dark_blue>",
   "space-station.rounds.title": "<dark_blue>Runden mit Einsatz</dark_blue>",
@@ -922,6 +997,7 @@
   "menu.flag.size": "Größe",
   "menu.flag.title": "Flaggen",
   "menu.shop": "Shop",
+  "menu.tutorial": "Tutorial",
   "menu.vehicle": "Fahrzeuge",
   "menu.worlds": "Welten",
   "mission.admin.already-accepted": "<yellow>{0}</yellow> <gray>hat {1} schon angenommen.</gray>",
@@ -1023,6 +1099,7 @@
   "mission.hand-in.waiting": "<gray>Deine abgegebenen Items sind sicher. Zählen sie nicht, kommen sie gleich zurück.</gray>",
   "mission.leader.ares": "Ares",
   "mission.leader.at": "{0} {1}",
+  "mission.leader.description": "<gray>Missionen</gray>",
   "mission.leader.gaia": "Gaia",
   "mission.leader.luna": "Luna",
   "mission.leader.mathilde": "Mathilde",
@@ -1953,6 +2030,76 @@
   "town.guide.stop.workshop": "Hier tüftelt Professor Zahnrad. Wenn es knallt, war es Absicht. Sagt er.",
   "town.guide.stopped": "<gray>Die Führung ist zu Ende.</gray>",
   "town.guide.waiting": "Hier bin ich! Ich warte auf dich.",
+  "tutorial.busy": "<gray>Gerade lernen hier schon viele. Versuch es gleich noch einmal mit</gray> <yellow>/tutorial</yellow><gray>.</gray>",
+  "tutorial.finished": "<green>Tutorial geschafft!</green> <gray>Mit</gray> <yellow>/tutorial</yellow> <gray>siehst du alles noch einmal.</gray>",
+  "tutorial.hint.go-on": "<gray>Du warst mitten im Tutorial.</gray> <click:run_command:'/tutorial'><yellow>/tutorial</yellow></click> <gray>geht weiter mit: {0}</gray>",
+  "tutorial.hint.new": "<gray>Neu: Orion zeigt dir die Space Station.</gray> <click:run_command:'/tutorial'><yellow>/tutorial</yellow></click> <gray>startet das Tutorial.</gray>",
+  "tutorial.how-to.bedrock": "<yellow>Tippen</yellow> <gray>auf den, der spricht: überspringen oder aufhören</gray>",
+  "tutorial.how-to.java": "<yellow>Rechtsklick</yellow> <gray>auf den, der spricht: überspringen</gray> <dark_gray>\u00B7</dark_gray> <yellow>Schlag</yellow> <gray>aufhören</gray> <dark_gray>\u00B7</dark_gray> <yellow>Schleichen</yellow> <gray>Flug beenden</gray>",
+  "tutorial.no-station": "<red>Die Space Station ist gerade nicht da.</red>",
+  "tutorial.not-now": "<red>Das Tutorial geht gerade nicht.</red> <gray>Versuch es gleich noch einmal.</gray>",
+  "tutorial.pack.coins": "<green>Fürs Tutorial:</green> <gold>{0}</gold>",
+  "tutorial.pack.food": "<green>Startpaket:</green> <gray>{0} Brote</gray>",
+  "tutorial.pack.no-room": "<gray>Der Rest kommt, sobald du Platz im Inventar hast.</gray>",
+  "tutorial.pack.suit": "<green>Startpaket:</green> <gray>ein Raumanzug und {0} Brote</gray>",
+  "tutorial.place.earth": "Die Erde",
+  "tutorial.place.farewell": "Abschluss",
+  "tutorial.place.mars": "Der Mars",
+  "tutorial.place.menu": "Das Menü",
+  "tutorial.place.moon": "Der Mond",
+  "tutorial.place.station": "Rundflug",
+  "tutorial.place.suit": "Der Raumanzug",
+  "tutorial.place.vehicle": "Fahrzeuge",
+  "tutorial.place.verdania": "Verdania und mehr",
+  "tutorial.place.welcome": "Ankunft",
+  "tutorial.says": "{0}<gray>: {1}</gray>",
+  "tutorial.skipped": "<gray>Alles klar, weiter zum nächsten Halt.</gray>",
+  "tutorial.stop.earth": [
+    "Gaia hier! Über dir hängt die Erde. Dort kannst du bauen, was du willst.",
+    "In meiner Station findest du Betten, ein Lager und mich."
+  ],
+  "tutorial.stop.farewell": [
+    "Das war deine Ausbildung. Gut gemacht, Rekrut!",
+    "Missionen bekommst du bei mir und den anderen Leitern. Viel Spaß im All!"
+  ],
+  "tutorial.stop.mars": [
+    "Und das ist der Mars: roter Sand, tiefe Krater, eigenes Erz.",
+    "In der Marsstation wartet Arbeit auf dich. Komm vorbei!"
+  ],
+  "tutorial.stop.menu": ["Fast alles erreichst du über das Menü. Probier es gleich aus."],
+  "tutorial.stop.moon": [
+    "Da sind wir wieder! Das ist mein Mond. Dort springst du höher als zu Hause.",
+    "Such nach Mondkristallen. In der Mondstation nehme ich sie dir ab."
+  ],
+  "tutorial.stop.station": [
+    "Das ist die Space Station. Hier passiert dir nichts.",
+    "In den Hallen findest du den Handel, die Basen und die Ausbildung.",
+    "An den Landeplätzen außen starten Raumschiffe zu den Planeten."
+  ],
+  "tutorial.stop.suit": [
+    "Hallo, ich bin Luna! Ohne Raumanzug gehe ich nie auf den Mond.",
+    "Er schützt dich, und du baust damit schneller ab."
+  ],
+  "tutorial.stop.vehicle": [
+    "Ares, vom Mars. Zu Fuß kommst du da nicht weit!",
+    "Autos und Boote baust du an der Werkbank oder kaufst sie im Shop."
+  ],
+  "tutorial.stop.verdania": [
+    "Ich bin Silva. Auf Verdania leuchtet nachts der ganze Dschungel.",
+    "Das sind noch nicht alle Welten. Mit /bases siehst du, wohin du reisen kannst."
+  ],
+  "tutorial.stop.welcome": [
+    "Willkommen an Bord, Rekrut! Ich bin Orion.",
+    "Ich zeige dir die Space Station. Das dauert nur ein paar Minuten."
+  ],
+  "tutorial.stopped": "<gray>Das Tutorial ist zu Ende. Mit</gray> <yellow>/tutorial</yellow> <gray>machst du später weiter.</gray>",
+  "tutorial.task.chat": "<yellow>Aufgabe:</yellow> {0}",
+  "tutorial.task.done": "Sehr gut!",
+  "tutorial.task.later": "Kein Problem, das kannst du später ausprobieren.",
+  "tutorial.task.menu": "Öffne mit <yellow>/menu</yellow> das Menü und klicke auf <yellow>Tutorial</yellow>.",
+  "tutorial.task.suit": "Öffne dein Inventar und zieh den geliehenen Raumanzug an.",
+  "tutorial.task.vehicle": "Steig in das orange Auto: klicke es an.",
+  "tutorial.waiting": "{0}<gray>: Hier bin ich! Ich warte auf dich.</gray>",
   "town.resident.anton.lines": [
     "Nachts passe ich auf. Mit geschlossenen Augen hört man besser.",
     "Alles ruhig! Bis auf das Quaken. Und das bin ich."

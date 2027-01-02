@@ -73,13 +73,15 @@ class SpaceConfigUpgradeTest {
             "free_items",
             "free_missions",
             "trash_cans",
-            "floating_text");
+            "floating_text",
+            "tutorial");
 
     private static Map<String, String> moves() {
         Map<String, String> moves = new LinkedHashMap<>();
         for (String top : List.of("missions", "recipes", "snacks", "scoreboard")) moves.put(top, top);
         moves.put("lobby", "worlds.spaceStation");
         moves.put("lobby_home", "worlds.spaceStationHome");
+        moves.put("tutorial", "worlds.tutorial");
         moves.put("moon", "worlds.moon");
         moves.put("mars", "worlds.mars");
         moves.put("earth", "worlds.earth");

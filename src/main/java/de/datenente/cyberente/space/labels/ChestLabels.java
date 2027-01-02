@@ -72,7 +72,7 @@ public final class ChestLabels implements LabelSource {
 
     @Override
     public Collection<Block> places(World world) {
-        List<Block> places = new ArrayList<>(this.bases.chestPlaces(world));
+        List<Block> places = new ArrayList<>(this.bases.stationChestPlaces(world));
         places.addAll(this.enderChests.apply(world));
         return places;
     }

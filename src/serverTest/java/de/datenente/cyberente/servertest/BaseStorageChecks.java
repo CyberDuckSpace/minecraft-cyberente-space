@@ -42,6 +42,7 @@ import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionKind;
 import de.datenente.cyberente.space.missions.MissionResult;
 import de.datenente.cyberente.space.missions.Missions;
+import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.TaskSettings;
 import de.datenente.cyberente.space.storage.SQLCompartment;
 import de.datenente.cyberente.space.storage.SQLDelivery;
@@ -57,8 +58,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
@@ -275,7 +278,12 @@ final class BaseStorageChecks {
             isTrue(base.equals(station.getWorld().getKey().asString()), "the base is " + base);
             isTrue(baseAt(outside).isEmpty(), "a base out there: " + baseAt(outside));
             String fromOutside = (String) call(field(database(), "storage"), "baseForAccepted", outside);
-            isTrue(fromOutside.equals(base), "accepted outside it goes to " + fromOutside);
+            // There are several moons in the tests, any of their stations will do
+            isTrue(
+                    Planet.of(Bukkit.getWorld(NamespacedKey.fromString(fromOutside)))
+                            .filter(Planet.MOON::equals)
+                            .isPresent(),
+                    "accepted outside it goes to " + fromOutside);
             Object accepted = await(
                     future(database(), "accept", guest.id(), mission, Leader.LUNA, constant("Tracking", "NOW"), base));
             isTrue(!(boolean) call(accepted, "isRefused"), "not accepted: " + accepted);

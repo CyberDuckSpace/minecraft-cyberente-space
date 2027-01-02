@@ -71,6 +71,17 @@ final class ZoneShape {
         addMargin();
     }
 
+    /** A box without a margin, from 0 to this corner. */
+    ZoneShape(BlockPos corner) {
+        for (int x = 0; x <= corner.x(); x++) {
+            for (int z = 0; z <= corner.z(); z++) this.columns.add(new Column(x, z));
+        }
+        this.bottom = 0;
+        this.top = corner.y();
+        this.east = corner.x();
+        this.south = corner.z();
+    }
+
     private void addMargin() {
         // What is close to the others is close to the edge
         List<Column> edge = this.columns.stream()
@@ -106,6 +117,21 @@ final class ZoneShape {
     /** In the building, next to it, above or below. */
     boolean contains(int x, int y, int z) {
         return y >= this.bottom && y <= this.top && isNear(x, z, 0) && this.columns.contains(new Column(x, z));
+    }
+
+    /** Whether one of these heights belongs to it. */
+    boolean hasHeight(int low, int high) {
+        return low <= this.top && high >= this.bottom;
+    }
+
+    /** Whether it has a column in this rectangle, both corners included. */
+    boolean hasColumn(int fromX, int fromZ, int toX, int toZ) {
+        for (int x = Math.max(fromX, this.west); x <= Math.min(toX, this.east); x++) {
+            for (int z = Math.max(fromZ, this.north); z <= Math.min(toZ, this.south); z++) {
+                if (this.columns.contains(new Column(x, z))) return true;
+            }
+        }
+        return false;
     }
 
     /** Whether a column of the zone can be this close. */

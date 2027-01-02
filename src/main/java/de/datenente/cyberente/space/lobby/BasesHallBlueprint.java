@@ -32,8 +32,8 @@ import java.util.List;
  */
 final class BasesHallBlueprint {
 
-    private static final int DIRECTION_X = -1;
-    private static final int DIRECTION_Z = -1;
+    static final int DIRECTION_X = -1;
+    static final int DIRECTION_Z = -1;
     private static final String COLOR = "blue";
 
     private static final int GLOBE_RADIUS = 2;

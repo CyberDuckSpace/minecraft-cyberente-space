@@ -25,6 +25,7 @@ package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.bases.BasesCommand;
 import de.datenente.cyberente.space.battery.Batteries;
 import de.datenente.cyberente.space.battery.BatteryConfig;
 import de.datenente.cyberente.space.battery.ChargeLook;
@@ -39,6 +40,8 @@ import de.datenente.cyberente.space.battery.gear.BatteryRound;
 import de.datenente.cyberente.space.battery.gear.DeviceGuard;
 import de.datenente.cyberente.space.battery.gear.Devices;
 import de.datenente.cyberente.space.battery.gear.Repairs;
+import de.datenente.cyberente.space.build.AdminItem;
+import de.datenente.cyberente.space.build.PlainAdminItem;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.PadBuilder;
@@ -113,6 +116,17 @@ final class BatterySetup {
                 recipe -> EnergyCell.is(recipe.getResult()) || ChargingPad.isItem(recipe.getResult()), this.enabled));
         this.context.core().getExtraItems().add(EnergyCell.ID, this.enabled, () -> EnergyCell.item(messages));
         this.context.core().getExtraItems().add(ChargingPad.ID, this.enabled, () -> ChargingPad.item(messages));
+    }
+
+    /** The pad for admins. */
+    AdminItem adminItem() {
+        return new PlainAdminItem(
+                ChargingPad.ID,
+                new AdminItem.Texts("build.item.charging-pad", "build.item.charging-pad.info"),
+                BasesCommand.ADMIN_PERMISSION,
+                this.enabled,
+                () -> ChargingPad.item(this.context.messages()),
+                block -> {});
     }
 
     /** A charging pad in each main station; the lobby has its own. */

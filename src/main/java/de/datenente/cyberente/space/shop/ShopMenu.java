@@ -161,7 +161,7 @@ final class ShopMenu {
             return false;
         }
         if (!this.mode.hasTrade(player)) {
-            this.messages.send(player, "mode.only-space");
+            this.messages.send(player, this.mode.noTradeKey(player));
             return false;
         }
         if (this.rules.enabled().getAsBoolean()) return true;

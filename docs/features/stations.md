@@ -31,6 +31,28 @@ und Betten lassen sich benutzen, Fahrzeuge hinstellen. Reife Felder im Gewächsh
 **Grenze:** Mit `zoneBorder` zeigt eine blaue Wand aus Partikeln, wo der Schutz aufhört (in den `/settings` ausblendbar), dazu eine Meldung beim Betreten und Verlassen (nicht in Fahrzeugen, im
 Zuschauermodus und mit `/build`).
 
+### Admin-Modus
+
+`/build` schaltet ihn an und aus (`cyberente.build`, Paket `build`). Die eigenen Sachen sind solange weggelegt, in der Leiste liegen Admin-Items, der Spielmodus ist Kreativ: Normale Blöcke kommen aus dem
+Kreativ-Inventar.
+
+| Item | Was es tut |
+|---|---|
+| Lagerkiste | wird beim Hinstellen zur [Lagerkiste](#lager) der Basis |
+| Stationskiste | wird zur [Stationskiste](#stationskiste) der Basis |
+| Basis-Bereich | Linksklick erste, Rechtsklick zweite Ecke; Partikel zeigen den Bereich |
+| Ladepad | wie das gebaute |
+| Landeplatz | Rechtsklick auf freien Boden, 13×13 Blöcke; mittleren Block abbauen: kein Landeplatz mehr |
+| Lufterzeuger | wie der gebaute |
+| Missionsleiter | der des Planeten, sonst Orion; weg mit `/npc remove` |
+| Händlerin | Nova mit dem Shop der Station; weg mit `/npc remove` |
+
+- **Alle gehen auch in fertigen Stationen.** Ein Item fehlt, wenn seine Funktion aus ist. Alle brauchen `cyberente.bases.admin`, zum Bauen allein reicht `cyberente.build`.
+- **Nichts kommt hinein, nichts hinaus:** Aufheben, wegwerfen, Kisten, Händler und Abgaben gehen nicht, Menüs von CyberEnte schon. Was am Ende im Admin-Inventar liegt, ist weg.
+- **Die eigenen Sachen** (Inventar, Rüstung, Zweithand, Erfahrung, Spielmodus) liegen in der Spielerdatei (`waiting/PutAway`) und kommen genau einmal zurück: beim Ausschalten, Verlassen, Tod, Weltwechsel,
+  Stoppen des Servers und nach einem Absturz beim nächsten Beitritt. Hat Core inzwischen alle Inventare geleert, kommt nichts zurück.
+- **Neues Item:** eine Klasse mit `AdminItem` oder ein `PlainAdminItem`, in `CyberEnteSpace` angemeldet. Die Leiste hat Platz für acht.
+
 ## Wachen
 
 `safeZones` (kein Schaden) und `guards` (Wachen, keine neuen Monster) gelten für alle geschützten Zonen auf allen Planeten: Stationen, Landeplätze, Gang, Startbahn und Nebenbasen.
@@ -72,6 +94,21 @@ Geschützt wie die Hauptstation, sobald der erste Block steht. Mit Betten, Werkb
 einem kleinen Landeplatz (Radius 6). Jede hat einen Namen (Aurora auf dem Mond, Olympus auf dem Mars …). Wer als Erster hinkommt, entdeckt sie: Ab dann führt `/warp base_<name>` alle hin (mit `warps` in
 CyberEnte), und ihr Lager steht an jeder Endertruhe.
 
+### Eigene Basen
+
+Admins legen sie mit `/bases admin` an (`cyberente.bases.admin`, Paket `bases/own`), auf jedem Planeten, mit `bases`:
+
+1. `/build`, mit dem Werkzeug „Basis-Bereich“ zwei Ecken anklicken: 5 bis 200 Blöcke je Seite, 10 Blöcke unter der tieferen bis 30 über der höheren.
+2. Hineinstellen, `/bases admin create <Name>`. Dort kommen später Besucher an.
+3. Lagerkiste hinstellen, dazu, was sonst gebraucht wird.
+
+- **Immer dabei:** Name, Menü, Schutz genau im Bereich (samt Wachen) und ein Lager. **Auf Wunsch:** Warp und alle Items des [Admin-Modus](#admin-modus).
+- **Name:** 2 bis 24 Zeichen, für Befehle klein und ohne Umlaute (`Große Werft` heißt `grosse_werft`). Die Kennung `own_<name>` bleibt beim Umbenennen, an ihr hängen Warp und Lager.
+- **Bereiche** dürfen keine Station, Nebenbasis oder andere eigene Basis berühren. Neue Nebenbasen halten Abstand.
+- **Luft** wie überall: dichte Räume mit Lufterzeuger.
+- **Löschen** fragt nach. Blöcke, Figuren und Landeplätze bleiben stehen, der Schutz endet. Lagerkisten öffnen weiter das alte Lager.
+- **Gespeichert** in der Welt selbst (`cyberente:own_bases`, `placed_…`, `npc_places` im `PersistentDataContainer`): Mit der Welt sind auch ihre Basen weg.
+
 ### Kaputte Basen
 
 Derselbe Bau mit Löchern, dunklen Lampen und Spinnweben, nicht geschützt, jeder darf sie abbauen. Ein oder zwei Kisten mit Beute, manchmal steht noch der Lufterzeuger (nur mit `airGenerator`). In einer Kiste
@@ -94,7 +131,7 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 
 - **Einführung:** ein Text je Hauptstation, je Planet für alle Nebenbasen, für die Space Station und für Quakenburg (`base.about.*` in `messages.json`). Neue Nebenbasen brauchen keinen eigenen.
 - **Hier gibt es:** kommt aus den Blöcken, aus denen die Basis gebaut ist, und aus den Schaltern (`BaseFacilities`): Shop, Lager, Stationskiste, Betten, Landeplätze, Startbahn, Luft, dazu, wer dort Missionen
-  hat. Eine Nebenbasis hat einen Shop, sobald `shop.json` eine Warengruppe für sie nennt und `stationShops` an ist: Wo Admins Händler aufstellen, weiß das Plugin nicht.
+  hat. Eine Nebenbasis hat einen Shop, sobald `shop.json` eine Warengruppe für sie nennt und `stationShops` an ist, oder wenn dort eine Händlerin steht; eine eigene Basis nur mit Händlerin.
 - **Zum Spielen:** nur in der Space Station, mit den Spielen, die offen sind, und wer hinführt (`GamesModule.waiting`).
 - **Warp:** der Knopf erscheint nur, wenn der Warp offen ist, sonst steht dort, was fehlt.
 - **Angebot:** zeigt die Waren zum Ansehen wie `/shop base <basis>`.
@@ -118,7 +155,7 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 | Hammer `auction` | Auktionator (`/npc create auction`), solange Auktionshaus oder Abholaufträge an sind | 7.1.0 |
 | Wimpel `guide` | „Basen“ in der Space Station (`/npc create bases`) | 6.7.0 |
 
-- **Auch aufgestellte** (`/npc create shop`, `sell`, `flags`, `lucky`, `recipes`, `race`) haben es, aber nur, solange ihre Funktion an ist. Gefangene der Missionen haben keins.
+- **Auch aufgestellte** (`/npc create missions`, `shop`, `sell`, `flags`, `lucky`, `recipes`, `race`) haben es, aber nur, solange ihre Funktion an ist. Gefangene der Missionen haben keins.
 - **Java** mit Pack sieht ein `ItemDisplay`, das zum Spieler schaut. **Bedrock** mit Pack sieht einen unsichtbaren Rüstungsständer mit dem Zeichen; es dreht sich langsam, denn das Pack weiß
   nicht, wo der Spieler ist.
 - **Ohne Pack** oder mit einem älteren, das ein Zeichen nicht kennt, ist über dem Kopf nichts. Auf Java zählt die Version, die Core beim Start kennt: Ein neues Pack zeigt seine Zeichen nach dem
@@ -180,7 +217,7 @@ Jeder Spieler hat in jeder fertigen Station und Nebenbasis ein eigenes Lager (`s
 - **Lagerkisten:** Nur zugeordnete Kisten öffnen das Lager ihrer Basis, zugeordnete Endertruhen die aller Stationen und gefundenen Nebenbasen. Alle anderen sind normale Kisten, auch auf dem
   Gelände.
 - **Zuordnung:** Was eine Station oder Nebenbasis beim Bau bekommt, ordnet sich selbst zu, auch in Stationen von früher. Weitere ordnen Admins mit `/bases admin chest assign <base>` zu, die leere
-  Kiste im Blick, auch außerhalb der Basis. Abbauen, sprengen oder per Trichter füllen geht nicht, nur Admins mit `/build` bauen sie ab.
+  Kiste im Blick, auch außerhalb der Basis, oder mit dem Item aus `/build`. Abbauen, sprengen oder per Trichter füllen geht nicht, nur Admins mit `/build` bauen sie ab.
 - **Lagerraum:** Neue Stationen haben einen am Eingang. Ältere bekommen einmal zwei Kisten und eine Endertruhe dazu, nur auf freie Plätze; sind alle verbaut, steht es im Log. Eine Kiste mit Inhalt öffnet
   sich normal, bis sie leer ist.
 - **Belohnungen** aus Missionen kommen [direkt hinein](missions.md#belohnung-ins-lager).

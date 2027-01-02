@@ -100,6 +100,8 @@ public enum Feature implements Switch<Feature> {
     SPACE_STATION("feature.space-station", null),
     /** The station takes the place of the main world: joins, deaths and {@code /spawn} lead there. */
     SPACE_STATION_HOME("feature.space-station-home", SPACE_STATION),
+    /** The leaders show new players the station; who has played before finds it with {@code /tutorial}. */
+    TUTORIAL("feature.tutorial", SPACE_STATION),
     /** The minigame on floating islands with Lucky Blocks; what keeps its items there holds also while it is off. */
     LUCKY_ISLANDS("feature.lucky-block", null),
     /** Rounds with a stake in the games that have them, see {@code rounds}. */
@@ -263,6 +265,7 @@ public enum Feature implements Switch<Feature> {
                     case TRASH_CANS,
                             SPACE_STATION,
                             SPACE_STATION_HOME,
+                            TUTORIAL,
                             LUCKY_ISLANDS,
                             ROUNDS,
                             WORLDS,

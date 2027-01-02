@@ -75,6 +75,9 @@ final class CommandSetup {
             Feature.PICKUP_ORDERS,
             Feature.CARGO_BOXES);
 
+    /** The topic of {@code /build}, which cannot be switched off. */
+    static final String BUILD_TOPIC = "build";
+
     /** Features with only a line in another topic. */
     static final List<Feature> HELP_LINES = List.of(
             Feature.ROCKETS,
@@ -85,6 +88,7 @@ final class CommandSetup {
             Feature.AIR_GENERATOR,
             Feature.BASES,
             Feature.DUCK_TOWN,
+            Feature.TUTORIAL,
             Feature.NETHER,
             Feature.END,
             Feature.SAFE_ZONES,

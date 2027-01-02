@@ -46,7 +46,9 @@ import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestModes;
 import de.datenente.cyberente.space.features.TestFree;
+import de.datenente.cyberente.space.waiting.PlayerData;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -59,6 +61,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
@@ -126,6 +129,8 @@ class ShopTillTest {
 
     @BeforeEach
     void prepare() {
+        PersistentDataContainer data = PlayerData.container(Map.of());
+        when(this.player.getPersistentDataContainer()).thenReturn(data);
         when(this.player.getInventory()).thenReturn(this.inventory);
         when(this.player.getUniqueId()).thenReturn(BUYER);
         when(this.money.isAvailable()).thenReturn(true);

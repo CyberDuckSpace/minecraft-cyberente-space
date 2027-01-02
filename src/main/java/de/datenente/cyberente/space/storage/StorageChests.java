@@ -83,7 +83,9 @@ final class StorageChests {
 
     /** With both halves of a large chest. */
     void assign(Block block, StationBase base) {
-        boolean isHere = this.bases.at(block).filter(base::equals).isPresent();
+        // Without the base it would open another storage
+        boolean isHere = !this.bases.canBeDeleted(base)
+                && this.bases.at(block).filter(base::equals).isPresent();
         halves(block).forEach(half -> write(half, isHere ? HERE : base.id()));
     }
 

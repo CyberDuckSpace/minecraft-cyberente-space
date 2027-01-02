@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.town.guide;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
+import de.datenente.cyberente.space.tour.TourProgress;
 import de.datenente.cyberente.space.town.TownLayout.Spot;
 import de.datenente.cyberente.space.town.residents.DuckActor;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;

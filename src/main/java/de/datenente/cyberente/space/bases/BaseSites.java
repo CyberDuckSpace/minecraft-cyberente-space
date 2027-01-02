@@ -67,6 +67,9 @@ final class BaseSites implements Listener {
     /** Cells around the spawn in which these places lie. */
     private static final int SEARCH_CELLS = 5;
 
+    /** From the middle of a new base to an area of an admin: their zones must not touch. */
+    private static final int OWN_BASE_DISTANCE = 80;
+
     private final Logger logger;
     private final TaskScheduler scheduler;
     private final BaseRegistry registry;
@@ -130,6 +133,7 @@ final class BaseSites implements Listener {
                 .inChunk(event.getChunk().getX(), event.getChunk().getZ())
                 .ifPresent(spot -> this.scheduler.runGlobal(() -> {
                     if (this.zone.isNearMainStation(world, spot.x(), spot.z(), BaseGrid.STATION_DISTANCE)) return;
+                    if (this.zone.isNearArea(world, spot.x(), spot.z(), OWN_BASE_DISTANCE)) return;
                     this.queue.add(new Job(world, () -> this.builder.build(world, planet, spot)));
                     next();
                 }));

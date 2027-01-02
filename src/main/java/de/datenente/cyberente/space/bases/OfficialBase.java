@@ -45,6 +45,8 @@ public record OfficialBase(String id, Component name, Kind kind, Location place,
     public enum Kind {
         MAIN,
         SIDE,
+        /** Made by an admin with {@code /bases admin create}. */
+        OWN,
         /** Where everybody arrives. It is no planet and none of the {@link BaseDirectory}, so nothing but {@code /bases} knows it. */
         SPACE_STATION,
         /** The town of the ducks. It is none of the {@link BaseDirectory}, as it has no storage and no place for ships. */
@@ -56,6 +58,7 @@ public record OfficialBase(String id, Component name, Kind kind, Location place,
         return switch (this.kind) {
             case SPACE_STATION -> "base.about.space-station";
             case TOWN -> "base.about.quakenburg";
+            case OWN -> "base.about.own";
             case MAIN, SIDE -> aboutKey(this.kind, planet());
         };
     }

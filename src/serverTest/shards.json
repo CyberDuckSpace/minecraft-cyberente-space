@@ -1,13 +1,13 @@
 {
-  "leastChecks": {"paper": 639, "folia": 605},
+  "leastChecks": {"paper": 666, "folia": 630},
   "shards": {
     "main-world": [],
     "town": ["town"],
     "bases": [
-      "border", "worlds", "terrain", "stations", "station-air", "station-pads", "bases", "planets", "planet-benches", "planet-pads",
+      "border", "worlds", "tutorial", "terrain", "stations", "station-air", "station-pads", "bases", "planets", "planet-benches", "planet-pads",
       "life-verdania"
     ],
-    "stations": ["world-change", "life", "station-suit", "station-missions", "station-compass", "station-storage", "bedrock"],
+    "stations": ["world-change", "build-mode", "life", "station-suit", "station-missions", "station-compass", "station-storage", "own-bases", "bedrock"],
     "vehicles": [
       "flags", "station-shops", "cars", "turret", "ufos", "ships", "parking", "parking-help", "owners", "backups", "races", "freighter", "shop",
       "storage", "auction", "trade", "recipes", "lucky", "games",

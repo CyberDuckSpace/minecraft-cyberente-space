@@ -29,6 +29,8 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.bases.BaseAdmin;
+import de.datenente.cyberente.space.build.AdminItem;
+import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
@@ -62,13 +64,15 @@ public final class StorageModule {
     private final String server;
     private final Deliveries deliveries;
     private final CrateStorage crates;
-    private final BaseAdmin chestAdmin;
+    private final ChestAdmin chestAdmin;
+    private final List<AdminItem> adminItems;
     private final RewardStorage rewards;
 
     /**
      * Opens the database, blocks until connected or failed.
      *
      * @param enderChests where a station from before can have its ender chest
+     * @param things what admins have added to bases
      * @param others entities of parts that move items into the storage or out of it: with {@link #connection} they do it in
      *     one transaction
      */
@@ -81,6 +85,7 @@ public final class StorageModule {
             StationBases bases,
             StorageConfig config,
             Function<World, List<Block>> enderChests,
+            PlacedThings things,
             List<Class<?>> others,
             PackPictures pictures) {
         Logger logger = plugin.getLogger();
@@ -114,6 +119,9 @@ public final class StorageModule {
         new BuiltChests(scheduler, bases, this.chests, enderChests).start();
         listen(plugin, new ChestGuard(bases, this.chests));
         this.chestAdmin = new ChestAdmin(messages, bases, this.chests);
+        this.adminItems = List.of(
+                new StorageChestItem(enabled, this.chestAdmin),
+                new StationChestItem(features.when(Feature.STATION_CHEST), this.chestAdmin, things));
         // Also while it is off: something may be left from before
         StorageRecovery recovery = new StorageRecovery(scheduler, this.database, this.desk);
         listen(plugin, recovery);
@@ -142,6 +150,11 @@ public final class StorageModule {
     /** Says which chests open the storage. */
     public BaseAdmin chestAdmin() {
         return this.chestAdmin;
+    }
+
+    /** Places such chests. */
+    public List<AdminItem> adminItems() {
+        return this.adminItems;
     }
 
     /** With the entities of the storage and the others. */
