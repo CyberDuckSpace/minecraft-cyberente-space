@@ -164,7 +164,8 @@ Mit `stationChest` gehört die Redstone-Truhe im Lagerraum neuer Stationen und N
   einer Sekunde. Geliehenes für Missionen und sehr große Items kommen nicht hinein.
 - **Schnelle Klicks:** Das Fenster zeigt das erwartete Ergebnis sofort (`ShownPage`), ein genommenes Item kommt aber erst nach der Antwort der Datenbank ins Inventar. Weitere Klicks warten und laufen
   der Reihe nach, höchstens 10 (`ClickQueue`). Bis dahin liegen ihre Items, wo sie waren. Schließen, Blättern, Tod, eine volle Seite oder eine Störung der Datenbank verwirft die wartenden.
-- **Menü:** Der erste Klick auf die Truhe zeigt eine Erklärung, die Seiten und den Verlauf: wer hat wann was hineingelegt oder genommen, mit Suche.
+- **Menü:** Der erste Klick auf die Truhe zeigt eine Erklärung und die Seiten.
+- **Verlauf:** wer hat wann was hineingelegt oder genommen, mit Suche. Nur für OPs und Spieler mit `cyberente.storage.history`.
 - **Platz:** 324 Plätze (6 Seiten zu 54), kostenlos und fest. Dazukaufen kann man nichts (User, 2026-12-29).
 - **Sicherheit:** Jeder Klick ist ein Auftrag mit eigener Nummer. Er steht mit dem Inventar in der Spielerdatei, bevor die Datenbank ihn ausführt, und die führt jede Nummer nur einmal aus.
 - **Ältere Stationen** haben keine. Liegt in der Truhe etwas, bleibt sie eine normale Kiste, bis sie leer ist.

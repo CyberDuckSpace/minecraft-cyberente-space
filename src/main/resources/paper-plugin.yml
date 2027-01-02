@@ -92,6 +92,9 @@ permissions:
   cyberente.sidebar:
     description: Erlaubt /sidebar - eigene Seitenleiste aus- und einblenden.
     default: true
+  cyberente.storage.history:
+    description: Zeigt an der Stationskiste den Verlauf - wer hat was hineingelegt oder genommen.
+    default: op
   cyberente.suit:
     description: Erlaubt /suit und die Upgrade-Bank - Raumanzug ausbauen und seine Module benutzen.
     default: true

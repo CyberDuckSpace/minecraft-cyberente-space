@@ -45,6 +45,9 @@ import org.bukkit.entity.Player;
  */
 final class ChestMenu {
 
+    /** Sees who has put in and taken what. */
+    static final String HISTORY_PERMISSION = "cyberente.storage.history";
+
     private static final DateTimeFormatter TIME =
             DateTimeFormatter.ofPattern("dd.MM. HH:mm").withZone(ZoneId.systemDefault());
 
@@ -92,8 +95,12 @@ final class ChestMenu {
                         this.messages.text("storage.menu.page", number, page.used(), page.slots()),
                         Material.TRAPPED_CHEST,
                         clicker -> enter(visit, number))));
-        buttons.add(MenuEntry.of(
-                this.messages.text("station-chest.history"), Material.WRITABLE_BOOK, clicker -> loadHistory(visit)));
+        if (maySeeHistory(visit)) {
+            buttons.add(MenuEntry.of(
+                    this.messages.text("station-chest.history"),
+                    Material.WRITABLE_BOOK,
+                    clicker -> loadHistory(visit)));
+        }
         this.windows.show(visit.player(), title(visit), List.of(this.messages.text("station-chest.intro")), buttons);
     }
 
@@ -108,8 +115,13 @@ final class ChestMenu {
     // endregion
 
     // region History
+    private static boolean maySeeHistory(Visit visit) {
+        return visit.player().hasPermission(HISTORY_PERMISSION);
+    }
+
     private void loadHistory(Visit visit) {
-        if (!isAtChest(visit)) return;
+        // The window may be older than the permission
+        if (!maySeeHistory(visit) || !isAtChest(visit)) return;
         this.windows.load(visit.player(), this.database.history(visit.base().id()), entries -> {
             if (entries.isEmpty()) {
                 List<Component> text = List.of(this.messages.text("station-chest.history-empty"));

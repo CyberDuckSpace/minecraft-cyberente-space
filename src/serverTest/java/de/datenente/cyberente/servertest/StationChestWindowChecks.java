@@ -48,6 +48,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.permissions.PermissionAttachment;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.hibernate.Session;
 
@@ -89,11 +90,37 @@ final class StationChestWindowChecks {
             this.server.check("fast clicks in a station chest are seen at once and done in turn", () -> fast(guest));
             this.server.check("a station chest shows the truth after a refused click", () -> refused(guest));
             this.server.check("a station chest without its database keeps what is on the way", () -> failing(guest));
+            this.server.check("only some see the history of a station chest", () -> history(guest));
             this.server.check("waiting clicks end with the window of a station chest", () -> leaves(guest));
         } finally {
             this.server.space("disable " + Feature.STATION_CHEST.word());
             this.server.space("disable storage");
         }
+    }
+
+    private void history(TestPlayer guest) throws Exception {
+        String button = "Verlauf";
+        isTrue(!menu(guest).contains(button), "everybody sees the history");
+        PermissionAttachment right =
+                guest.act(() -> guest.player().addAttachment(this.server, "cyberente.storage.history", true));
+        isTrue(menu(guest).contains(button), "no history with the permission");
+        guest.act(() -> {
+            right.remove();
+            return true;
+        });
+    }
+
+    /** What the chest itself shows. */
+    private String menu(TestPlayer guest) throws Exception {
+        String dialog = "ClientboundShowDialogPacket";
+        guest.teleport(this.chest.clone().add(0.5, 1, 0.5));
+        guest.act(() -> {
+            guest.forgetPackets();
+            guest.rightClick(this.chest.getBlock());
+            return true;
+        });
+        eventually(() -> guest.act(() -> guest.got(dialog)), "no menu");
+        return guest.act(() -> guest.content(dialog));
     }
 
     // region Help

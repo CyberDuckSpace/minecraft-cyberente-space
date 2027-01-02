@@ -69,6 +69,7 @@
 | Permission | Beschreibung | Standard |
 |---|---|---|
 | `cyberente.auction.admin` | Angebote und Abholaufträge anderer im Menü entfernen, ihre Verladekisten abbauen; Items und Lohn gehen an die Besitzer zurück | OP |
+| `cyberente.storage.history` | den Verlauf der [Stationskiste](features/stations.md#stationskiste) sehen: wer hat was hineingelegt oder genommen | OP |
 | `cyberente.vehicle.admin` | Fahrzeuge anderer fahren, färben, einpacken und ihren Laderaum öffnen, ohne dass sie den Besitzer wechseln | OP |
 | `cyberente.worlds.forcedelete` | `/worlds forcedelete` – auch nicht registrierte Welten löschen; Hauptwelt samt Nether/End bleibt geschützt | OP |
 
