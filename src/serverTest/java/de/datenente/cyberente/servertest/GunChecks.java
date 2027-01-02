@@ -98,6 +98,9 @@ final class GunChecks {
     /** Everything beyond this x is protected. */
     private volatile double border = Double.MAX_VALUE;
 
+    /** The same for everything before this one. */
+    private volatile double firstBorder = -Double.MAX_VALUE;
+
     private Location floor;
 
     GunChecks(SpaceServerTest server) {
@@ -126,10 +129,15 @@ final class GunChecks {
         });
         this.server.check("there is a place to shoot", this::prepare);
         PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
-        HitRules rules = new HitRules(place -> place.getX() >= this.border, player -> Optional.empty());
+        HitRules rules = new HitRules(
+                place -> place.getX() >= this.border || place.getX() < this.firstBorder, player -> Optional.empty());
         this.server.check("a shot hurts monsters and cows, and stops at walls and zones", () -> {
             LaserShot shot = new LaserShot(rules, bolts(scheduler), GunStyle.LASER_GUN);
             this.server.at(this.floor, () -> shoots(shot));
+        });
+        this.server.check("out of a zone only monsters are hit", () -> {
+            LaserShot shot = new LaserShot(rules, bolts(scheduler), GunStyle.LASER_GUN);
+            this.server.at(this.floor, () -> leavesZone(shot));
         });
         this.server.check("a rifle shoots through targets, but not through walls and into zones", () -> {
             LaserShot shot = new LaserShot(rules, bolts(scheduler), GunStyle.LASER_RIFLE);
@@ -228,6 +236,28 @@ final class GunChecks {
         } finally {
             this.border = Double.MAX_VALUE;
             for (Entity entity : new Entity[] {shooter, target}) entity.remove();
+        }
+        return true;
+    }
+
+    /** The shooter stands in a zone: the shot goes through the cow and hurts the monster behind it. */
+    private boolean leavesZone(LaserShot shot) {
+        Husk shooter = holder();
+        Husk target = mob(Husk.class, 8);
+        Cow cow = mob(Cow.class, 4);
+        double full = target.getHealth();
+        try {
+            Location aim = LaserShot.aim(shooter.getEyeLocation(), cow);
+            this.firstBorder = this.floor.getX() + 6;
+            isTrue(!shot.fire(shooter, aim), "hurt inside");
+            this.firstBorder = this.floor.getX() + 2;
+            isTrue(!shot.fire(shooter, aim), "the cow is hurt outside");
+            isTrue(shot.fire(shooter, LaserShot.aim(shooter.getEyeLocation(), target)), "the monster is not hit");
+            isTrue(target.getHealth() < full, "the monster is not hurt");
+            isTrue(cow.getHealth() == cow.getAttribute(Attribute.MAX_HEALTH).getValue(), "the cow is hurt");
+        } finally {
+            this.firstBorder = -Double.MAX_VALUE;
+            for (Entity entity : new Entity[] {shooter, target, cow}) entity.remove();
         }
         return true;
     }

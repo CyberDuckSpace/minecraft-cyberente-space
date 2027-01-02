@@ -38,7 +38,7 @@ import org.bukkit.util.Vector;
 
 /**
  * The cannons of an {@link ArmedVehicle}: a left click of the driver shoots to where they point ({@link ArmedVehicle#aim}). The
- * {@link HitRules} say who is hurt, blocks are safe. In protected zones it does not shoot, like the rockets.
+ * {@link HitRules} say who is hurt, blocks are safe.
  */
 final class VehicleLaser {
 
@@ -80,14 +80,12 @@ final class VehicleLaser {
     private final ArmedVehicle vehicle;
     private final GunSight sight;
     private final Strength strength;
-    private final ShotRefusal refusal;
     private int ready;
 
     VehicleLaser(ArmedVehicle vehicle, GunSight sight, Strength strength) {
         this.vehicle = vehicle;
         this.sight = sight;
         this.strength = strength;
-        this.refusal = new ShotRefusal(vehicle);
     }
 
     VehicleTool tool() {
@@ -97,11 +95,6 @@ final class VehicleLaser {
     private void strike(Player pilot) {
         int tick = this.vehicle.ticks();
         if (tick < this.ready) return;
-        if (this.vehicle.guns().hits().isProtected(pilot.getEyeLocation())) {
-            this.ready = tick + ShotRefusal.PAUSE;
-            this.refusal.show(pilot, "vehicle.laser.protected");
-            return;
-        }
         this.ready = tick + this.strength.pause();
         GunSight.Aim aim = this.sight.look(pilot, this.strength.reach());
         shoot(pilot.getWorld(), aim.end());

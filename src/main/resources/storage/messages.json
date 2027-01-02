@@ -1471,7 +1471,6 @@
   ],
   "rocket.item.name": "<red>Rakete</red>",
   "rocket.no-ammunition": "<red>Du hast keine Rakete dabei.</red> <gray>Bau dir welche aus Eisen, Papier und Schwarzpulver oder schau in den Shop.</gray>",
-  "rocket.protected": "<red>In geschützten Gebieten starten keine Raketen.</red>",
   "scoreboard.delivery-away": "<gray>Abgabe:</gray> <green>{0}</green>",
   "scoreboard.delivery-by": "<gray>Abgabe:</gray> <green>{0}</green>",
   "scoreboard.delivery-way": "<gray>Abgabe:</gray> <green>X {0} <yellow>({1})</yellow>, Z {2} <yellow>({3})</yellow></green>",
@@ -2330,7 +2329,6 @@
     "<white>Mausrad</white> <gray>wählen</gray> <dark_gray>\u00B7</dark_gray> <white>Rechtsklick</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>F</white> <gray>Bordmenü</gray>"
   ],
   "vehicle.driver-only": "<red>Hier ist kein Platz für Mitfahrer.</red>",
-  "vehicle.laser.protected": "<red>In geschützten Gebieten sind die Waffen aus.</red>",
   "vehicle.usage-words": [
     "<yellow>/vehicle</yellow> <gray>Menü öffnen</gray>",
     "<yellow>/vehicle horn</yellow> <gray>Hupe wählen</gray>",

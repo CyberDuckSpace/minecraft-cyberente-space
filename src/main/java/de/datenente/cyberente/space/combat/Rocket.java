@@ -73,6 +73,7 @@ final class Rocket implements Consumer<TaskHandle> {
     private final UUID shooter;
     private final Set<UUID> crew;
     private final Vector direction;
+    private final Location start;
 
     private Location place;
     private double left = RANGE;
@@ -86,6 +87,7 @@ final class Rocket implements Consumer<TaskHandle> {
         this.enabled = enabled;
         this.body = body;
         this.place = place;
+        this.start = place.clone();
         this.shooter = shooter;
         this.crew = crew;
         this.direction = place.getDirection();
@@ -141,7 +143,7 @@ final class Rocket implements Consumer<TaskHandle> {
     }
 
     private boolean isTarget(Player player, Entity target) {
-        return !this.crew.contains(target.getUniqueId()) && this.hits.canHit(player, target);
+        return !this.crew.contains(target.getUniqueId()) && this.hits.canHit(player, this.start, target);
     }
 
     private void burst(Player player, RayTraceResult hit) {

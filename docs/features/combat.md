@@ -17,7 +17,7 @@ Mit `guns`, aus dem Shop oder dem Missionsleiter, das Lasergewehr auch von der [
 - **Laser Gun:** 3 Herzen, 32 Blöcke weit, alle 0,75 Sekunden ein Schuss, ohne Munition. Blöcke bleiben ganz.
 - **Lasergewehr:** 7 Herzen, 64 Blöcke weit, alle 2,5 Sekunden ein Schuss. Mit Durchschuss trifft es auch Ziele dahinter, bis zum ersten Block oder Ziel, das keinen Schaden nimmt.
 - **Wen beide treffen:** Monster, wilde Tiere und Spieler, keine Dorfbewohner und keine gezähmten Tiere. Nicht in geschützten Zonen und in der Space Station, und niemanden aus der eigenen
-  Party, solange dort „Mitglieder können sich verletzen“ aus ist; durch sie geht der Strahl hindurch. Wer selbst in einer geschützten Zone steht, trifft keine Spieler. Der Schaden ist
+  Party, solange dort „Mitglieder können sich verletzen“ aus ist; durch sie geht der Strahl hindurch. Wer selbst in einer geschützten Zone steht, trifft draußen nur Monster. Der Schaden ist
   ein normaler Angriff des Schützen: PvP der Welt und Schutz-Plugins gelten.
 - **Geschosse:** Getroffen wird sofort beim Schießen, der leuchtende Bolzen ist nur die Anzeige. Auf Bedrock fliegt er mit dem Resource Pack ab 6.5.0 genauso,
   getragen von einem unsichtbaren Rüstungsständer (`moon/laser/BedrockBolt`), sonst ist es eine Linie aus Partikeln. Gilt auch für Fahrzeuge, Wachen und Monster.
@@ -68,6 +68,7 @@ Der Pilot schießt dorthin, wohin er schaut, höchstens 60 Grad zur Seite; beim 
 
 - der Pilot, seine Mitflieger und eigenen Tiere, die Party und ihre Tiere, solange die Party Schaden nicht erlaubt,
 - Spieler im Kreativ- und Zuschauermodus, Unsichtbare (`/vanish`) und Unverwundbare wie Missionsleiter,
-- alle in der Space Station, in geschützten Gebieten und im Umkreis `spawn-protection` (`server.properties`) um den Spawn der Hauptwelt. Von dort aus schießt auch kein Fahrzeug.
+- alle in der Space Station, in geschützten Gebieten und im Umkreis `spawn-protection` (`server.properties`) um den Spawn der Hauptwelt. Schießen geht auch dort, nach draußen trifft es aber
+  nur Monster. Bei Raketen zählt, wo sie gestartet sind.
 
 Der Treffer zählt als Angriff des Piloten: Ist PvP in der Welt aus oder bricht ein Plugin den Schaden ab, passiert nichts.

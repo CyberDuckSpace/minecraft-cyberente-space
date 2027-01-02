@@ -47,7 +47,6 @@ public final class Rockets {
     public enum Launch {
         STARTED,
         NO_AMMUNITION,
-        PROTECTED,
         /** No room, or another plugin forbids it. */
         BLOCKED
     }
@@ -93,7 +92,6 @@ public final class Rockets {
         boolean free = shooter.getGameMode() == GameMode.CREATIVE;
         if (!free && RocketItem.count(shooter) == 0) return Launch.NO_AMMUNITION;
         Location eye = shooter.getEyeLocation();
-        if (this.hits.isProtected(eye)) return Launch.PROTECTED;
         if (!Rocket.canBeAt(eye) || !Rocket.canBeAt(muzzle)) return Launch.BLOCKED;
         Location start = Rocket.isFree(eye, muzzle.toVector()) ? muzzle.clone() : eye;
         Vector way = target.clone().subtract(start.toVector());
