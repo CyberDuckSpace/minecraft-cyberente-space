@@ -39,7 +39,7 @@ import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
-import de.datenente.cyberente.space.vehicles.Freighters;
+import de.datenente.cyberente.space.vehicles.ship.cargo.Freighters;
 import java.time.Clock;
 import java.util.List;
 import java.util.Optional;

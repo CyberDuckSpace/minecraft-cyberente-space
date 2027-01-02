@@ -23,6 +23,10 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.vehicles.controls.DriverGrip;
+import de.datenente.cyberente.space.vehicles.controls.PacketBar;
+import de.datenente.cyberente.space.vehicles.controls.VehicleBar;
+import de.datenente.cyberente.space.vehicles.controls.VehicleInput;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;

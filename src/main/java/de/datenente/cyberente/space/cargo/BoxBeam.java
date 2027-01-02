@@ -25,8 +25,8 @@ package de.datenente.cyberente.space.cargo;
 
 import de.datenente.cyberente.space.freight.CargoBox;
 import de.datenente.cyberente.space.gravity.HeavyObject;
-import de.datenente.cyberente.space.vehicles.BeamPower;
-import de.datenente.cyberente.space.vehicles.Ship;
+import de.datenente.cyberente.space.vehicles.ship.Ship;
+import de.datenente.cyberente.space.vehicles.ship.animals.BeamPower;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;

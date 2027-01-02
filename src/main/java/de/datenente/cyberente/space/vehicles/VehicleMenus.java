@@ -27,7 +27,7 @@ import java.util.function.Supplier;
 import org.bukkit.entity.Player;
 
 /** The menus a vehicle opens, see {@link OnboardMenu} and {@link TravelMenu}. On the thread of the player. */
-interface VehicleMenus {
+public interface VehicleMenus {
 
     /** The vehicles are there before their menus. */
     static VehicleMenus later(Supplier<VehicleMenus> menus) {

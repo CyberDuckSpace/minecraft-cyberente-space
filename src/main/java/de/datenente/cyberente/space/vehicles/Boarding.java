@@ -33,7 +33,7 @@ import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 
 /** Puts players on the seats of vehicles and beside the vehicle when they get out. On the region of the vehicle. */
-final class Boarding {
+public final class Boarding {
 
     /** Whoever is further away from the exit did not just get out, but was teleported. */
     static final double MAX_EXIT_DISTANCE = 5;
@@ -48,7 +48,7 @@ final class Boarding {
     }
 
     /** @return whether the player sits there now */
-    boolean seat(Player player, Pig seat) {
+    public boolean seat(Player player, Pig seat) {
         this.boarding.add(player.getUniqueId());
         try {
             return seat.addPassenger(player);

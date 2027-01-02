@@ -49,7 +49,7 @@ import de.datenente.cyberente.space.upgrades.Price;
 import de.datenente.cyberente.space.upgrades.SmgPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.upgrades.Track.Step;
-import de.datenente.cyberente.space.vehicles.CarViewers;
+import de.datenente.cyberente.space.vehicles.model.CarViewers;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

@@ -25,7 +25,7 @@ package de.datenente.cyberente.space.town.residents;
 
 import de.datenente.cyberente.space.npc.MarkerEntities;
 import de.datenente.cyberente.space.town.residents.DuckAnimation.Activity;
-import de.datenente.cyberente.space.vehicles.BedrockStand;
+import de.datenente.cyberente.space.vehicles.bedrock.BedrockStand;
 import io.papermc.paper.math.Rotations;
 import java.util.ArrayList;
 import java.util.List;

@@ -27,7 +27,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Marker;
 
 /** The saved part of a {@link Vehicle}: a {@link Marker} that follows it. On the region of the vehicle. */
-final class VehicleRoot {
+public final class VehicleRoot {
 
     private final Marker marker;
     private final boolean folia;
@@ -38,31 +38,31 @@ final class VehicleRoot {
     /** Folia: the marker is being teleported and may look invalid. */
     private volatile boolean moving;
 
-    VehicleRoot(Marker marker, boolean folia) {
+    public VehicleRoot(Marker marker, boolean folia) {
         this.marker = marker;
         this.folia = folia;
         this.place = marker.getLocation();
     }
 
     /** A new marker only takes the place over, not where it looks: every vehicle would look to the south. */
-    static void turn(Marker marker, Location place) {
+    public static void turn(Marker marker, Location place) {
         marker.setRotation(place.getYaw(), 0f);
     }
 
-    Marker marker() {
+    public Marker marker() {
         return this.marker;
     }
 
-    Location place() {
+    public Location place() {
         return this.place.clone();
     }
 
-    boolean isMoving() {
+    public boolean isMoving() {
         return this.moving;
     }
 
     /** Unloaded without the vehicle, or removed by a command. */
-    boolean isGone() {
+    public boolean isGone() {
         return !this.moving && !this.marker.isValid();
     }
 
@@ -71,7 +71,7 @@ final class VehicleRoot {
      *
      * @return whether it was somewhere else before
      */
-    boolean moveTo(Location target) {
+    public boolean moveTo(Location target) {
         if (this.moving || target.equals(this.place)) return false;
         this.place = target.clone();
         if (this.folia) {

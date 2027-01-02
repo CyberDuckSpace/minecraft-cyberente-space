@@ -30,7 +30,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import org.bukkit.entity.Player;
 
 /** The fleets of all kinds of vehicles. Call on the thread of the player. */
-final class Vehicles {
+public final class Vehicles {
 
     private final List<Fleet<?>> fleets = new CopyOnWriteArrayList<>();
 
@@ -39,7 +39,7 @@ final class Vehicles {
     }
 
     /** What this player drives. */
-    Optional<Vehicle> drivenBy(Player player) {
+    public Optional<Vehicle> drivenBy(Player player) {
         return this.fleets.stream()
                 .<Vehicle>map(fleet -> fleet.drivenBy(player))
                 .filter(Objects::nonNull)

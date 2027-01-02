@@ -33,6 +33,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.vehicles.model.CarColors;
+import de.datenente.cyberente.space.vehicles.owners.Owners;
 import java.util.Locale;
 import java.util.Optional;
 import org.bukkit.DyeColor;

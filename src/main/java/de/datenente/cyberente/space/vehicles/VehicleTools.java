@@ -23,6 +23,16 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.vehicles.controls.ControlGroup;
+import de.datenente.cyberente.space.vehicles.controls.ControlLayout;
+import de.datenente.cyberente.space.vehicles.controls.HeldButton;
+import de.datenente.cyberente.space.vehicles.controls.VehicleAction;
+import de.datenente.cyberente.space.vehicles.controls.VehicleBar;
+import de.datenente.cyberente.space.vehicles.controls.VehicleInput;
+import de.datenente.cyberente.space.vehicles.controls.VehicleTool;
+import de.datenente.cyberente.space.vehicles.horn.Horn;
+import de.datenente.cyberente.space.vehicles.horn.HornGroup;
+import de.datenente.cyberente.space.vehicles.horn.HornTune;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -49,7 +59,7 @@ import org.jspecify.annotations.Nullable;
  *       slot uses the tool at once, and the driver goes back to the empty first one, to be able to tap it again.
  * </ul>
  */
-final class VehicleTools {
+public final class VehicleTools {
 
     /** Who keeps the button down while getting in does not use a tool with it (ticks). */
     static final int BOARDING_PAUSE = 10;
@@ -107,7 +117,7 @@ final class VehicleTools {
      * @param horns which ones the driver can choose from
      * @param own what this vehicle can do besides the horn and the menu
      */
-    VehicleTools(
+    public VehicleTools(
             Vehicle vehicle, VehicleServices services, ControlGroup group, HornGroup horns, List<VehicleTool> own) {
         this.vehicle = vehicle;
         this.services = services;
@@ -142,17 +152,17 @@ final class VehicleTools {
         return this.group;
     }
 
-    HornGroup horns() {
+    public HornGroup horns() {
         return this.horns;
     }
 
     /** Whoever drives or drove it last. */
-    @Nullable UUID lastDriver() {
+    public @Nullable UUID lastDriver() {
         return this.lastDriver;
     }
 
     /** Every tick with a driver. */
-    void tick() {
+    public void tick() {
         this.horn.tick(this.vehicle);
         int riding = this.vehicle.ticks() - this.since;
         if (riding % REFRESH_TICKS == 0) this.drawn = List.of();
@@ -195,7 +205,7 @@ final class VehicleTools {
     }
 
     /** Whether the driver can use an offer with a single key; if not, it is only in the menu. */
-    boolean hasOfferSlot() {
+    public boolean hasOfferSlot() {
         return (this.bedrock ? places() : slots()).size() < OFFER_SLOT;
     }
 
@@ -326,14 +336,14 @@ final class VehicleTools {
     }
 
     /** With their own item in the hand drivers click like everybody else. */
-    boolean isOwnItemInHand() {
+    public boolean isOwnItemInHand() {
         return this.ownItem;
     }
     // endregion
 
     // region Using
     /** @return whether this input belongs to the vehicle; if not, it does what it always does */
-    boolean press(Player player, VehicleInput input) {
+    public boolean press(Player player, VehicleInput input) {
         if (this.ownItem && input != VehicleInput.JUMP && input != VehicleInput.SWAP_HANDS) return false;
         Optional<VehicleTool> bound = this.layout.on(input, this::has).map(this.tools::get);
         if (bound.isPresent()) {
@@ -366,7 +376,7 @@ final class VehicleTools {
 
     // region Driver
     /** The driver has just got in. */
-    void take(Player player) {
+    public void take(Player player) {
         this.driver = player.getUniqueId();
         this.lastDriver = this.driver;
         this.services.compass().board(player);
@@ -392,7 +402,7 @@ final class VehicleTools {
     }
 
     /** Somebody got out: the driver has their own slot and items again. */
-    void letGo(Player player) {
+    public void letGo(Player player) {
         if (!player.getUniqueId().equals(this.driver)) return;
         this.driver = null;
         this.services.compass().leaveBoard(player);
@@ -453,11 +463,11 @@ final class VehicleTools {
     }
 
     /** Whether the line above the hotbar has to show the tools at the moment, because there is no bar. */
-    boolean isShown() {
+    public boolean isShown() {
         return this.withoutBar && this.vehicle.ticks() - this.changed < SHOW_TICKS;
     }
 
-    Component line(Player player) {
+    public Component line(Player player) {
         boolean bedrock = isBedrock(player);
         VehicleTool inHand = bedrock ? null : chosenTool();
         List<Component> names = new ArrayList<>();

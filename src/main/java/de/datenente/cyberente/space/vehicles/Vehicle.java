@@ -23,6 +23,13 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.vehicles.car.Car;
+import de.datenente.cyberente.space.vehicles.controls.VehicleAction;
+import de.datenente.cyberente.space.vehicles.horn.HornKind;
+import de.datenente.cyberente.space.vehicles.horn.Horns;
+import de.datenente.cyberente.space.vehicles.model.CarColors;
+import de.datenente.cyberente.space.vehicles.owners.Owners;
+import de.datenente.cyberente.space.vehicles.ship.Ship;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * Something players place, ride and pack again ({@link Car}, {@link Ship}). Only its root is saved in the world; the
  * {@link Fleet} builds the rest around it. Everything here runs on the region of the vehicle.
  */
-interface Vehicle {
+public interface Vehicle {
 
     Marker root();
 

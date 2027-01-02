@@ -26,7 +26,7 @@ package de.datenente.cyberente.space.moon.laser;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.combat.RegionRay;
-import de.datenente.cyberente.space.vehicles.BedrockStand;
+import de.datenente.cyberente.space.vehicles.bedrock.BedrockStand;
 import de.datenente.cyberente.utils.CustomItem;
 import io.papermc.paper.math.Rotations;
 import java.util.List;

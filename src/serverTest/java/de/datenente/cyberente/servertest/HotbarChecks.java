@@ -23,8 +23,8 @@
  */
 package de.datenente.cyberente.servertest;
 
-import de.datenente.cyberente.space.vehicles.HotbarFilter;
-import de.datenente.cyberente.space.vehicles.HotbarPackets;
+import de.datenente.cyberente.space.vehicles.controls.HotbarFilter;
+import de.datenente.cyberente.space.vehicles.controls.HotbarPackets;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.Collections;

@@ -25,6 +25,14 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.compass.WayCompass;
+import de.datenente.cyberente.space.vehicles.backup.VehicleBackups;
+import de.datenente.cyberente.space.vehicles.controls.ControlChoice;
+import de.datenente.cyberente.space.vehicles.controls.VehicleBar;
+import de.datenente.cyberente.space.vehicles.engine.Engine;
+import de.datenente.cyberente.space.vehicles.engine.EngineSpeaker;
+import de.datenente.cyberente.space.vehicles.horn.Horns;
+import de.datenente.cyberente.space.vehicles.model.CarViewers;
+import de.datenente.cyberente.space.vehicles.owners.Owners;
 
 /**
  * What the actions of every {@link Vehicle} need from the plugin.
@@ -37,7 +45,7 @@ import de.datenente.cyberente.space.compass.WayCompass;
  * @param compass where drivers go
  * @param owners who may use whose vehicle
  */
-record VehicleServices(
+public record VehicleServices(
         CarViewers viewers,
         Messages messages,
         VehicleWords words,

@@ -38,7 +38,7 @@ import de.datenente.cyberente.space.freight.CargoBox;
 import de.datenente.cyberente.space.freight.Crate;
 import de.datenente.cyberente.space.freight.Order;
 import de.datenente.cyberente.space.freight.OrderState;
-import de.datenente.cyberente.space.vehicles.Ship;
+import de.datenente.cyberente.space.vehicles.ship.Ship;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;

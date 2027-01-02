@@ -15,7 +15,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 
 | Aufgabe | Thread | Klasse |
 |---|---|---|
-| Stehende Fahrzeuge | Gespeichert ist nur ein `Marker`; Sitz, Displays und Klickflächen entstehen in `EntitiesLoadEvent` → `runOn(marker)`. Beim Entladen bleibt der Rest im Speicher und käme mit dem Chunk zurück: beim Auflösen auch entfernen, was `!isValid()` ist (nur `isDead()` überspringen). Der Marker folgt alle 10 Ticks; beim Stopp auf Folia bleibt der letzte Platz (höchstens eine halbe Sekunde alt) | `vehicles/CarFleet`, `Car#save` |
+| Stehende Fahrzeuge | Gespeichert ist nur ein `Marker`; Sitz, Displays und Klickflächen entstehen in `EntitiesLoadEvent` → `runOn(marker)`. Beim Entladen bleibt der Rest im Speicher und käme mit dem Chunk zurück: beim Auflösen auch entfernen, was `!isValid()` ist (nur `isDead()` überspringen). Der Marker folgt alle 10 Ticks; beim Stopp auf Folia bleibt der letzte Platz (höchstens eine halbe Sekunde alt) | `vehicles/car/CarFleet`, `Car#save` |
 | Sitze der Mitfahrer | Tick des Autos: Velocity zum Platz neben dem Fahrersitz, kein Teleport je Tick (auf Folia nur async); weiter als 3 Blöcke weg `teleportAsync` mit Fahrgast. Einsteigen im `PlayerInteractEntityEvent` | `CarBody#moveSeats`, `VehicleListener` |
 | Raumschiffe, Reise | Tick per `runOnTimer(seat)`. Auswahl und Landeplatz auf `runGlobal`, dann `runAt(ziel)`. Weltwechsel: Körper entfernen, Pilot, dann Marker teleportieren (Chunk-Ticket am Ziel), dort baut `runOn(marker)` das Schiff neu | `Ship`, `ShipFleet`, `TravelMenu` |
 | Parkhilfe | Sucht einmal je Sekunde: Entfernungen auf der Region des Schiffs, Blöcke und Fahrzeuge je Landeplatz mit `runAt(platz)`, Antwort mit `runOn(seat)` | `ShipParking`, `ParkingSearch` |

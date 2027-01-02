@@ -29,6 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import de.datenente.cyberente.space.vehicles.car.CarSettings;
+import de.datenente.cyberente.space.vehicles.horn.BuiltInHorns;
+import de.datenente.cyberente.space.vehicles.horn.HornKind;
+import de.datenente.cyberente.space.vehicles.horn.HornTune;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

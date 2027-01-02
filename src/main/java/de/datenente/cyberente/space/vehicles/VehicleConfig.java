@@ -24,6 +24,10 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.configuration.BoundedConfig;
+import de.datenente.cyberente.space.vehicles.horn.BuiltInHorns;
+import de.datenente.cyberente.space.vehicles.horn.HornKind;
+import de.datenente.cyberente.space.vehicles.horn.HornTune;
+import de.datenente.cyberente.space.vehicles.model.CarModel;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -55,7 +59,7 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
 
     // region Ranges
     static final double MIN_SPEED_KMH = 1.0;
-    static final double MAX_SPEED_KMH = 100.0;
+    public static final double MAX_SPEED_KMH = 100.0;
     static final int MAX_CARS_PER_CHUNK = 50;
     static final int MAX_ANIMALS_IN_UFO = 12;
     static final double MIN_HORN_VOLUME = 0.1;

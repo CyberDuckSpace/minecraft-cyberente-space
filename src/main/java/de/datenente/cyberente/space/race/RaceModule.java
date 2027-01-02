@@ -58,7 +58,7 @@ import de.datenente.cyberente.space.race.world.RaceWorld;
 import de.datenente.cyberente.space.race.world.TrackYard;
 import de.datenente.cyberente.space.race.world.WayHome;
 import de.datenente.cyberente.space.stakes.Stakes;
-import de.datenente.cyberente.space.vehicles.LentCars;
+import de.datenente.cyberente.space.vehicles.car.LentCars;
 import de.datenente.cyberente.travel.TravelFade;
 import java.time.Clock;
 import java.util.List;

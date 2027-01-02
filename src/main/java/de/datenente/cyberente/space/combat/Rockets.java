@@ -26,7 +26,7 @@ package de.datenente.cyberente.space.combat;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.sounds.SoundGroup;
-import de.datenente.cyberente.space.vehicles.CarViewers;
+import de.datenente.cyberente.space.vehicles.model.CarViewers;
 import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;

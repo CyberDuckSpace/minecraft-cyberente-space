@@ -37,11 +37,11 @@ import org.jspecify.annotations.Nullable;
  * clients play nothing that is bound to a silent entity. Whoever does not see the driver, or if there is none, hears them at the
  * place of the vehicle. For one moment, on the region of the vehicle.
  */
-final class VehicleSound {
+public final class VehicleSound {
 
     /** A sound for one player. */
     @FunctionalInterface
-    interface Voice {
+    public interface Voice {
 
         void play(String sound, SoundCategory category, float volume, float pitch);
 
@@ -56,7 +56,7 @@ final class VehicleSound {
     private final Set<Player> seesDriver;
     private final Set<Player> around;
 
-    VehicleSound(Vehicle vehicle) {
+    public VehicleSound(Vehicle vehicle) {
         this.place = vehicle.seat().getLocation();
         this.driver = vehicle.driver();
         this.seesDriver = this.driver == null || this.driver.isSilent() ? Set.of() : this.driver.getTrackedBy();
@@ -65,18 +65,18 @@ final class VehicleSound {
     }
 
     /** Everybody this close, riders included. No world lookup, so it is safe on Folia. */
-    List<Player> listeners(double blocks) {
+    public List<Player> listeners(double blocks) {
         return this.around.stream()
                 .filter(listener -> listener.getWorld().equals(this.place.getWorld()))
                 .filter(listener -> distance(listener) <= blocks)
                 .toList();
     }
 
-    double distance(Player listener) {
+    public double distance(Player listener) {
         return listener.getLocation().distance(this.place);
     }
 
-    Voice to(Player listener) {
+    public Voice to(Player listener) {
         Player source = this.driver;
         boolean isKnown =
                 source != null && !source.isSilent() && (source.equals(listener) || this.seesDriver.contains(listener));

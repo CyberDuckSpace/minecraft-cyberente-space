@@ -34,6 +34,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.space.vehicles.model.CarModel;
+import de.datenente.cyberente.space.vehicles.model.CarModels;
+import de.datenente.cyberente.space.vehicles.model.VehicleShape;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
