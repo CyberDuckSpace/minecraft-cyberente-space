@@ -197,6 +197,9 @@ final class GuardModelChecks {
 
     private void isHit(TestPlayer java, Zombie guard) throws Exception {
         java.act(() -> {
+            // By day a zombie burns, and right after that a weak hit does nothing
+            guard.setFireTicks(0);
+            guard.setNoDamageTicks(0);
             double before = guard.getHealth();
             java.hit(box(java));
             isTrue(guard.getHealth() < before, "the hit does not count");
