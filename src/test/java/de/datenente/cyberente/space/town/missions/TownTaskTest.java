@@ -61,6 +61,7 @@ class TownTaskTest {
     private final TestTown town = new TestTown();
     private final MissionItem gear = mock();
     private final ErrandTask errand = new ErrandTask(TestMessages.bundled(), this.town.spots);
+    private final LetterTask letters = new LetterTask(TestMessages.bundled(), this.town.spots);
     private final SearchTask search = new SearchTask(TestMessages.bundled(), this.town.spots);
     private final RaceTask race = new RaceTask(TestMessages.bundled(), this.town.spots);
     private final TownRepairTask repair =
@@ -84,7 +85,7 @@ class TownTaskTest {
 
     @Test
     void theyAreOnlyThereWithTheTownAndItsSwitch() {
-        List<MissionTask> all = List.of(this.errand, this.search, this.race, this.repair);
+        List<MissionTask> all = List.of(this.errand, this.letters, this.search, this.race, this.repair);
         all.forEach(task -> assertTrue(task.isOpen(), task.toString()));
         this.town.isOn = false;
         all.forEach(task -> assertFalse(task.isOpen(), task.toString()));
@@ -118,9 +119,13 @@ class TownTaskTest {
         for (int round = 0; round < 2; round++) {
             Set<Location> hidden = new HashSet<>();
             Set<Location> broken = new HashSet<>();
+            Set<Location> boxes = new HashSet<>();
             for (int number = 0; number < 3; number++) {
                 hidden.add(this.search
                         .hidden(step(this.search, round * 3 + number), this.town.world)
+                        .orElseThrow());
+                boxes.add(this.letters
+                        .place(step(this.letters, round * 3 + number), this.town.world)
                         .orElseThrow());
                 broken.add(this.repair
                         .place(step(this.repair, round * 3 + number), this.town.world)
@@ -128,6 +133,7 @@ class TownTaskTest {
             }
             assertEquals(3, hidden.size());
             assertEquals(3, broken.size());
+            assertEquals(3, boxes.size());
         }
     }
 
@@ -144,12 +150,13 @@ class TownTaskTest {
     void theBuiltTownHasEverything() {
         TownLayout layout = TownBlueprint.create().layout();
         this.town.use(layout);
-        for (MissionTask task : List.of(this.errand, this.search, this.race, this.repair)) {
+        for (MissionTask task : List.of(this.errand, this.letters, this.search, this.race, this.repair)) {
             assertTrue(task.isOpen(), task.toString());
             assertTrue(task.place(step(task, 0), this.town.world).isPresent(), task.toString());
         }
         assertTrue(layout.spots(TownLayout.Kind.HIDE).size() >= 8, "a feather twice in one stage");
         assertEquals(3, layout.spots(TownLayout.Kind.REPAIR).size());
+        assertTrue(layout.spots(TownLayout.Kind.LETTER_BOX).size() >= 10, "a letter box twice in one stage");
 
         RaceTask.Start start = this.race.start(this.town.world).orElseThrow();
         PondCourse course = start.pond().course();

@@ -449,6 +449,21 @@
       ]
     },
     {
+      "id": "quakenburg_letters",
+      "name": "Briefe austragen",
+      "description": "Mathilde gibt dir Briefe mit. Wirf jeden in den Briefkasten, der f\u00FCr dich glitzert.",
+      "leader": "mathilde",
+      "type": "transport",
+      "task": { "type": "town_letters" },
+      "repeatLast": true,
+      "coinItem": 10,
+      "stages": [
+        { "amount": 3, "coins": 12, "experience": 40, "items": { "bread": 6 } },
+        { "amount": 6, "coins": 24, "experience": 80, "items": { "iron_ingot": 6 } },
+        { "amount": 10, "coins": 40, "experience": 150, "items": { "gold_ingot": 6 } }
+      ]
+    },
+    {
       "id": "quakenburg_feathers",
       "name": "Glitzerfedern suchen",
       "description": "Der Wind hat Glitzerfedern verstreut. Lauf durch die Stadt: Je n\u00E4her du bist, desto w\u00E4rmer wird es.",
@@ -527,6 +542,7 @@
     "quakenburg_tea",
     "quakenburg_guests",
     "quakenburg_errands",
+    "quakenburg_letters",
     "quakenburg_feathers",
     "quakenburg_race",
     "quakenburg_repairs"

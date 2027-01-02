@@ -58,6 +58,7 @@ Nebenbasen und feste Plätze, bei `haul` nur für den Start.
 | `signal` | Leuchtfeuer einschalten, abwechselnd auf Mond und Mars |
 | `haul` | [Schwere Fracht](../features/missions.md#schwere-fracht), nur mit `gravityLaser`: `target` ist `container`, `engine` oder `satellite`, `from` der Start, `to` das Ziel |
 | `town_errand` | Pakete zwischen den Enten von Quakenburg zustellen |
+| `town_letters` | Briefe in die Briefkästen einer Stadt werfen |
 | `town_search` | Versteckte Glitzerfedern in Quakenburg finden |
 | `pond_race` | Runden mit dem Boot auf dem Teich, jede mit weniger Zeit |
 | `town_repair` | Uhr, Pumpe und Kran in Quakenburg reparieren, `items` ist das Material für jedes Stück |

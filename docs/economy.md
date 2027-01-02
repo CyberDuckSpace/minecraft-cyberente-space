@@ -10,11 +10,11 @@ Die Zeiten sind geschätzt, nicht gemessen.
 |---|---|---|
 | Neu, erster Abend (2 h) | 100 Startgeld, 100 fürs [Tutorial](features/worlds.md#tutorial), 10 am Tag, die ersten zwei Stufen der zwölf Missionen ohne Bedingung (815, davon 135 in Quakenburg) | rund 1000 |
 | Eingespielt, je Stunde | 5 letzte Stufen auf den Planeten zu je rund 12 Minuten mit Flug: im Schnitt 108 Coins und ein Coin-Item zu 48 | rund 780 |
-| Quakenburg, eine Runde | die letzte Stufe aller sechs Missionen in rund 15 Minuten, ohne die 219 für Waren vom Markt | rund 220 |
+| Quakenburg, eine Runde | die letzte Stufe aller sieben Missionen in rund 18 Minuten, ohne die 219 für Waren vom Markt | rund 270 |
 | Verkaufen, je Tag | Erze, Ernte und die Items aus Missionen (rund 75 je letzter Stufe) | höchstens 3000 |
 | Monster, je Stunde | Beute für höchstens 25 Monster zu je 0,5 bis 4 | rund 40 |
 
-Ein eingespielter Abend bringt damit rund 2000. Die 5 Minuten Pause bremsen kaum, weil es 31 Missionen gibt. Monster sind Gefahr, kein Geschäft: Bezahlt wird der Kampf
+Ein eingespielter Abend bringt damit rund 2000. Die 5 Minuten Pause bremsen kaum, weil es 32 Missionen gibt. Monster sind Gefahr, kein Geschäft: Bezahlt wird der Kampf
 in den Missionen.
 
 ## Regeln

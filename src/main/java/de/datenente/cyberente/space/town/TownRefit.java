@@ -34,6 +34,7 @@ import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
 import de.datenente.cyberente.space.moon.station.StationSite;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import de.datenente.cyberente.space.town.build.CableCar;
+import de.datenente.cyberente.space.town.build.LetterBoxes;
 import de.datenente.cyberente.space.town.build.Refit;
 import de.datenente.cyberente.space.town.build.Refit.Change;
 import de.datenente.cyberente.space.town.cable.CableStation;
@@ -108,7 +109,8 @@ public final class TownRefit {
                     Stream.of(CableStation.values())
                             .flatMap(station -> station.signs().stream())
                             .toList()),
-            Step.of("quakenburg_cable_ledge", CableCar.ledges()));
+            Step.of("quakenburg_cable_ledge", CableCar.ledges()),
+            Step.of("quakenburg_letter_boxes", LetterBoxes.refits()));
 
     /** Worlds in which it is being built. */
     private final Set<UUID> working = new HashSet<>();

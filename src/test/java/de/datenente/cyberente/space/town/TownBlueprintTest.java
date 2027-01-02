@@ -133,6 +133,7 @@ class TownBlueprintTest {
                 case BUOY -> assertTrue(at(feet).endsWith("concrete"), spot.toString());
                 case SWIM ->
                     assertTrue(at(feet).equals("water") && isFree(feet.up(1)) && isFree(feet.up(2)), spot.id());
+                case LETTER_BOX -> assertEquals("chiseled_bookshelf", at(feet), spot.toString());
                 default -> assertTrue(canStand(feet), spot + ": " + at(feet) + " on " + at(feet.up(-1)));
             }
         }
@@ -150,6 +151,7 @@ class TownBlueprintTest {
         assertEquals(3, LAYOUT.spots(Kind.JETTY).size());
         assertEquals(3, LAYOUT.spots(Kind.HARBOUR).size());
         assertEquals(12, LAYOUT.spots(Kind.HIDE).size());
+        assertEquals(15, LAYOUT.spots(Kind.LETTER_BOX).size());
         assertEquals(
                 List.of("tour_pond", "tour_harbour", "tour_workshop", "tour_hall", "tour_market"),
                 LAYOUT.spots(Kind.TOUR).stream().map(Spot::id).toList());
@@ -232,9 +234,26 @@ class TownBlueprintTest {
     @Test
     void playersGetToEverySpot() {
         Set<BlockPos> reached = onFoot();
+        Set<Kind> others = Set.of(Kind.BUOY, Kind.SWIM, Kind.LETTER_BOX);
         LAYOUT.spots().stream()
-                .filter(spot -> spot.kind() != Kind.BUOY && spot.kind() != Kind.SWIM)
+                .filter(spot -> !others.contains(spot.kind()))
                 .forEach(spot -> assertTrue(reached.contains(spot.feet()), spot.toString()));
+        for (Spot box : LAYOUT.spots(Kind.LETTER_BOX)) {
+            BlockPos front = front(box);
+            assertTrue(isFree(front), box + " looks at " + at(front));
+            assertTrue(
+                    reached.stream().anyMatch(feet -> distance(feet, front) < 2.5 && feet.y() == 1),
+                    "nobody gets to " + box);
+        }
+    }
+
+    private static BlockPos front(Spot box) {
+        double yaw = Math.toRadians(box.yaw());
+        return box.feet().plus(new BlockPos((int) Math.round(-Math.sin(yaw)), 0, (int) Math.round(Math.cos(yaw))));
+    }
+
+    private static double distance(BlockPos one, BlockPos other) {
+        return Math.hypot(one.x() - other.x(), one.z() - other.z());
     }
 
     /** A boat with a player is 2.6 blocks high. */

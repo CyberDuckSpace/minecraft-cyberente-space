@@ -18,7 +18,7 @@ final class MarketKit {
         BREAD("red", "hay_block[axis=y]", "brown_mushroom_block"),
         FRUIT("green", "melon", "pumpkin"),
         FLOWERS("pink", "potted_red_tulip", "potted_oxeye_daisy"),
-        HONEY("yellow", "honeycomb_block", "beehive[facing=east,honey_level=0]"),
+        HONEY("yellow", "honeycomb_block", LetterBoxes.HONEY),
         REEDS("cyan", "potted_bamboo", "dried_kelp_block"),
         PILLOWS("purple", "white_wool", "light_blue_wool");
 

@@ -69,6 +69,10 @@ public final class TownMissions {
         ErrandWork errands = new ErrandWork(messages, this.missions, gear);
         kind(ErrandTask.TYPE, TaskSettings.Factory.always(new ErrandTask(messages, spots)), errands);
         kind(
+                LetterTask.TYPE,
+                TaskSettings.Factory.always(new LetterTask(messages, spots)),
+                new LetterWork(messages, this.missions, spots));
+        kind(
                 SearchTask.TYPE,
                 TaskSettings.Factory.always(new SearchTask(messages, spots)),
                 new SearchWork(this.services.plugin(), this.services.scheduler(), messages, this.missions));

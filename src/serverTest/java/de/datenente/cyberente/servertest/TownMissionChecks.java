@@ -60,11 +60,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 final class TownMissionChecks {
 
     private static final String ERRANDS = "quakenburg_errands";
+    private static final String LETTERS = "quakenburg_letters";
     private static final String FEATHERS = "quakenburg_feathers";
     private static final String RACE = "quakenburg_race";
     private static final String REPAIRS = "quakenburg_repairs";
     private static final List<String> ALL =
-            List.of("quakenburg_tea", "quakenburg_guests", ERRANDS, FEATHERS, RACE, REPAIRS);
+            List.of("quakenburg_tea", "quakenburg_guests", ERRANDS, LETTERS, FEATHERS, RACE, REPAIRS);
 
     /** Where the ducks stand that may have a parcel. */
     private static final Map<ResidentRole, String> POSTS = Map.of(
@@ -97,6 +98,7 @@ final class TownMissionChecks {
             guest.teleport(spot(TownBlueprint.ARRIVAL));
             sells(guest);
             errand(guest);
+            letters(guest);
             feathers(guest);
             repairs(guest);
             race(guest);
@@ -212,6 +214,39 @@ final class TownMissionChecks {
                 .filter(item -> item != null && item.getType() == material)
                 .mapToInt(ItemStack::getAmount)
                 .sum();
+    }
+
+    /** One of them, and not into a wrong letter box. */
+    private void letters(TestPlayer guest) throws Exception {
+        accept(guest, LETTERS);
+        Assignment step = step(guest);
+        Location box = step.place(this.earth).orElseThrow();
+        Location wrong = this.layout.spots(TownLayout.Kind.LETTER_BOX).stream()
+                .map(spot -> place(spot.feet()))
+                .filter(place -> !place.getBlock().equals(box.getBlock()))
+                .findFirst()
+                .orElseThrow();
+        guest.teleport(spot("hall"));
+        guest.act(() -> {
+            // She gives the letters to whoever has none
+            this.missions.visit(guest.player(), Leader.MATHILDE, () -> true);
+            return true;
+        });
+        eventually(() -> guest.act(() -> count(guest, Material.PAPER)) == step.missing(), "no letters");
+        for (Location place : List.of(wrong, box)) {
+            guest.teleport(place.clone().add(0, -1, 0));
+            guest.act(() -> {
+                guest.rightClick(place.getBlock());
+                return true;
+            });
+            if (place == wrong) isTrue(step(guest).stepId().equals(step.stepId()), "into a wrong letter box");
+        }
+        counted(guest, step);
+        isTrue(guest.act(() -> count(guest, Material.PAPER)) == step.missing() - 1, "the letter is not in the box");
+        guest.act(() -> {
+            guest.player().getInventory().clear();
+            return true;
+        });
     }
 
     private void feathers(TestPlayer guest) throws Exception {

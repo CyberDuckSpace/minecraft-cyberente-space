@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.town.build.CableCar;
+import de.datenente.cyberente.space.town.build.LetterBoxes;
 import de.datenente.cyberente.space.town.build.Refit;
 import de.datenente.cyberente.space.town.build.Refit.Change;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
@@ -139,6 +140,11 @@ class CableStationTest {
     @Test
     void ledgesLeadToTheNewTown() {
         leadToTheNewTown(CableCar.ledges());
+    }
+
+    @Test
+    void letterBoxesLeadToTheNewTown() {
+        leadToTheNewTown(LetterBoxes.refits());
     }
 
     /** What is changed in finished towns is what new ones have. */
