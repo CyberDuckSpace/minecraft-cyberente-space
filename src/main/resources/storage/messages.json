@@ -225,6 +225,7 @@
   "town.mission.repair.goal": "{0}\u00D7 etwas in Quakenburg reparieren, jedes Mal brauchst du {1}",
   "ufo.beam.next-drop": "Strahl: {0} erfasst, loslassen",
   "ufo.beam.next-hold": "Strahl: {0} erfasst, festhalten",
+  "ufo.beam.nobody": "<yellow>Im Strahl hängt gerade niemand.</yellow>",
   "ufo.beam.next-hold-nobody": "Strahl: niemand darunter",
   "air.generator.no-base": "<red>Der Lufterzeuger braucht unter sich 3\u00D73 Metallblöcke</red> <gray>(Eisen, Gold, Diamant, Smaragd oder Netherit).</gray>",
   "air.generator.not-needed": "<gray>Hier gibt es überall Luft, der Lufterzeuger ist nur Deko.</gray>",

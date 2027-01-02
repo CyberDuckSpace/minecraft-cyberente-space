@@ -79,11 +79,11 @@ enum ControlGroup {
                             VehicleAction.BOXES,
                             VehicleAction.HOLD)
                     .with(VehicleInput.SLOT_2, VehicleAction.LET_DOWN)
-                    .with(VehicleInput.SLOT_3, VehicleAction.HORN)
-                    .with(VehicleInput.SLOT_4, VehicleAction.FLY)
-                    .with(VehicleInput.SLOT_5, VehicleAction.MENU)
-                    .with(VehicleInput.SLOT_6, VehicleAction.BEAM_UP)
-                    .with(VehicleInput.SLOT_7, VehicleAction.BEAM_DOWN)),
+                    // So all of them fit into the bar on Bedrock
+                    .with(VehicleInput.SLOT_3, VehicleAction.BEAM_UP, VehicleAction.HORN)
+                    .with(VehicleInput.SLOT_4, VehicleAction.BEAM_DOWN)
+                    .with(VehicleInput.SLOT_5, VehicleAction.FLY)
+                    .with(VehicleInput.SLOT_6, VehicleAction.MENU)),
     /** Like the ships, but they stay in their world. */
     PLANE(
             "controls.group.plane",
@@ -107,11 +107,10 @@ enum ControlGroup {
                     .with(VehicleInput.SLOT_1, VehicleAction.ROCKET, VehicleAction.HOLD)
                     .with(VehicleInput.SLOT_2, VehicleAction.BEAM)
                     .with(VehicleInput.SLOT_3, VehicleAction.LET_DOWN)
-                    .with(VehicleInput.SLOT_4, VehicleAction.HORN)
-                    .with(VehicleInput.SLOT_5, VehicleAction.WAY)
-                    .with(VehicleInput.SLOT_6, VehicleAction.MENU)
-                    .with(VehicleInput.SLOT_7, VehicleAction.BEAM_UP)
-                    .with(VehicleInput.SLOT_8, VehicleAction.BEAM_DOWN));
+                    .with(VehicleInput.SLOT_4, VehicleAction.BEAM_UP, VehicleAction.HORN)
+                    .with(VehicleInput.SLOT_5, VehicleAction.BEAM_DOWN)
+                    .with(VehicleInput.SLOT_6, VehicleAction.WAY)
+                    .with(VehicleInput.SLOT_7, VehicleAction.MENU));
 
     private final String nameKey;
     private final Material icon;

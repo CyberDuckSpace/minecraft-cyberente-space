@@ -46,7 +46,7 @@ vorne ist.
 - **Strahl halten** zieht alle darunter hoch (Radius 2, 5 Blöcke pro Sekunde; der Name in der Leiste zeigt, wie viele): Spieler auf einen freien Platz, bis zu sechs Tiere und
   andere Mobs (`maxAnimalsInUfo`) in den Platz für Tiere, zahme nur vom Besitzer und nicht in der Space Station. Ohne freien Platz hängen Spieler direkt darunter, von den Tieren nur noch eins. Mit `tractorBeam` sind es [weniger](#frachtboxen-und-traktorstrahl).
 - **Loslassen** hält alle auf ihrer Höhe fest, sie fliegen mit. **Kurz klicken** lässt sie los, sie sinken ohne Schaden. **Bedrock:** jedes Tippen zieht hoch, hält fest, lässt los.
-- **Schieben:** Solange jemand festhängt, stehen „Strahl: höher“ und „Strahl: tiefer“ in der Leiste, im Bordmenü und als `/vehicle up` und `down`. Ein Klick ist 1 Block, ein Tippen
+- **Schieben:** Solange jemand festhängt, stehen „Strahl: höher“ (statt der Hupe) und „Strahl: tiefer“ in der Leiste, im Bordmenü und als `/vehicle up` und `down`. Ein Klick ist 1 Block, ein Tippen
   2, gehaltene Taste immer weiter; nie ins UFO oder in den Boden. Spieler nur mit `beamMovesPlayers` ([`vehicle.json`](../configuration/vehicles.md#vehiclejson)).
 - **Tiere absetzen:** in der Leiste das letzte, im Bordmenü jedes einzeln, dort auch als Item. Nicht aus mehr als 32 Blöcken Höhe, in Wände, Lava, Feuer oder die Leere und nicht in
   der Space Station. Ein Tier behält Name, Farbe, Alter, Besitzer und Leben; das Item setzt es genau einmal wieder ab.

@@ -93,6 +93,11 @@ enum VehicleAction {
         return this.opensWindow || this == NEXT;
     }
 
+    /** Whether it is only there as long as somebody hangs in the beam. */
+    boolean isForHanging() {
+        return this == BEAM_UP || this == BEAM_DOWN;
+    }
+
     /** Whether its picture is a compass that shows the way. */
     boolean isCompass() {
         return this == FLY || this == WAY;
