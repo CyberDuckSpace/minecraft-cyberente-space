@@ -121,6 +121,38 @@ class StationZoneTest {
         assertFalse(isKept(block(new BlockPos(0, 1, 150), Material.SEA_LANTERN)), "outside");
     }
 
+    /** An admin has chosen it by two corners: exactly that is protected, without a margin. */
+    @Test
+    void anAreaIsProtectedUpToItsCorners() {
+        BlockPos from = new BlockPos(SITE.x() + 500, 60, SITE.z());
+        StationZone.Building area = StationZone.Building.area(from, from.plus(new BlockPos(9, 20, 9)));
+        assertTrue(this.zone.isFree(this.world, area, null));
+        this.zone.add(any -> Stream.of(area));
+        this.zone.refresh(this.world);
+
+        assertTrue(this.zone.isProtected(inWorld(from)));
+        assertTrue(this.zone.isProtected(inWorld(from.plus(new BlockPos(9, 20, 9)))));
+        assertFalse(this.zone.isProtected(inWorld(from.plus(new BlockPos(10, 0, 0)))));
+        assertFalse(this.zone.isProtected(inWorld(from.plus(new BlockPos(0, 21, 0)))));
+        assertFalse(this.zone.isProtected(inWorld(from.plus(new BlockPos(0, -1, 0)))));
+        assertFalse(this.zone.isBuiltOf(inWorld(from)));
+
+        StationZone.Building beside =
+                StationZone.Building.area(from.plus(new BlockPos(10, 0, 0)), from.plus(new BlockPos(20, 20, 9)));
+        assertTrue(this.zone.isFree(this.world, beside, null));
+        StationZone.Building over =
+                StationZone.Building.area(from.plus(new BlockPos(9, 20, 9)), from.plus(new BlockPos(20, 30, 20)));
+        assertFalse(this.zone.isFree(this.world, over, null));
+        assertTrue(this.zone.isFree(this.world, over, area), "it is the one that is moved");
+        StationZone.Building inStation = StationZone.Building.area(
+                new BlockPos(SITE.x() - 5, FLOOR, SITE.z() - 5), new BlockPos(SITE.x() + 5, FLOOR + 3, SITE.z() + 5));
+        assertFalse(this.zone.isFree(this.world, inStation, null));
+    }
+
+    private Block inWorld(BlockPos place) {
+        return block(new BlockPos(place.x() - SITE.x(), place.y() - FLOOR, place.z() - SITE.z()), Material.STONE);
+    }
+
     @Test
     void itKnowsWhereItsChestsAre() {
         when(this.world.getBlockAt(anyInt(), anyInt(), anyInt()))

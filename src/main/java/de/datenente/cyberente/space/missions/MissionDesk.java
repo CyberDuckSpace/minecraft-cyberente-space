@@ -30,6 +30,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.storage.RewardStorage;
+import de.datenente.cyberente.space.waiting.PutAway;
 import de.datenente.cyberente.space.waiting.WaitingRoom;
 import java.util.ArrayList;
 import java.util.List;
@@ -331,6 +332,10 @@ public final class MissionDesk {
     /** {@code shown} is what the menu showed; only this menu can change it. */
     void deliver(Player player, Assignment shown, Talk talk) {
         if (isAway(player, talk) || isOld(player, shown) || this.steps.isBusy(player.getUniqueId())) return;
+        if (PutAway.isOn(player)) {
+            this.messages.send(player, "build.no-trade");
+            return;
+        }
         Mission mission = shown.mission();
         List<MissionStage.Reward> taken = take(player, shown, talk.leader());
         if (taken.isEmpty()) {

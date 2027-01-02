@@ -27,6 +27,7 @@ import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.google.common.collect.MapMaker;
 import de.datenente.cyberente.npc.ClickNpcListener;
 import de.datenente.cyberente.npc.ClickNpcs;
+import de.datenente.cyberente.npc.NpcKind;
 import de.datenente.cyberente.npc.NpcLook;
 import de.datenente.cyberente.npc.NpcRole;
 import de.datenente.cyberente.npc.Npcs;
@@ -122,10 +123,11 @@ public final class StationNpcs implements Listener, NpcRole {
      *
      * @param kind never change it: NPCs would lose what they do
      */
-    public void offer(StationNpc npc, Npcs core, String kind, NpcJob job) {
+    public NpcKind offer(StationNpc npc, Npcs core, String kind, NpcJob job) {
         PlacedPerson placed = new PlacedPerson(this, core, kind, npc, job);
         core.register(placed);
         this.plugin.getServer().getPluginManager().registerEvents(placed, this.plugin);
+        return placed;
     }
 
     private void click(Player player, String job) {

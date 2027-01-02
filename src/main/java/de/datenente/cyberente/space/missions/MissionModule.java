@@ -31,6 +31,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.bases.OfficialBase;
+import de.datenente.cyberente.space.build.AdminItem;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
@@ -72,6 +73,8 @@ import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.npc.NpcMarkers;
+import de.datenente.cyberente.space.npc.NpcPlacer;
+import de.datenente.cyberente.space.npc.NpcPlaces;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.storage.RewardStorage;
 import de.datenente.cyberente.space.vehicles.Freighters;
@@ -83,6 +86,7 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -112,7 +116,8 @@ public final class MissionModule {
             WayCompass compass,
             Map<String, MissionItem> items,
             HitRules rules,
-            NpcMarkers markers) {}
+            NpcMarkers markers,
+            NpcPlaces npcs) {}
 
     /**
      * What the missions need of the planets.
@@ -142,6 +147,7 @@ public final class MissionModule {
     private final PluginDatabase connection;
     private final MissionBoard board;
     private final LeaderPlaces leaderPlaces = new LeaderPlaces();
+    private final PlacedLeaders placedLeaders;
     private final MissionCommand command;
     private final Missions missions;
     private final FailWatch failWatch;
@@ -160,6 +166,13 @@ public final class MissionModule {
             ToolShop shop,
             RewardStorage storage) {
         this.services = services;
+        this.placedLeaders = new PlacedLeaders(
+                services.messages(),
+                services.features().when(Feature.MISSIONS),
+                services.core().getNpcs(),
+                services.markers(),
+                services.npcs(),
+                this::listen);
         this.heavy = heavy;
         this.weapons = weapons;
         JavaPlugin plugin = services.plugin();
@@ -225,7 +238,10 @@ public final class MissionModule {
         parties(desk, database, runs, events);
         LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, services.markers(), this.leaderPlaces);
         this.gear = gear;
-        this.missions = new Missions(catalog, rules, places, this.board, events, desk, this.leaderPlaces, posts::open);
+        this.missions = new Missions(catalog, rules, places, this.board, events, desk, this.leaderPlaces, leader -> {
+            posts.open(leader);
+            this.placedLeaders.offer(leader, desk);
+        });
         this.rescued = kinds(planets, places, desk.counter(), gear);
         catalog.load(plugin.getDataFolder().toPath());
         // The other plugins are enabled by then
@@ -234,11 +250,20 @@ public final class MissionModule {
         this.failWatch = failing(desk.control(), database, runs);
         this.missions.addListener(this.failWatch);
         leaders(planets, places, posts);
+        // She is a duck and has her own place
+        Leader.all().stream()
+                .filter(leader -> leader != Leader.MATHILDE)
+                .forEach(leader -> this.placedLeaders.offer(leader, desk));
         this.command = new MissionCommand(
                 desk.overview(),
                 desk.admin(logger, services.core().getDatabases().getPlayerDatabase()),
                 messages,
                 enabled);
+    }
+
+    /** Places another leader of the planet. */
+    public AdminItem leaderItem(NpcPlacer placer) {
+        return this.placedLeaders.item(placer);
     }
 
     private FailWatch failing(MissionControl control, MissionDatabase database, PartyRuns runs) {
@@ -384,8 +409,10 @@ public final class MissionModule {
     /** The names of those who have missions in this area now. From any thread. */
     public List<Component> leadersIn(Predicate<Location> area) {
         if (!this.services.features().isOn(Feature.MISSIONS)) return List.of();
-        return this.leaderPlaces.in(area).stream()
-                .map(leader -> leader.name(this.services.messages()))
+        return Stream.concat(
+                        this.leaderPlaces.in(area).stream().map(leader -> leader.name(this.services.messages())),
+                        this.placedLeaders.in(area))
+                .distinct()
                 .toList();
     }
 
