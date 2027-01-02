@@ -259,10 +259,20 @@ final class TownWorkshopChecks {
             guest.player().setGameMode(GameMode.CREATIVE);
             return true;
         });
+        has(guest, 0);
         String ship = put(guest, guest.act(this::ship));
         choose(guest, PAINT, ship, "Blau");
         Thread.sleep(1000);
-        isTrue("white".equals(guest.act(() -> color(inSlot(guest)))), "free without the switch");
+        // He gets it back into any slot
+        List<String> colors = guest.act(() -> items(guest).stream()
+                .map(item -> color(item))
+                .filter(Objects::nonNull)
+                .toList());
+        isTrue(colors.equals(List.of("white")), "free without the switch: " + colors);
+        ship = put(guest, guest.act(() -> {
+            guest.player().getInventory().clear();
+            return ship();
+        }));
         this.server.space("enable free_coins");
         choose(guest, PAINT, ship, "Blau");
         eventually(() -> guest.act(() -> "blue".equals(color(inSlot(guest)))), "not painted for nothing");

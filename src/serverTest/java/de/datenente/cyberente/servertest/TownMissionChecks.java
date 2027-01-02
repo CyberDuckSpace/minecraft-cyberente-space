@@ -285,6 +285,8 @@ final class TownMissionChecks {
                 "no reward");
         accept(guest, REPAIRS);
         for (int i = 0; i < 2; i++) {
+            // For a moment after a step there is none
+            eventually(() -> tracked(guest).filter(REPAIRS::equals).isPresent(), "the stage is over");
             Assignment step = step(guest);
             Location place = step.place(this.earth).orElseThrow();
             guest.teleport(place);
