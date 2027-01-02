@@ -28,12 +28,12 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.space.CyberEnteSpace;
-import de.datenente.cyberente.space.missions.gear.Gear;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionResult;
 import de.datenente.cyberente.space.missions.Missions;
+import de.datenente.cyberente.space.missions.gear.Gear;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.town.TownFixtures;

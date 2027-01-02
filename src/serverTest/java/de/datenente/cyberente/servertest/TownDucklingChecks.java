@@ -122,8 +122,7 @@ final class TownDucklingChecks {
         Player player = guest.player();
         return player.getLocation().getNearbyEntitiesByType(Chicken.class, 16).stream()
                 .filter(chick -> !chick.isAdult() && player.canSee(chick) && !chick.isInvisible())
-                .sorted(Comparator.comparingDouble(
-                        chick -> chick.getLocation().distanceSquared(player.getLocation())))
+                .sorted(Comparator.comparingDouble(chick -> chick.getLocation().distanceSquared(player.getLocation())))
                 .toList();
     }
 
