@@ -37,6 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
@@ -61,6 +62,9 @@ public final class TimesCorner {
     private static final LentCars.Kind CAR = new LentCars.Kind("sports", 1);
 
     private static final int LINE_WIDTH = 220;
+
+    /** Dark blue of the logo, a little transparent: light letters stand out on it. */
+    private static final Color BACKGROUND = Color.fromARGB(0xD0, 0x0E, 0x1A, 0x33);
 
     /** In one lobby. Only on the region of the corner. */
     private static final class Things {
@@ -136,6 +140,7 @@ public final class TimesCorner {
             display.setBillboard(Display.Billboard.VERTICAL);
             display.setBrightness(new Display.Brightness(15, 15));
             display.setLineWidth(LINE_WIDTH);
+            display.setBackgroundColor(BACKGROUND);
             display.text(this.board.text(course));
         });
     }

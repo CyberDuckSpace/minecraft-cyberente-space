@@ -34,6 +34,9 @@ import net.kyori.adventure.text.Component;
 /** The best times as text, for the boards and the menus. From any thread. */
 public final class TimesBoard {
 
+    /** The first three stand out. */
+    private static final List<String> MEDALS = List.of("race.times.gold", "race.times.silver", "race.times.bronze");
+
     private final Messages messages;
     private final RaceTimes times;
     private final List<TimedCourse> courses;
@@ -59,14 +62,20 @@ public final class TimesBoard {
 
     /** The name of the course with its best times below. */
     public Component text(TimedCourse course) {
-        Component text = this.messages.text("race.times.course", this.messages.text(course.messageKey()));
+        Component text = this.messages
+                .text("race.times.course", this.messages.text(course.messageKey()))
+                .appendNewline()
+                .append(this.messages.text("race.times.line"));
         List<BestTime> found = this.best.getOrDefault(course, List.of());
         if (found.isEmpty()) return text.appendNewline().append(this.messages.text("race.times.none"));
         for (int place = 0; place < found.size(); place++) {
             BestTime time = found.get(place);
             text = text.appendNewline()
                     .append(this.messages.text(
-                            "race.times.row", place + 1, time.player(), RaceClock.show(time.millis())));
+                            place < MEDALS.size() ? MEDALS.get(place) : "race.times.row",
+                            place + 1,
+                            time.player(),
+                            RaceClock.show(time.millis())));
         }
         return text;
     }
