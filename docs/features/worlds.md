@@ -138,8 +138,10 @@ gespielt hat, bekommt einmal einen Hinweis. Sonst `/tutorial` oder „Tutorial�
 | Das Menü | Orion | Aufgabe: im Menü auf „Tutorial“ klicken |
 | Der Raumanzug | Luna | Flug in die Ausbildungshalle, Aufgabe: den geliehenen Anzug anziehen (braucht `suit`) |
 | Fahrzeuge | Ares | Aufgabe: in das orange Auto steigen (braucht `cars`) |
-| Mond, Mars, Erde, Verdania | Luna, Ares, Gaia, Silva | vor den Modellen in der Halle der Basen, nur Welten, die an sind |
 | Abschluss | Orion | Startpaket und erste Mission |
+
+Das ist das **Haupttutorial** mit den Grundlagen. **Nebentutorials** (`Part.SIDE`) wählt man einzeln bei `/tutorial`: Mond, Mars, Erde und Verdania mit Luna, Ares, Gaia und Silva, vor den Modellen in der
+Halle der Basen, nur Welten, die an sind. Fürs Startpaket braucht man sie nicht.
 
 - **Überspringen und Abbrechen** wie bei [Fridolin](duck-town.md): Rechtsklick und Schlag auf die Figur, beides mit Nachfrage. Gemeinsames liegt in `tour/`. Jeder Halt ist ein Checkpoint; `/tutorial` macht dort
   weiter oder zeigt alle zur Auswahl.
@@ -148,7 +150,7 @@ gespielt hat, bekommt einmal einen Hinweis. Sonst `/tutorial` oder „Tutorial�
 - **Kameraflug:** Zuschauermodus durch eine unsichtbare Anzeige (`CameraFlight`), ohne Mod. Schleichen beendet ihn. Auf Bedrock gibt es ihn nicht, dort wird kurz ausgeblendet.
 - **Zurück wie vorher:** Ort, Spielmodus und Fliegen stehen am Spieler (`BeforeTutorial`), auch nach Abmelden, Absturz oder Serverstopp spätestens beim nächsten Beitritt. Wer stirbt, weggeht oder in eine andere Welt
   kommt, bleibt dort.
-- **Startpaket**, einmal je Spieler, der alle Halte mitgemacht hat (`StarterPack`, `SeenStops`). Übersprungene und nicht erledigte Aufgaben holt man mit `/tutorial` nach. Darin: Raumanzug aus Leder, 16 Brote und 100 Coins, wenn es Geld gibt. Ohne Platz wartet es. Dazu die Mission „Mondkristalle“, wenn Missionen an sind.
+- **Startpaket**, einmal je Spieler, der alle Halte des Haupttutorials mitgemacht hat (`StarterPack`, `SeenStops`). Übersprungene und nicht erledigte Aufgaben holt man mit `/tutorial` nach. Darin: Raumanzug aus Leder, 16 Brote und 100 Coins, wenn es Geld gibt. Ohne Platz wartet es. Dazu die Mission „Mondkristalle“, wenn Missionen an sind.
 - Höchstens acht Spieler gleichzeitig; wer dann beitritt, startet es später mit `/tutorial`.
 
 ## Spielecke

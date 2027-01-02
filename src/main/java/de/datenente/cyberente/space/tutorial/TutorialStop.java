@@ -30,9 +30,10 @@ import de.datenente.cyberente.space.tour.TourStep;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
-/** What a new player sees in the Space Station, in this order. */
+/** What a player can learn in the Space Station: the main tutorial in this order, and single ones beside it. */
 enum TutorialStop implements TourStep {
     WELCOME(
+            Part.MAIN,
             "welcome",
             "tutorial.place.welcome",
             "tutorial.stop.welcome",
@@ -42,6 +43,7 @@ enum TutorialStop implements TourStep {
             null,
             null),
     STATION(
+            Part.MAIN,
             "station",
             "tutorial.place.station",
             "tutorial.stop.station",
@@ -51,6 +53,7 @@ enum TutorialStop implements TourStep {
             CameraPath.AROUND_THE_STATION,
             null),
     MENU(
+            Part.MAIN,
             "menu",
             "tutorial.place.menu",
             "tutorial.stop.menu",
@@ -60,6 +63,7 @@ enum TutorialStop implements TourStep {
             null,
             TaskKind.MENU),
     SUIT(
+            Part.MAIN,
             "suit",
             "tutorial.place.suit",
             "tutorial.stop.suit",
@@ -69,6 +73,7 @@ enum TutorialStop implements TourStep {
             CameraPath.INTO_THE_TRAINING,
             TaskKind.SUIT),
     VEHICLE(
+            Part.MAIN,
             "vehicle",
             "tutorial.place.vehicle",
             "tutorial.stop.vehicle",
@@ -78,6 +83,7 @@ enum TutorialStop implements TourStep {
             null,
             TaskKind.RIDE),
     MOON(
+            Part.SIDE,
             "moon",
             "tutorial.place.moon",
             "tutorial.stop.moon",
@@ -87,6 +93,7 @@ enum TutorialStop implements TourStep {
             CameraPath.INTO_THE_BASES,
             null),
     MARS(
+            Part.SIDE,
             "mars",
             "tutorial.place.mars",
             "tutorial.stop.mars",
@@ -96,6 +103,7 @@ enum TutorialStop implements TourStep {
             null,
             null),
     EARTH(
+            Part.SIDE,
             "earth",
             "tutorial.place.earth",
             "tutorial.stop.earth",
@@ -105,6 +113,7 @@ enum TutorialStop implements TourStep {
             null,
             null),
     VERDANIA(
+            Part.SIDE,
             "verdania",
             "tutorial.place.verdania",
             "tutorial.stop.verdania",
@@ -114,6 +123,7 @@ enum TutorialStop implements TourStep {
             null,
             null),
     FAREWELL(
+            Part.MAIN,
             "farewell",
             "tutorial.place.farewell",
             "tutorial.stop.farewell",
@@ -123,6 +133,13 @@ enum TutorialStop implements TourStep {
             null,
             null);
 
+    enum Part {
+        /** The basics, one after the other. All of them together bring the {@link StarterPack}. */
+        MAIN,
+        /** Whoever wants to know more: each one alone, whenever he wants. */
+        SIDE
+    }
+
     /** What the player does there himself. */
     enum TaskKind {
         MENU,
@@ -130,6 +147,7 @@ enum TutorialStop implements TourStep {
         RIDE
     }
 
+    private final Part part;
     private final String id;
     private final String nameKey;
     private final String linesKey;
@@ -144,6 +162,7 @@ enum TutorialStop implements TourStep {
      * @param flight only for Java players
      */
     TutorialStop(
+            Part part,
             String id,
             String nameKey,
             String linesKey,
@@ -152,6 +171,7 @@ enum TutorialStop implements TourStep {
             @Nullable Feature feature,
             @Nullable CameraPath flight,
             @Nullable TaskKind task) {
+        this.part = part;
         this.id = id;
         this.nameKey = nameKey;
         this.linesKey = linesKey;
@@ -170,6 +190,10 @@ enum TutorialStop implements TourStep {
     @Override
     public String nameKey() {
         return this.nameKey;
+    }
+
+    boolean isSide() {
+        return this.part == Part.SIDE;
     }
 
     /** What the guide says, one sentence after the other. */

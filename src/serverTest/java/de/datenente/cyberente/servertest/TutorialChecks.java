@@ -89,6 +89,7 @@ final class TutorialChecks {
         check("a new player sees everything from his first join on and gets his pack", this::showsEverything);
         check("who sees it again gets nothing twice", this::givesOnce);
         check("who leaves out stops gets the pack once he has made up for them", this::packNeedsAll);
+        check("a side tutorial is one stop, and the main one goes on where it was", this::teachesMore);
         check("without room the pack waits, also after a disconnect", this::packWaits);
         check("a click asks before a stop is skipped, a hit before the end", this::asks);
         check("who leaves in the middle of a flight is back as he was", this::leavesInFlight);
@@ -275,7 +276,7 @@ final class TutorialChecks {
             return true;
         });
         eventually(() -> guest.act(() -> guest.player().isInsideVehicle()), "he cannot get in");
-        BaseChecks.patiently(() -> chat(guest).contains("Das ist mein Mond"), "it does not count");
+        BaseChecks.patiently(() -> chat(guest).contains("Das war deine Ausbildung"), "it does not count");
         eventually(() -> guest.act(() -> car(lots).isEmpty()), "the car stays");
     }
 
@@ -345,9 +346,27 @@ final class TutorialChecks {
         }
     }
 
+    private void teachesMore() throws Exception {
+        try (TestPlayer guest = TestPlayer.joined(this.server, "TutorialMore")) {
+            guest.act(() -> {
+                guest.player().getPersistentDataContainer().set(key("tutorial"), PersistentDataType.STRING, "suit");
+                return true;
+            });
+            Location before = place(guest);
+            command(guest, "tutorial");
+            press(guest, "Nebentutorial Mond");
+            BaseChecks.patiently(() -> chat(guest).contains("Das ist mein Mond"), "Luna says nothing");
+            BaseChecks.patiently(() -> chat(guest).contains("noch mehr zu lernen"), "it does not end");
+            isTrue(!chat(guest).contains("Startpaket"), "he hears of the pack");
+            eventually(() -> isFree(guest), "he is not released");
+            isBack(guest, before);
+            command(guest, "tutorial");
+            eventually(() -> dialog(guest).contains("Weitermachen: Der Raumanzug"), "he cannot go on there");
+        }
+    }
+
     private static void sawAll(TestPlayer guest) throws Exception {
-        List<String> stops = List.of(
-                "welcome", "station", "menu", "suit", "vehicle", "moon", "mars", "earth", "verdania", "farewell");
+        List<String> stops = List.of("welcome", "station", "menu", "suit", "vehicle", "farewell");
         guest.act(() -> {
             guest.player()
                     .getPersistentDataContainer()
@@ -572,11 +591,11 @@ final class TutorialChecks {
         });
         try (TestPlayer guest = knowing("TutorialHole")) {
             command(guest, "tutorial");
-            eventually(() -> dialog(guest).contains("Der Mond"), "no choice");
+            eventually(() -> dialog(guest).contains("Nebentutorial Mond"), "no choice");
             isTrue(!dialog(guest).contains("Der Raumanzug"), "a stop without its hall");
-            isTrue(!dialog(guest).contains("Der Mars"), "a stop while Mars is off");
-            press(guest, "Der Mond");
-            eventually(() -> chat(guest).contains("Das war deine Ausbildung"), "it does not go on");
+            isTrue(!dialog(guest).contains("Nebentutorial Mars"), "a stop while Mars is off");
+            press(guest, "Nebentutorial Mond");
+            eventually(() -> chat(guest).contains("noch mehr zu lernen"), "it does not go on");
             isTrue(!chat(guest).contains("Das ist mein Mond"), "Luna is in the stone");
         } finally {
             mark(lobby, training, true);

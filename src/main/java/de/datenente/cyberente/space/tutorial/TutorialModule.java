@@ -150,7 +150,8 @@ public final class TutorialModule {
     private void open(Player player) {
         if (this.tutorials.isGuiding(player)) this.questions.askWhatNow(player);
         else if (this.tutorials.memory().knowsTour(player)) {
-            this.tutorials.findStops(player, (lobby, stops) -> this.questions.chooseStop(player, stops));
+            this.tutorials.findStops(
+                    player, (lobby, stops) -> this.questions.chooseStop(player, Tutorials.mainFirst(stops)));
         } else this.tutorials.start(player, null);
     }
 
