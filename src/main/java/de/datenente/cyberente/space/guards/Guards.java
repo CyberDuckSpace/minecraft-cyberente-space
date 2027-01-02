@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import org.bukkit.Bukkit;
@@ -56,6 +57,7 @@ public final class Guards {
      *
      * @param stations the station a block belongs to, empty outside of all zones; from any thread
      * @param isWatched whether a player is close enough to a place; asked on its region
+     * @param look gives one the model of the resource pack
      */
     public record Services(
             TaskScheduler scheduler,
@@ -64,7 +66,8 @@ public final class Guards {
             LaserBolts bolts,
             Function<Block, Optional<Station>> stations,
             Predicate<Location> isWatched,
-            BooleanSupplier enabled) {}
+            BooleanSupplier enabled,
+            Consumer<IronGolem> look) {}
 
     private final Services services;
     private final GuardFigure look;
@@ -137,6 +140,7 @@ public final class Guards {
             this.roster.dismiss(duty);
             return false;
         }
+        this.services.look().accept(figure);
         guard.sound(Sound.ENTITY_WARDEN_EMERGE);
         this.services.scheduler().runOnTimer(figure, task -> guard.step(), null, Guard.STEP_TICKS, Guard.STEP_TICKS);
         return true;

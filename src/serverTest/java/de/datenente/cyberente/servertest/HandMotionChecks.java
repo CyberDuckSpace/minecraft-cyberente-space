@@ -56,6 +56,9 @@ final class HandMotionChecks {
 
     private static final List<Feature> NEEDED = List.of(Feature.GUNS, Feature.MINING_TOOLS);
 
+    /** Longer than that of any gun. */
+    private static final int PAUSE_TICKS = 40;
+
     private final SpaceServerTest server;
 
     HandMotionChecks(SpaceServerTest server) {
@@ -197,7 +200,17 @@ final class HandMotionChecks {
             Thread.sleep(1000);
             String seen = player.act(() -> player.content("ClientboundCooldownPacket"));
             isTrue(seen.split("laser_smg", -1).length > 2, "no burst number " + burst + ": " + seen);
-            isTrue(!player.act(() -> player.player().hasCooldown(smg)), "it goes on for ever");
+            player.act(() -> {
+                player.forgetPackets();
+                return true;
+            });
+            Thread.sleep(500);
+            player.act(() -> {
+                isTrue(!player.got("ClientboundCooldownPacket"), "it goes on for ever");
+                // Only his client lets the pause pass
+                for (int tick = 0; tick < PAUSE_TICKS; tick++) player.tick();
+                return true;
+            });
         }
     }
 
@@ -292,7 +305,15 @@ final class HandMotionChecks {
     private void shoots(TestPlayer player, TestPlayer other) throws Exception {
         hold(player, other, LaserGun.ID);
         // In the hand it becomes a crossbow
-        eventually(() -> isCrossbow(last(player, other)), "others do not see it with both arms");
+        eventually(
+                () -> {
+                    player.act(() -> {
+                        player.tick();
+                        return true;
+                    });
+                    return isCrossbow(last(player, other));
+                },
+                "others do not see it with both arms");
         ItemStack gun = player.act(() -> player.player().getInventory().getItemInMainHand());
         forget(player, other);
         ItemStack used = gun.clone();

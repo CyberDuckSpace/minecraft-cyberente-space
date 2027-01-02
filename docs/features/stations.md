@@ -61,6 +61,8 @@ Kreativ-Inventar.
   `/kill` und der Sturz ins Leere wirken weiter, Fahrzeuge lassen sich weiter durch Schläge einpacken.
 - **Ablauf:** Ist ein Monster in der Zone und ein Spieler höchstens 40 Blöcke entfernt, gräbt sich in 2 Sekunden eine Wache aus dem Boden und schießt mit dem Laser der Laser Gun (6 Schaden, alle 0,8
   Sekunden), auch wenn `guns` aus ist, nicht durch Wände. Nach 4 ruhigen Sekunden versinkt sie, geht der letzte Spieler, sofort. Zuschauer zählen nicht.
+- **Aussehen:** mit Resource Pack ab 7.2.0 ein Roboter in Weiß und Türkis mit Gewehr (`guards/GuardModel`), ohne Pack ein Eisengolem. Der Golem macht weiter alles, `GuardBodies` zeigt nur
+  das Modell an seiner Stelle. Auf Bedrock trägt es ein unsichtbarer Rüstungsständer.
 - **Höchstens 4 Wachen** je Hauptstation (mit allem, was dazugehört) und je Nebenbasis, für jedes Monster eine.
 - **Verschont** werden Spieler, Tiere, Dorfbewohner, Gegner und Gerettete aus Missionen, Monster mit Namen oder Leine, gezähmte, stillgelegte und unverwundbare und der Enderdrache. Auf Wither und Wärter
   schießen sie.

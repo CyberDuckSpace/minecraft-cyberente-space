@@ -40,6 +40,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
+import de.datenente.cyberente.space.guards.GuardBodies;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
 import de.datenente.cyberente.space.missions.combat.DefeatWork;
@@ -118,7 +119,8 @@ public final class MissionModule {
             Map<String, MissionItem> items,
             HitRules rules,
             NpcMarkers markers,
-            NpcPlaces npcs) {}
+            NpcPlaces npcs,
+            GuardBodies guards) {}
 
     /**
      * What the missions need of the planets.
@@ -316,7 +318,8 @@ public final class MissionModule {
         listen(new SiteField(messages, this.board));
         CyberEnteCore core = this.services.core();
         LaserBolts bolts = new LaserBolts(this.services.plugin(), tasks, core.getBedrockPacks());
-        Enemies enemies = new Enemies(tasks, messages, this.board, this.services.rules(), bolts);
+        Enemies enemies =
+                new Enemies(tasks, messages, this.board, this.services.rules(), bolts, this.services.guards()::wear);
         listen(enemies);
         HerdGlow glow = new HerdGlow(
                 this.services.plugin(),

@@ -236,7 +236,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
             motion.twoHands();
         });
         group("bolts", () -> new BoltChecks(this).run());
-        group("guards", () -> new GuardChecks(this).run());
+        group("guards", () -> {
+            new GuardChecks(this).run();
+            new GuardModelChecks(this).run();
+        });
         group("rockets", () -> new RocketChecks(this).run());
         group("planes", () -> new PlaneChecks(this).run());
         group("combat", () -> new CombatChecks(this).run());

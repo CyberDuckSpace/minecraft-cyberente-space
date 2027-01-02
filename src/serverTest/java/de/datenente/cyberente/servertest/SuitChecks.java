@@ -408,7 +408,7 @@ final class SuitChecks {
                 .flatMap(item -> ModuleItems.kindOf(item).stream())
                 .distinct()
                 .count();
-        isTrue(modules == 33, modules + " modules");
+        isTrue(modules == 36, modules + " modules");
         ItemStack bench = items().create("suit_bench").orElseThrow();
         isTrue(all.contains(bench), "no bench");
         BlockDataMeta meta = (BlockDataMeta) bench.getItemMeta();
