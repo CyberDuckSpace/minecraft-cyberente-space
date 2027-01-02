@@ -17,3 +17,20 @@ Welt Koordinaten hat. Geld und Mission sind höchstens 5 Sekunden alt. Jeder ble
   solange die einen zurückgebracht werden und andere noch draußen sind, auch in der Party.
 - **Name und Logo:** Der Servername ist `network.server` in der `config.json` von Core, ohne ihn steht dort „CyberEnte“. Das Logo sehen Java-Spieler mit Resource Pack.
 - **Andere Plugins:** Zeigt ein anderes Plugin oder `/scoreboard` dort schon etwas an, bleibt sie weg. Anzeigen in der Tabliste und unter den Namen bleiben. Nicht auf Folia.
+
+## Töne
+
+In `/settings` unter „Töne“ stellt jeder für sich ein: an, leiser oder aus. Gilt auf allen Servern. Es steht nur da, was eingeschaltet ist.
+
+| Gruppe | Was dazugehört |
+|---|---|
+| Quaken von anderen | fremde [Quakophone](duck-town.md#erfindungen); das eigene hört man immer |
+| Enten in Quakenburg | Enten, Küken und der Quak-Klicker |
+| Missionen | angenommen, gefunden, geschafft |
+| Waffen | Laser und Raketen, auch von Fahrzeugen und Gegnern |
+| Strahlen | Traktorstrahl, Mining-Laser, Gravitationslaser |
+| Jetpack | – |
+| Warnungen | leerer Akku, Meteorschauer, Gegner in der Nähe |
+| Motorgeräusche | wie bisher, steht auch bei der Bedienung der Fahrzeuge (nur an und aus) |
+
+Neue Gruppe: eine Zeile in `sounds/SoundGroup`; abgespielt wird mit `play` oder `around`. Die Töne von Core und CyberEnte gehören nicht dazu.

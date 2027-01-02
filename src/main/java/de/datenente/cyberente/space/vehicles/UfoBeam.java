@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.worlds.SafeFall;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,6 +39,7 @@ import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Boss;
@@ -193,7 +195,7 @@ final class UfoBeam {
             }
         }
         world.spawnParticle(Particle.ELECTRIC_SPARK, from, 12, 0.3, 0.1, 0.3, 0.2);
-        world.playSound(ufo, Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 0.4f, 1.8f);
+        SoundGroup.BEAMS.around(ufo, Sound.ENTITY_LIGHTNING_BOLT_IMPACT, SoundCategory.PLAYERS, 0.4f, 1.8f);
     }
 
     /** Hurts whoever is right below, but nobody in the lobby. */
@@ -228,7 +230,7 @@ final class UfoBeam {
             Location spot = ufo.clone().add(Math.cos(angle) * radius, -down, Math.sin(angle) * radius);
             world.spawnParticle(Particle.END_ROD, spot, 1, 0, 0, 0, 0);
         }
-        if (tick % 10 == 0) world.playSound(ufo, Sound.BLOCK_BEACON_AMBIENT, 1f, 2f);
+        if (tick % 10 == 0) SoundGroup.BEAMS.around(ufo, Sound.BLOCK_BEACON_AMBIENT, SoundCategory.PLAYERS, 1f, 2f);
     }
     // endregion
 

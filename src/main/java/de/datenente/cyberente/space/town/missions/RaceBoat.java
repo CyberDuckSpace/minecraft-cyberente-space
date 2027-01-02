@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.town.missions;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.Missions;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.town.missions.PondCourse.Point;
 import de.datenente.cyberente.space.town.times.PondTimes;
 import java.util.Optional;
@@ -130,15 +131,18 @@ final class RaceBoat {
         switch (running.move(this.start.point(this.boat.getLocation()), now)) {
             case NONE -> {}
             case STARTED, GATE ->
-                driver.playSound(driver.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 1f, 1.5f);
+                SoundGroup.MISSIONS.play(
+                        driver, driver.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 1f, 1.5f);
             case TOO_SLOW -> {
                 this.messages.send(driver, "town.mission.race.slow");
-                driver.playSound(driver.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 1f, 0.7f);
+                SoundGroup.MISSIONS.play(
+                        driver, driver.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 1f, 0.7f);
             }
             case FINISHED -> {
                 // The next one begins when it is saved
                 this.lap = null;
-                driver.playSound(driver.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.7f, 1.4f);
+                SoundGroup.MISSIONS.play(
+                        driver, driver.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.7f, 1.4f);
                 this.times.finished(driver, running.lastMillis());
                 this.missions.countStep(driver, assignment).thenAccept(isCounted -> {
                     if (isCounted) return;

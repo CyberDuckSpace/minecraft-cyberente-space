@@ -27,6 +27,10 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.CyberEnte;
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.preferences.SettingStore;
+import de.datenente.cyberente.space.sounds.Loudness;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.town.inventions.Invention;
 import de.datenente.cyberente.space.town.inventions.InventionItems;
 import de.datenente.cyberente.space.town.inventions.QuackophoneLevels;
@@ -417,6 +421,7 @@ final class InventionChecks {
             });
             isTrue(quacks(player) == 1, "he hears " + quacks(player));
             isTrue(quacks(other) == 1, "the other one hears " + quacks(other));
+            quiet(player, other);
             toggleVanish(player);
             player.act(() -> {
                 player.player().setCooldown(player.player().getInventory().getItemInMainHand(), 0);
@@ -425,6 +430,25 @@ final class InventionChecks {
             isTrue(quacks(player) == 2, "invisible he does not hear himself");
             isTrue(quacks(other) == 1, "it gives him away");
             toggleVanish(player);
+        }
+    }
+
+    /** The other one does not want to hear it, and then only a little. */
+    private void quiet(TestPlayer player, TestPlayer other) throws Exception {
+        SettingStore store = JavaPlugin.getPlugin(CyberEnteCore.class).getSettingStore();
+        for (Loudness wanted : List.of(Loudness.OFF, Loudness.QUIET)) {
+            other.act(() -> {
+                store.choose(other.player(), SoundGroup.QUACKS.setting(), wanted);
+                other.forgetPackets();
+                return true;
+            });
+            player.act(() -> {
+                player.player().setCooldown(player.player().getInventory().getItemInMainHand(), 0);
+                player.forgetPackets();
+                return use(player);
+            });
+            isTrue(quacks(player) == 1, "the player does not hear himself");
+            isTrue(quacks(other) == (wanted == Loudness.OFF ? 0 : 1), wanted + ": hears " + quacks(other));
         }
     }
     // endregion

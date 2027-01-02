@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.gravity;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.moon.laser.LaserBeam;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.tools.HandTool;
 import java.util.List;
 import org.bukkit.Color;
@@ -75,7 +76,7 @@ final class GravityBeam {
         Location end = RegionRay.cast(eye, eye.getDirection(), reach, 0, entity -> false)
                 .end();
         LaserBeam.show(muzzle, end, MISS, scheduler);
-        eye.getWorld().playSound(muzzle, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.4f, 2f);
+        SoundGroup.BEAMS.around(muzzle, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.4f, 2f);
     }
 
     /** The way is one in the world. A display that looks where the object or monster looks would turn it once more. */

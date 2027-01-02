@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.guns;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.moon.laser.LaserBolts;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.tools.HandTool;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import java.util.function.BiPredicate;
@@ -128,7 +129,8 @@ public final class LaserShot {
         aim.getWorld().spawnParticle(Particle.CRIT, way.end(), 6, 0.1, 0.1, 0.1, 0.15);
         if (way.hits() == 0) return false;
         if (shooter instanceof Player player) {
-            player.playSound(player, Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.PLAYERS, 0.4f, 1.6f);
+            SoundGroup.WEAPONS.play(
+                    player, player.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.PLAYERS, 0.4f, 1.6f);
         }
         return true;
     }

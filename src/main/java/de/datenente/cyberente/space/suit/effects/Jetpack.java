@@ -28,6 +28,7 @@ import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.battery.DeviceKind;
 import de.datenente.cyberente.space.battery.DevicePower;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
 import java.util.List;
 import java.util.Map;
@@ -196,6 +197,6 @@ final class Jetpack {
         back.add(back.getDirection().setY(0).multiply(-0.35)).add(0, 0.7, 0);
         player.getWorld().spawnParticle(Particle.FLAME, back, 4, 0.12, 0.05, 0.12, 0.02);
         player.getWorld().spawnParticle(Particle.SMOKE, back, 3, 0.12, 0.05, 0.12, 0.02);
-        player.getWorld().playSound(back, Sound.ENTITY_BREEZE_IDLE_AIR, SoundCategory.PLAYERS, 0.4f, 1.6f);
+        SoundGroup.JETPACK.around(back, Sound.ENTITY_BREEZE_IDLE_AIR, SoundCategory.PLAYERS, 0.4f, 1.6f);
     }
 }

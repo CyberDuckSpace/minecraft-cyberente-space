@@ -25,11 +25,13 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.moon.laser.LaserBolt;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
@@ -115,6 +117,6 @@ final class VehicleLaser {
             this.vehicle.guns().bolts().show(from, end.toLocation(world), LOOK);
         }
         world.spawnParticle(Particle.CRIT, end.toLocation(world), 8, 0.2, 0.2, 0.2, 0.2);
-        world.playSound(place, Sound.ENTITY_BLAZE_SHOOT, 0.8f, 1.9f);
+        SoundGroup.WEAPONS.around(place, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.8f, 1.9f);
     }
 }

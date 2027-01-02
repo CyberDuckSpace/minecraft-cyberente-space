@@ -58,6 +58,7 @@ import de.datenente.cyberente.space.planets.PlanetModule;
 import de.datenente.cyberente.space.race.RaceModule;
 import de.datenente.cyberente.space.shop.FlagShop;
 import de.datenente.cyberente.space.shop.ShopModule;
+import de.datenente.cyberente.space.sounds.SoundMenu;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.suit.SuitSetup;
@@ -278,6 +279,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 recipesCommand,
                 missionModule.oldCommand(),
                 townSetup.command(baseActions, fridolin)));
+        new SoundMenu(shared, taskScheduler, messages, features, List.of(vehicleModule.engineSounds())).add();
         commands.root();
         commands.help();
     }

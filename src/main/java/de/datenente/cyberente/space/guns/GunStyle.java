@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.guns;
 
 import de.datenente.cyberente.space.moon.laser.LaserBolt;
 import de.datenente.cyberente.space.moon.laser.LaserBolts;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import java.util.List;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -74,7 +75,7 @@ public enum GunStyle {
     void show(Location muzzle, Location end, LaserBolts bolts) {
         bolts.show(muzzle, end, this.bolt);
         for (Noise noise : this.noises) {
-            muzzle.getWorld().playSound(muzzle, noise.sound(), SoundCategory.PLAYERS, noise.volume(), noise.pitch());
+            SoundGroup.WEAPONS.around(muzzle, noise.sound(), SoundCategory.PLAYERS, noise.volume(), noise.pitch());
         }
     }
 }

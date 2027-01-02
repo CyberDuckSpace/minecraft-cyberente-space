@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.combat.Squad;
 import de.datenente.cyberente.space.missions.site.Site;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -80,6 +81,7 @@ public final class AnimalRescue extends CampRescue {
 
     @Override
     void thank(Player player) {
-        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.NEUTRAL, 1f, 1.2f);
+        SoundGroup.MISSIONS.play(
+                player, player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.NEUTRAL, 1f, 1.2f);
     }
 }

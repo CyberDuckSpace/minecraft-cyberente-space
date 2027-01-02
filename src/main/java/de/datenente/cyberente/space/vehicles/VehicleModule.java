@@ -33,6 +33,7 @@ import de.datenente.cyberente.platform.BedrockPacks;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
+import de.datenente.cyberente.settings.PlayerSetting;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RocketItem;
 import de.datenente.cyberente.space.combat.Rockets;
@@ -120,6 +121,7 @@ public final class VehicleModule {
     private final DriverControls controls;
     private final ControlStyle style;
     private final ControlMenu controlMenu;
+    private final PlayerSetting engineSounds;
 
     /**
      * @param station where the ships land on the moon as long as it has no landing pad
@@ -180,12 +182,9 @@ public final class VehicleModule {
         for (ControlGroup group : ControlGroup.values()) {
             core.getMenuAreas().addSetting(this.style.area(), this.controlMenu.setting(group, this::isOn));
         }
-        core.getMenuAreas()
-                .addSetting(
-                        this.style.area(),
-                        EngineSpeaker.setting(core.getPlayerSettings(), services.messages())
-                                .onlyFor(player ->
-                                        Stream.of(ControlGroup.values()).anyMatch(this::isOn)));
+        this.engineSounds = EngineSpeaker.setting(core.getPlayerSettings(), services.messages())
+                .onlyFor(player -> Stream.of(ControlGroup.values()).anyMatch(this::isOn));
+        core.getMenuAreas().addSetting(this.style.area(), this.engineSounds);
         VehicleConfig config = config();
         ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
         LaserBolts bolts = new LaserBolts(services.plugin(), services.scheduler(), core.getBedrockPacks());
@@ -528,6 +527,11 @@ public final class VehicleModule {
     }
 
     /** {@code /vehicle}. */
+    /** Whether somebody hears the engines; also part of the other sounds. */
+    public PlayerSetting engineSounds() {
+        return this.engineSounds;
+    }
+
     public Command command() {
         return this.command;
     }

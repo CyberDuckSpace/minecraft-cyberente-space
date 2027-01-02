@@ -30,6 +30,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.storage.RewardStorage;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.waiting.WaitingRoom;
 import java.util.ArrayList;
 import java.util.List;
@@ -285,7 +286,8 @@ public final class MissionDesk {
                             .ifPresentOrElse(
                                     tracked -> this.overview.follow(player, tracked),
                                     () -> this.messages.send(player, "mission.task.later"));
-                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
+                    SoundGroup.MISSIONS.play(
+                            player, player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
                 });
     }
 
@@ -325,7 +327,8 @@ public final class MissionDesk {
         if (!this.gear.hand(player, item.create(1))) return;
         this.messages.send(player, "mission.transport.fetched");
         this.overview.tellWays(player, shown);
-        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 1f, 0.8f);
+        SoundGroup.MISSIONS.play(
+                player, player.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 1f, 0.8f);
     }
 
     /** {@code shown} is what the menu showed; only this menu can change it. */

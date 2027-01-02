@@ -91,3 +91,4 @@ Andere Plugins ergänzen eigene Missionen über die [API](missions-api.md).
 | 🏳️ [Flaggen-Shop](features/flags.md) | Iris in der Space Station verkauft alle Flaggen in drei Größen | Iris anklicken, `/npc create flags` | `flagShop` |
 | 🐔 [Huhn beschwören](features/more.md#huhn-beschwören) | Hähnchen auf Ackerboden wird zum Huhn | – | `chicken`, `chickenReward` |
 | 📊 [Seitenleiste](features/more.md#seitenleiste) | Welt, Space Coins und aktive Mission am Rand | `/sidebar` | `scoreboard` |
+| 🔊 [Töne](features/more.md#töne) | Töne einzeln leiser oder ausstellen | `/settings` | – |

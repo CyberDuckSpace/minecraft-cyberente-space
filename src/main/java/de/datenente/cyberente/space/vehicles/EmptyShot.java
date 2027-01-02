@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -59,7 +60,7 @@ final class EmptyShot implements Consumer<TaskHandle> {
     /** On the region of the pilot. */
     static void show(Player pilot, TaskScheduler scheduler) {
         Location place = place(pilot);
-        pilot.getWorld().playSound(pilot.getEyeLocation(), Sound.BLOCK_DISPENSER_FAIL, SoundCategory.PLAYERS, 1, 1.4f);
+        SoundGroup.WEAPONS.around(pilot.getEyeLocation(), Sound.BLOCK_DISPENSER_FAIL, SoundCategory.PLAYERS, 1, 1.4f);
         if (!isHere(place)) return;
         TextDisplay cross = place.getWorld().spawn(place, TextDisplay.class, display -> {
             display.text(CROSS);

@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.StationZone;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -183,6 +184,6 @@ final class MonsterSpawner {
 
     private void announce(Player player, MonsterGroup group) {
         player.sendActionBar(this.messages.text(group.messageKey()));
-        player.playSound(player.getLocation(), Sound.EVENT_RAID_HORN, SoundCategory.HOSTILE, 24f, 1.2f);
+        SoundGroup.WARNINGS.play(player, player.getLocation(), Sound.EVENT_RAID_HORN, SoundCategory.HOSTILE, 24f, 1.2f);
     }
 }

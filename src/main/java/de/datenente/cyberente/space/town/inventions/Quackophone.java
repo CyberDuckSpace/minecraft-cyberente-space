@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.town.inventions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.npc.NpcViewers;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.upgrades.QuackPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import java.util.concurrent.ThreadLocalRandom;
@@ -73,24 +74,27 @@ final class Quackophone {
                 place,
                 (float) strength.volume(),
                 (float) strength.pitch() * ThreadLocalRandom.current().nextFloat(0.7f, 1.3f));
-        play(player, quack);
+        play(player, quack, true);
         if (this.rules.isHidden(player)) return;
         double heard = Math.max(HEARD, strength.volume() * HEARD_PER_VOLUME);
         for (Player other : place.getNearbyPlayers(heard)) {
             if (!other.equals(player) && Bukkit.isOwnedByCurrentRegion(other) && other.canSee(player)) {
-                play(other, quack);
+                play(other, quack, false);
             }
         }
     }
 
     private record Quack(Location place, float volume, float pitch) {}
 
-    private void play(Player hearer, Quack quack) {
-        if (this.viewers.pack().test(hearer)) {
-            hearer.playSound(quack.place(), VOICE, SoundCategory.PLAYERS, quack.volume(), quack.pitch());
+    /** How loud somebody else is, everybody chooses himself. */
+    private void play(Player hearer, Quack quack, boolean isOwn) {
+        boolean hasPack = this.viewers.pack().test(hearer);
+        float volume = isOwn ? quack.volume() : SoundGroup.QUACKS.volume(hearer, quack.volume());
+        if (volume == 0) return;
+        if (hasPack) {
+            hearer.playSound(quack.place(), VOICE, SoundCategory.PLAYERS, volume, quack.pitch());
         } else {
-            hearer.playSound(
-                    quack.place(), Sound.ENTITY_CHICKEN_AMBIENT, SoundCategory.PLAYERS, quack.volume(), quack.pitch());
+            hearer.playSound(quack.place(), Sound.ENTITY_CHICKEN_AMBIENT, SoundCategory.PLAYERS, volume, quack.pitch());
         }
     }
 }

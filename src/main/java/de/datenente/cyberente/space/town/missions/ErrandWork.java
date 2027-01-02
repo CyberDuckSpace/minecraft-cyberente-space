@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.Missions;
 import de.datenente.cyberente.space.missions.Trip;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
 import de.datenente.cyberente.space.town.residents.RoleActions;
 import java.util.Arrays;
@@ -126,13 +127,15 @@ final class ErrandWork implements FieldWork, Listener {
         if (!this.gear.hand(player, task.parcel(assignment))) return;
         this.carried.put(player.getUniqueId(), assignment.stepId());
         this.messages.send(player, "town.mission.errand.bring", name(ErrandTask.to(assignment)));
-        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.6f, 1f);
+        SoundGroup.MISSIONS.play(
+                player, player.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.6f, 1f);
     }
 
     /** The parcel goes with its step, see {@link GearKeeper}. */
     private void bring(Player player, Assignment assignment) {
         this.missions.countStep(player, assignment);
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 0.6f, 1.6f);
+        SoundGroup.MISSIONS.play(
+                player, player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 0.6f, 1.6f);
     }
     // endregion
 }

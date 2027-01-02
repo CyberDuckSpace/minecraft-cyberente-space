@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.town.clicker;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.npc.NpcViewers;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.town.TownFixtures;
 import de.datenente.cyberente.space.town.TownPlace;
 import de.datenente.cyberente.space.worlds.TickingPlace;
@@ -249,10 +250,11 @@ public final class QuackClicker implements Listener {
                                 NumberFormat.getIntegerInstance(Locale.GERMAN).format(biscuits)));
         Location place = clicked.biscuit().getLocation();
         float pitch = ThreadLocalRandom.current().nextFloat(0.8F, 1.4F);
-        if (this.viewers.pack().test(player)) player.playSound(place, VOICE, SoundCategory.BLOCKS, VOLUME, pitch);
-        else player.playSound(place, Sound.ENTITY_CHICKEN_AMBIENT, SoundCategory.BLOCKS, VOLUME, pitch);
+        if (this.viewers.pack().test(player))
+            SoundGroup.DUCKS.play(player, place, VOICE, SoundCategory.BLOCKS, VOLUME, pitch);
+        else SoundGroup.DUCKS.play(player, place, Sound.ENTITY_CHICKEN_AMBIENT, SoundCategory.BLOCKS, VOLUME, pitch);
         if (ClickerScore.isParty(biscuits)) {
-            player.playSound(place, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.BLOCKS, VOLUME, 1);
+            SoundGroup.DUCKS.play(player, place, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.BLOCKS, VOLUME, 1);
         }
         // For everybody: it would give an invisible player away
         if (!this.viewers.hidden().test(player)) shake(clicked.biscuit(), place);

@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.party.Party;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.storage.RewardStorage;
 import java.util.Optional;
 import java.util.UUID;
@@ -108,8 +109,8 @@ final class PartyDesk {
                     } else if (!answer.before().isAcceptable()) {
                         refused.accept(answer.before());
                     } else {
-                        player.playSound(
-                                player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
+                        SoundGroup.MISSIONS.play(
+                                player, player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
                     }
                 });
     }
@@ -157,7 +158,8 @@ final class PartyDesk {
             }
             this.messages.send(player, "mission.party.share-done", own.mission().name());
             answer.run().assignment(uuid, own.mission()).ifPresent(then);
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
+            SoundGroup.MISSIONS.play(
+                    player, player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
         });
     }
 

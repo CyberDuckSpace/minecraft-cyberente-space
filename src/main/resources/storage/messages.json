@@ -1758,6 +1758,17 @@
   ],
   "suit.module.magnet.name": "Magnet",
   "suit.module.mining.levels": [
+  "creative.free": "<green>Kostenlos im Kreativmodus:</green> <white>{0}</white>",
+  "sounds.title": "Töne",
+  "sounds.changed": "{0} geändert",
+  "sounds.quiet": "<yellow>leiser</yellow>",
+  "sounds.quacks": "Quaken von anderen",
+  "sounds.ducks": "Enten in Quakenburg",
+  "sounds.missions": "Missionen",
+  "sounds.weapons": "Waffen",
+  "sounds.beams": "Strahlen",
+  "sounds.jetpack": "Jetpack",
+  "sounds.warnings": "Warnungen",
     "Du baust noch 15 % schneller ab",
     "Du baust noch 30 % schneller ab",
     "Du baust noch 50 % schneller ab"

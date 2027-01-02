@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.combat;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.Collection;
 import java.util.Set;
@@ -99,7 +100,7 @@ public final class Rockets {
         if (way.lengthSquared() > 0) start.setDirection(way);
         if (!start(shooter, start, crew)) return Launch.BLOCKED;
         if (!free) RocketItem.takeOne(shooter);
-        start.getWorld().playSound(start, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, SoundCategory.PLAYERS, 2f, 0.7f);
+        SoundGroup.WEAPONS.around(start, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, SoundCategory.PLAYERS, 2f, 0.7f);
         return Launch.STARTED;
     }
 

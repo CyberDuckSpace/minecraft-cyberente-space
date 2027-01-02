@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.storage.RewardStorage;
 import de.datenente.cyberente.space.waiting.PlayerMarks;
 import de.datenente.cyberente.space.waiting.WaitingItems;
@@ -214,7 +215,7 @@ final class MissionRewards {
             this.wallet.handOutItems(player, amount -> {});
             grant.rewards().forEach(reward -> tell(player, reward));
             tellStored(player, grant);
-            player.playSound(DONE);
+            SoundGroup.MISSIONS.play(player, DONE);
         }
         this.database
                 .finishGrant(player.getUniqueId(), grant.id())

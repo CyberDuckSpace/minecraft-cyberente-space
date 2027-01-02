@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.combat;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
+import de.datenente.cyberente.space.sounds.SoundGroup;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -148,7 +149,7 @@ final class Rocket implements Consumer<TaskHandle> {
         Vector middle = hit.getHitPosition().subtract(this.direction.clone().multiply(OFF_THE_WALL));
         Location center = middle.toLocation(world);
         world.spawnParticle(Particle.EXPLOSION, center, 4, 0.6, 0.6, 0.6, 0, null, true);
-        world.playSound(center, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 2f, 1.2f);
+        SoundGroup.WEAPONS.around(center, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 2f, 1.2f);
         Entity met = hit.getHitEntity();
         for (Entity near : world.getNearbyEntities(
                 center, BLAST_RADIUS, BLAST_RADIUS, BLAST_RADIUS, target -> isTarget(player, target))) {
