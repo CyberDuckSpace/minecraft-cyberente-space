@@ -127,7 +127,7 @@ final class RaceBoat {
     // region Race
     private void race(Player driver, Assignment assignment, PondLap running) {
         long now = System.currentTimeMillis();
-        switch (running.move(here(), now)) {
+        switch (running.move(this.start.point(this.boat.getLocation()), now)) {
             case NONE -> {}
             case STARTED, GATE ->
                 driver.playSound(driver.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 1f, 1.5f);
@@ -149,13 +149,6 @@ final class RaceBoat {
             }
         }
         if (this.ticks % SHOW_TICKS == 0) show(driver, running, now);
-    }
-
-    private Point here() {
-        Location place = this.boat.getLocation();
-        return new Point(
-                place.getX() - this.start.town().middle().x(),
-                place.getZ() - this.start.town().middle().z());
     }
 
     private void show(Player driver, PondLap running, long now) {

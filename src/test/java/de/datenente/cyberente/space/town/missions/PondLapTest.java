@@ -106,6 +106,15 @@ class PondLapTest {
         assertTrue(speed < 5, speed + " blocks per second");
     }
 
+    /** As the game counts: south 0, west 90, north 180, east -90. */
+    @Test
+    void theBoatLooksAtTheFirstGate() {
+        assertEquals(-90, this.course.yawFrom(new Point(-5, 0.5)), 0.01);
+        assertEquals(90, this.course.yawFrom(new Point(9, 0.5)), 0.01);
+        assertEquals(0, this.course.yawFrom(new Point(0.5, -9)), 0.01);
+        assertEquals(-135, this.course.yawFrom(new Point(-4.5, 5.5)), 0.01);
+    }
+
     @Test
     void oneGateIsNoCourse() {
         assertFalse(PondCourse.of(layout(new int[][] {{0, 0}, {0, 4}, {5, 5}})).isPresent());

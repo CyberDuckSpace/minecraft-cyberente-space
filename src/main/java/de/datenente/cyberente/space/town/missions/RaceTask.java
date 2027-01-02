@@ -40,7 +40,15 @@ record RaceTask(Messages messages, TownSpots spots) implements TownTask {
     static final String TYPE = "pond_race";
 
     /** Where a race begins. */
-    record Start(TownPlace town, PondCourse course, Location jetty, Location water) {}
+    record Start(TownPlace town, PondCourse course, Location jetty, Location water) {
+
+        /** Where a place is on the course. */
+        PondCourse.Point point(Location place) {
+            return new PondCourse.Point(
+                    place.getX() - this.town.middle().x(),
+                    place.getZ() - this.town.middle().z());
+        }
+    }
 
     @Override
     public MissionType defaultType() {

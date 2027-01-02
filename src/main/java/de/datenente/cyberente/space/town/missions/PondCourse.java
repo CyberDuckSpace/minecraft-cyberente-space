@@ -79,6 +79,12 @@ record PondCourse(List<Gate> gates) {
         return gates.size() < MIN_GATES ? Optional.empty() : Optional.of(new PondCourse(List.copyOf(gates)));
     }
 
+    /** How a boat has to be turned to look at the first gate (degrees, as the game counts them: 0 is south). */
+    float yawFrom(Point place) {
+        Point gate = this.gates.getFirst().middle();
+        return (float) Math.toDegrees(Math.atan2(place.x - gate.x, gate.z - place.z));
+    }
+
     /** From the first gate to the last one (blocks). */
     double length() {
         double length = 0;
