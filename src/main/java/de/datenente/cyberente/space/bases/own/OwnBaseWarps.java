@@ -23,8 +23,11 @@
  */
 package de.datenente.cyberente.space.bases.own;
 
+import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.warps.WarpGroups;
 import de.datenente.cyberente.warps.FixedWarp;
+import de.datenente.cyberente.warps.WarpGroup;
 import de.datenente.cyberente.warps.Warps;
 import java.util.Optional;
 import java.util.Set;
@@ -37,6 +40,7 @@ import org.bukkit.Material;
 /** The warps of the own bases. One that is not wanted any more stays there and leads nowhere, so nobody sees it. */
 public final class OwnBaseWarps {
 
+    private final Messages messages;
     private final Warps warps;
     private final OwnBases bases;
     private final Predicate<Planet> enabled;
@@ -45,7 +49,8 @@ public final class OwnBaseWarps {
     private final Set<String> added = ConcurrentHashMap.newKeySet();
 
     /** @param enabled whether the warps of a planet are open */
-    public OwnBaseWarps(Warps warps, OwnBases bases, Predicate<Planet> enabled) {
+    public OwnBaseWarps(Messages messages, Warps warps, OwnBases bases, Predicate<Planet> enabled) {
+        this.messages = messages;
         this.warps = warps;
         this.bases = bases;
         this.enabled = enabled;
@@ -55,10 +60,18 @@ public final class OwnBaseWarps {
     public void refresh() {
         this.bases
                 .all()
-                .map(OwnBases.Found::base)
-                .filter(base -> base.hasWarp() && this.added.add(base.id()))
-                .forEach(base -> this.warps.add(new FixedWarp(
-                        base.id(), Component.text(base.name()), Material.LODESTONE, () -> place(base.id()))));
+                .filter(found ->
+                        found.base().hasWarp() && this.added.add(found.base().id()))
+                .forEach(this::add);
+    }
+
+    private void add(OwnBases.Found found) {
+        OwnBase base = found.base();
+        WarpGroup group = Planet.of(found.world())
+                .map(planet -> WarpGroups.of(this.messages, planet))
+                .orElse(null);
+        this.warps.add(new FixedWarp(
+                base.id(), Component.text(base.name()), Material.LODESTONE, () -> place(base.id()), group));
     }
 
     /** In the first world with this base. */

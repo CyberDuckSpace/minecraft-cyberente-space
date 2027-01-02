@@ -95,7 +95,7 @@ Landeplätze (Mitte 38 Blöcke vom Spawn; Norden hellblau, Osten grün, Süden o
 - **Serverwechsel:** Wer von einem anderen Server kommt, landet hier; `/return` bringt zurück an die letzte Position, auch nach einem Neustart.
 - **Menü:** [`/bases space_station`](stations.md#menü-einer-basis).
 - **Himmel:** schwarz mit Sternen (Biom aus dem Datapack, nach einem Update den Server ganz neu starten). Die Leiste oben zeigt „Space Station · Tagseite“.
-- **Warps:** Space Station, Mondstation, Landeplatz auf dem Mond und Marsstation sind feste Warps, sobald sie stehen (`/warp` von CyberEnte, dort einzuschalten). Für die übrigen Welten gibt es
+- **Warps:** Space Station, Mondstation, Landeplatz auf dem Mond und Marsstation sind feste Warps, sobald sie stehen (`/warp` von CyberEnte, dort einzuschalten). Das Menü ordnet sie: je Planet ein Knopf mit Station, Landeplatz und Basen. Für die übrigen Welten gibt es
   [`worldWarps`](../configuration/switches.md#worlds).
 
 ### Hallen und äußerer Ring

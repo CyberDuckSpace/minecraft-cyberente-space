@@ -23,10 +23,12 @@
  */
 package de.datenente.cyberente.space.warps;
 
+import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyHome;
 import de.datenente.cyberente.warps.FixedWarp;
+import de.datenente.cyberente.warps.WarpGroup;
 import de.datenente.cyberente.warps.Warps;
 import java.util.Locale;
 import java.util.Optional;
@@ -61,15 +63,17 @@ public final class WorldWarps implements Listener {
 
     private final Warps warps;
     private final Features features;
+    private final WarpGroup group;
     private final Predicate<World> hasWarp;
 
     /** Worlds that have been given a warp: it cannot be taken away, but it hides while the world is gone. */
     private final Set<String> known = ConcurrentHashMap.newKeySet();
 
     /** @param hasWarp whether another warp leads into this world */
-    public WorldWarps(Warps warps, Features features, Predicate<World> hasWarp) {
+    public WorldWarps(Messages messages, Warps warps, Features features, Predicate<World> hasWarp) {
         this.warps = warps;
         this.features = features;
+        this.group = WarpGroups.worlds(messages);
         this.hasWarp = hasWarp;
         features.onChange(Feature.WORLD_WARPS, on -> addAll());
     }
@@ -90,7 +94,8 @@ public final class WorldWarps implements Listener {
         String id = name.toLowerCase(Locale.ROOT);
         if (!this.features.isOn(Feature.WORLD_WARPS) || HIDDEN.contains(world.getKey())) return;
         if (!ID.matcher(id).matches() || !this.known.add(name)) return;
-        this.warps.add(new FixedWarp(id, Component.text(name), icon(world.getEnvironment()), () -> place(name)));
+        this.warps.add(
+                new FixedWarp(id, Component.text(name), icon(world.getEnvironment()), () -> place(name), this.group));
     }
 
     /** From any thread. */

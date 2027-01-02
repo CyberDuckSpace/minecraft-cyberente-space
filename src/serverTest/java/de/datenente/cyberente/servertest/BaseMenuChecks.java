@@ -133,6 +133,19 @@ final class BaseMenuChecks {
             guest.command("bases " + moon.sideName());
             guest.form("Au\u00DFenposten");
         });
+        onBedrock("Bedrock: /warp has all of a planet behind one button", "Warp", guest -> {
+            guest.client().teleport(moon.station());
+            withWarps(() -> {
+                guest.command("warp");
+                BedrockForm all = guest.form("Space Station");
+                isTrue(!all.has("Mondstation"), "the moon is open: " + all.buttons());
+                all.press("Mond (");
+                BedrockForm group = guest.form("Mondstation");
+                isTrue(group.has("Nebenbasis"), "the side base is somewhere else: " + group.buttons());
+                group.press("Mondstation");
+                guest.reads("Du bist jetzt hier");
+            });
+        });
     }
 
     private interface Step {

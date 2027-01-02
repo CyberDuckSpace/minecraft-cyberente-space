@@ -153,6 +153,7 @@ final class StationSetup {
         planets.forEach(stations::add);
         SpaceMode space = SpaceMode.of(this.context.core());
         WorldWarps worlds = new WorldWarps(
+                this.context.messages(),
                 warps,
                 this.context.features(),
                 // Nobody has anything to do there without a race

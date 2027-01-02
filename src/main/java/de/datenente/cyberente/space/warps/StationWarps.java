@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.warps.FixedWarp;
+import de.datenente.cyberente.warps.WarpGroup;
 import de.datenente.cyberente.warps.Warps;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +47,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The fixed warps to the lobby and the stations, as soon as they are finished: the other way to travel than by ship. With
@@ -91,10 +93,18 @@ public final class StationWarps {
                 "warp.space-station",
                 Material.NETHER_STAR,
                 Feature.SPACE_STATION,
+                null,
                 () -> LobbyHome.lobby().map(LobbyHome::spawn));
-        add(MOON_STATION, "warp.moon-station", Material.END_STONE, Feature.MOON, () -> first(this.moonStations));
-        add(MOON_PAD, "warp.moon-pad", Material.YELLOW_CONCRETE, Feature.MOON, () -> first(this.moonPads));
-        add(MARS_STATION, "warp.mars-station", Material.RED_SANDSTONE, Feature.MARS, () -> first(this.marsStations));
+        WarpGroup moon = WarpGroups.of(this.messages, Planet.MOON);
+        add(MOON_STATION, "warp.moon-station", Material.END_STONE, Feature.MOON, moon, () -> first(this.moonStations));
+        add(MOON_PAD, "warp.moon-pad", Material.YELLOW_CONCRETE, Feature.MOON, moon, () -> first(this.moonPads));
+        add(
+                MARS_STATION,
+                "warp.mars-station",
+                Material.RED_SANDSTONE,
+                Feature.MARS,
+                WarpGroups.of(this.messages, Planet.MARS),
+                () -> first(this.marsStations));
     }
 
     /** The one of another planet, called like {@code earth_station}. */
@@ -102,15 +112,27 @@ public final class StationWarps {
         Map<UUID, Location> places = new ConcurrentHashMap<>();
         station.onReady(world -> station.arrival(world).ifPresent(place -> remember(places, place)));
         Planet planet = station.planet();
-        add(planet.id() + "_station", planet.stationKey(), station.icon(), station.feature(), () -> first(places));
+        add(
+                planet.id() + "_station",
+                planet.stationKey(),
+                station.icon(),
+                station.feature(),
+                WarpGroups.of(this.messages, planet),
+                () -> first(places));
     }
 
     /** @param feature the warp is only there while it is on */
-    private void add(String id, String nameKey, Material icon, Feature feature, Supplier<Optional<Location>> place) {
+    private void add(
+            String id,
+            String nameKey,
+            Material icon,
+            Feature feature,
+            @Nullable WarpGroup group,
+            Supplier<Optional<Location>> place) {
         BooleanSupplier open = this.features.when(feature);
         Supplier<Optional<Location>> now = () -> open.getAsBoolean() ? place.get() : Optional.empty();
         this.places.add(now);
-        this.warps.add(new FixedWarp(id, this.messages.text(nameKey), icon, now));
+        this.warps.add(new FixedWarp(id, this.messages.text(nameKey), icon, now, group));
     }
 
     /** Whether one of them leads into this world now. From any thread. */

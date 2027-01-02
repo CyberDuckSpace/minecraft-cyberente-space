@@ -157,14 +157,14 @@ public final class BaseModule implements PlaceList {
                         planet -> hasPads.getAsBoolean() && enabled.test(planet))
                 .start();
 
-        BaseWarps warps = new BaseWarps(services.warps(), this.directory, registry, enabled);
+        BaseWarps warps = new BaseWarps(services.messages(), services.warps(), this.directory, registry, enabled);
         this.known = new KnownBases(
                 this.directory,
                 enabled,
                 () -> Stream.of(spaceStation(), services.town().get())
                         .flatMap(Optional::stream)
                         .toList());
-        OwnBaseWarps ownWarps = new OwnBaseWarps(services.warps(), own, enabled);
+        OwnBaseWarps ownWarps = new OwnBaseWarps(services.messages(), services.warps(), own, enabled);
         scheduler.runGlobalTimer(task -> ownWarps.refresh(), WARP_TICKS, WARP_TICKS);
         AreaTool areas = new AreaTool(services.messages(), scheduler, services.buildMode());
         this.admins = List.of(new OwnBaseAdmin(

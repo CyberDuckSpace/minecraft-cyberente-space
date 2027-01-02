@@ -23,7 +23,9 @@
  */
 package de.datenente.cyberente.space.bases;
 
+import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.warps.WarpGroups;
 import de.datenente.cyberente.warps.FixedWarp;
 import de.datenente.cyberente.warps.Warps;
 import java.util.Optional;
@@ -41,6 +43,7 @@ import org.bukkit.World;
  */
 final class BaseWarps {
 
+    private final Messages messages;
     private final Warps warps;
     private final BaseDirectory directory;
     private final BaseRegistry registry;
@@ -50,7 +53,9 @@ final class BaseWarps {
     private final Set<String> added = ConcurrentHashMap.newKeySet();
 
     /** @param enabled whether the warps of a planet are open */
-    BaseWarps(Warps warps, BaseDirectory directory, BaseRegistry registry, Predicate<Planet> enabled) {
+    BaseWarps(
+            Messages messages, Warps warps, BaseDirectory directory, BaseRegistry registry, Predicate<Planet> enabled) {
+        this.messages = messages;
         this.warps = warps;
         this.directory = directory;
         this.registry = registry;
@@ -67,7 +72,8 @@ final class BaseWarps {
                         BaseDirectory.warpId(base),
                         this.directory.name(base.name()),
                         icon(planet),
-                        () -> place(planet, base.id()))));
+                        () -> place(planet, base.id()),
+                        WarpGroups.of(this.messages, planet))));
     }
 
     private static Material icon(Planet planet) {
