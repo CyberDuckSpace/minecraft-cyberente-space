@@ -77,6 +77,7 @@ public final class Sidebars {
     private final Messages messages;
     private final Balances balances;
     private final MissionBoard missions;
+    private final SidebarChoices choices;
 
     private final Map<UUID, Sidebar> sidebars = new HashMap<>();
     private List<TaskHandle> tasks = List.of();
@@ -98,7 +99,8 @@ public final class Sidebars {
             List<String> versions,
             Messages messages,
             Supplier<Optional<MoneyService>> money,
-            MissionBoard missions) {
+            MissionBoard missions,
+            SidebarChoices choices) {
         this.logger = logger;
         this.scheduler = scheduler;
         this.platform = platform;
@@ -107,6 +109,7 @@ public final class Sidebars {
         this.texts = new SidebarTexts(messages, server, versions.getFirst(), versions.getLast());
         this.balances = new Balances(money);
         this.missions = missions;
+        this.choices = choices;
     }
 
     // region Lifecycle
@@ -150,7 +153,7 @@ public final class Sidebars {
         return show;
     }
 
-    private static boolean isHidden(Player player) {
+    static boolean isHidden(Player player) {
         return player.getPersistentDataContainer().has(HIDDEN);
     }
     // endregion
@@ -239,7 +242,8 @@ public final class Sidebars {
                 player.getWorld().getName(),
                 money == null ? null : this.messages.shownTo(player, money),
                 this.missions.shown(player),
-                new SidebarContent.Position(place.getBlockX(), place.getBlockZ()));
+                new SidebarContent.Position(place.getBlockX(), place.getBlockZ()),
+                this.choices.of(player));
     }
     // endregion
 }

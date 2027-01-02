@@ -81,7 +81,7 @@ class FeaturesTest {
         load();
         for (Feature feature : Feature.values()) {
             assertFalse(this.features.isOn(feature), feature.id());
-            assertEquals(new JsonPrimitive(false), switchIn(feature), feature.id());
+            assertEquals(new JsonPrimitive(feature.isOnIfMissing()), switchIn(feature), feature.id());
         }
         load();
         assertFalse(this.features.isOn(Feature.VEHICLE), "still off after a restart");
@@ -108,6 +108,15 @@ class FeaturesTest {
         write("{\"configVersion\": 1, \"features\": {\"car\": true, \"worlds\": false}}");
         assertTrue(this.features.isOn(Feature.SCOREBOARD));
         assertTrue(written().contains("\"scoreboard\": true"), written());
+    }
+
+    /** Before its lines had switches the sidebar showed all of them. */
+    @Test
+    void theSidebarKeepsItsLines() throws IOException {
+        write("{\"configVersion\": 5, \"scoreboard\": true, \"sidebar\": {\"money\": false}}");
+        assertTrue(this.features.isOn(Feature.SIDEBAR_WORLD));
+        assertTrue(this.features.isOn(Feature.SIDEBAR_NAMES));
+        assertFalse(this.features.isOn(Feature.SIDEBAR_MONEY));
     }
 
     @Test

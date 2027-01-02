@@ -122,7 +122,9 @@ final class SpaceConfigUpgrade {
         if (oldVehicle != null) switches.putIfAbsent(Feature.VEHICLE, oldVehicle);
         boolean onIfMissing = version < MISSING_IS_OFF_SINCE;
         if (onIfMissing) splitVehicles(switches);
-        for (Feature feature : Feature.values()) switches.putIfAbsent(feature, onIfMissing);
+        for (Feature feature : Feature.values()) {
+            switches.putIfAbsent(feature, onIfMissing || feature.isOnIfMissing());
+        }
         return switches;
     }
 

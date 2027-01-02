@@ -41,6 +41,10 @@ final class SidebarTexts {
 
     private final Messages messages;
     private final Component server;
+
+    /** Without the word in front. */
+    private final Component serverName;
+
     private final Component versions;
 
     /** With the logo, for Java players. */
@@ -51,9 +55,9 @@ final class SidebarTexts {
     /** @param versions of Space and of the core */
     SidebarTexts(Messages messages, String server, String spaceVersion, String coreVersion) {
         this.messages = messages;
-        this.server = messages.text(
-                "scoreboard.server",
-                NO_NAME.equals(server) ? messages.text("scoreboard.unnamed") : Component.text(server));
+        Component name = NO_NAME.equals(server) ? messages.text("scoreboard.unnamed") : Component.text(server);
+        this.server = messages.text("scoreboard.server", name);
+        this.serverName = messages.text("scoreboard.simple.server", name);
         this.versions = messages.text("scoreboard.versions", spaceVersion, coreVersion);
         this.bedrockTitle = messages.text("scoreboard.title");
         this.title = messages.text("scoreboard.title-logo", this.bedrockTitle);
@@ -65,11 +69,11 @@ final class SidebarTexts {
     }
 
     List<Component> lines(SidebarContent content) {
+        if (!content.has(SidebarPart.NAMES)) return simple(content);
         List<Component> lines = new ArrayList<>();
         lines.add(Component.empty());
-        lines.add(this.server);
-        lines.add(this.versions);
-        lines.add(this.messages.text("scoreboard.world", content.world()));
+        if (content.has(SidebarPart.SERVER)) lines.addAll(List.of(this.server, this.versions));
+        if (content.has(SidebarPart.WORLD)) lines.add(this.messages.text("scoreboard.world", content.world()));
         if (content.money() != null) lines.add(this.messages.text("scoreboard.money", content.money()));
         // The first coordinates to compare the own ones with
         int compared = -1;
@@ -83,10 +87,44 @@ final class SidebarTexts {
                 delivery(mission.delivery(), content).ifPresent(lines::add);
         }
         SidebarContent.Position own = content.position();
-        if (own != null && compared >= 0) {
+        if (own != null && compared >= 0 && content.has(SidebarPart.WORLD)) {
             lines.add(compared, this.messages.text("scoreboard.position", own.x(), own.z()));
         }
         return lines;
+    }
+
+    /** Only the values, one line each, and for a mission how far it is instead of coordinates. */
+    private List<Component> simple(SidebarContent content) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.empty());
+        if (content.has(SidebarPart.SERVER)) lines.add(this.serverName);
+        if (content.has(SidebarPart.WORLD)) lines.add(this.messages.text("scoreboard.simple.world", content.world()));
+        if (content.money() != null) lines.add(this.messages.text("scoreboard.simple.money", content.money()));
+        for (MissionBoard.Active mission : content.missions()) {
+            lines.add(this.messages.text(
+                    "scoreboard.simple.mission", mission.name(), mission.delivered(), mission.goal()));
+            if (mission.timeLeft() != null) {
+                lines.add(this.messages.text("scoreboard.simple.time-left", mission.timeLeft()));
+            }
+            Way next = mission.target() != null ? mission.target() : mission.delivery();
+            if (next != null) simple(next, content).ifPresent(lines::add);
+        }
+        return lines;
+    }
+
+    /** Empty if the player is there. */
+    private Optional<Component> simple(Way way, SidebarContent content) {
+        return switch (way) {
+            case Way.At at
+            when SidebarContent.isHere(at, content.world()) -> {
+                SidebarContent.Position own = Objects.requireNonNull(content.position());
+                long blocks = Math.round(Math.hypot(at.x() - own.x(), at.z() - own.z()));
+                yield Optional.of(this.messages.text("scoreboard.simple.blocks", blocks));
+            }
+            case Way.At at -> Optional.of(this.messages.text("scoreboard.simple.way", away(at)));
+            case Way.By by -> Optional.of(this.messages.text("scoreboard.simple.way", names(by)));
+            case Way.OnSite onSite -> Optional.empty();
+        };
     }
 
     private Component target(Way way, SidebarContent content) {

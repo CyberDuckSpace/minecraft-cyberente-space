@@ -41,6 +41,7 @@ import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.Way;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -93,6 +94,44 @@ class SidebarTest {
         assertEquals(
                 List.of("", "Server: CyberEnte", "Space 0.2.3 \u00B7 Core 3.1.1", "Welt: moon"),
                 lines(unnamed, new SidebarContent("moon", null, List.of(), null)));
+    }
+
+    @Test
+    void withoutNamesOnlyTheValuesAreThere() {
+        Way field = new Way.At(203, -91, "moon", Planet.MOON, null);
+        MissionBoard.Active cows = new MissionBoard.Active("Mondk\u00FChe", 0, 1, field, null, null);
+        SidebarContent content = new SidebarContent(
+                "moon",
+                MONEY,
+                List.of(cows),
+                new SidebarContent.Position(200, -95),
+                EnumSet.complementOf(EnumSet.of(SidebarPart.NAMES)));
+        assertEquals(
+                List.of("", "space", "moon", "1.234 Space Coins", "Mondk\u00FChe 0/1", "noch 5 Bl\u00F6cke"),
+                lines(TEXTS, content));
+    }
+
+    @Test
+    void whatIsSwitchedOffHasNoLine() {
+        Way field = new Way.At(203, -91, "moon", Planet.MOON, null);
+        MissionBoard.Active cows = new MissionBoard.Active("Mondk\u00FChe", 0, 1, field, null, null);
+        SidebarContent.Position here = new SidebarContent.Position(200, -95);
+        assertEquals(
+                List.of("", "Geld: 1.234 Space Coins"),
+                lines(
+                        TEXTS,
+                        new SidebarContent(
+                                "moon", MONEY, List.of(cows), here, EnumSet.of(SidebarPart.MONEY, SidebarPart.NAMES))));
+        assertEquals(
+                List.of("", "Mission: Mondk\u00FChe 0/1", "Ziel: X 203 (+3), Z -91 (+4)"),
+                lines(
+                        TEXTS,
+                        new SidebarContent(
+                                "moon",
+                                MONEY,
+                                List.of(cows),
+                                here,
+                                EnumSet.of(SidebarPart.MISSION, SidebarPart.NAMES))));
     }
 
     private static List<String> missionLines(MissionBoard.Active... missions) {

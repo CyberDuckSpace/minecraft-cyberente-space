@@ -59,6 +59,9 @@ class SpaceConfigUpgradeTest {
             150], "pagePrices": [100, 200, 400, 800, 1600]}, "station": {"rowPrices": [250, 500, 750],
             "pagePrices": [1500]}}}""";
 
+    /** They are on, as the sidebar had them all. */
+    private static final List<String> SIDEBAR = List.of("server", "world", "money", "mission", "names");
+
     /** Old name to new place, written down by hand so a mistake in {@link ConfigLayout} shows. */
     static final Map<String, String> MOVES = moves();
 
@@ -79,6 +82,7 @@ class SpaceConfigUpgradeTest {
     private static Map<String, String> moves() {
         Map<String, String> moves = new LinkedHashMap<>();
         for (String top : List.of("missions", "recipes", "snacks", "scoreboard")) moves.put(top, top);
+        for (String line : SIDEBAR) moves.put("sidebar_" + line, "sidebar." + line);
         moves.put("lobby", "worlds.spaceStation");
         moves.put("lobby_home", "worlds.spaceStationHome");
         moves.put("tutorial", "worlds.tutorial");
@@ -181,6 +185,7 @@ class SpaceConfigUpgradeTest {
         assertEquals(5, upgraded.get("configVersion").getAsInt());
         MOVES.forEach((name, path) -> {
             JsonElement expected = YOUNGER.contains(name) ? new JsonPrimitive(false) : features.get(name);
+            if (name.startsWith("sidebar_")) expected = new JsonPrimitive(true);
             assertEquals(expected, at(upgraded, path), name + " -> " + path);
         });
         assertEquals(old.get("vehicleOwner"), at(upgraded, "vehicles.owner"));
@@ -195,6 +200,7 @@ class SpaceConfigUpgradeTest {
                         "snacks",
                         "scoreboard",
                         "floatingText",
+                        "sidebar",
                         "worlds",
                         "stations",
                         "life",

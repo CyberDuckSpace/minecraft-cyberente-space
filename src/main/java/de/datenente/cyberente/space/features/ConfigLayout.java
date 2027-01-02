@@ -66,6 +66,12 @@ final class ConfigLayout {
             .add(Feature.SNACKS, "snacks")
             .add(Feature.SCOREBOARD, "scoreboard")
             .add(Feature.FLOATING_TEXT, "floatingText")
+            .section("sidebar")
+            .add(Feature.SIDEBAR_SERVER, "server")
+            .add(Feature.SIDEBAR_WORLD, "world")
+            .add(Feature.SIDEBAR_MONEY, "money")
+            .add(Feature.SIDEBAR_MISSION, "mission")
+            .add(Feature.SIDEBAR_NAMES, "names")
             .section("worlds")
             .add(Feature.SPACE_STATION, "spaceStation")
             .add(Feature.SPACE_STATION_HOME, "spaceStationHome")
@@ -184,7 +190,7 @@ final class ConfigLayout {
     }
 
     /**
-     * The file in the order of this layout, with every switch (off if missing) and the times of the owners. What this
+     * The file in the order of this layout, with every switch (usually off if missing) and the times of the owners. What this
      * version does not know stays.
      *
      * @param problems gets a message for each part that had to be replaced
@@ -198,7 +204,8 @@ final class ConfigLayout {
             for (Feature feature : features) {
                 String key = place(feature).key();
                 JsonElement value = source.get(key);
-                target.add(key, value == null || value.isJsonNull() ? new JsonPrimitive(false) : value);
+                target.add(
+                        key, value == null || value.isJsonNull() ? new JsonPrimitive(feature.isOnIfMissing()) : value);
             }
             if (section.equals(TOP)) return;
             source.entrySet().forEach(entry -> addIfMissing(target, entry.getKey(), entry.getValue()));

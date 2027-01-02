@@ -13,6 +13,8 @@ zufällig (Magie, Feuer, Natur, Frost, Party, Seelen), nie zweimal derselbe hint
 Rechts am Rand (`scoreboard`): Logo, Servername, Versionen von Space und Core, Welt, Space Coins und die aktive Mission mit Stand und Weg, dazu eigene Position und Abstand, wenn der Weg in dieser
 Welt Koordinaten hat. Geld und Mission sind höchstens 5 Sekunden alt. Jeder blendet sie mit `/sidebar` aus.
 
+- **Zeilen wählen:** In den `/settings` schaltet jeder Server und Versionen, Welt und Position, Geld sowie Mission und Ziel einzeln. Ohne „Namen vor den Werten“ stehen nur die Werte da, bei einer
+  Mission der Abstand statt der Koordinaten. Für alle, die nichts gewählt haben, gilt der Abschnitt [`sidebar`](../configuration/switches.md#sidebar) der Schalter.
 - **Ziel oder Abgabe:** Unterwegs zum Ziel steht nur das Ziel da, auf dem Rückweg (Fracht oder Datenspeicher dabei, Kühe oder Befreite folgen, Objekt bewegt oder an Bord) nur die Abgabe. Beides steht da,
   solange die einen zurückgebracht werden und andere noch draußen sind, auch in der Party.
 - **Name und Logo:** Der Servername ist `network.server` in der `config.json` von Core, ohne ihn steht dort „CyberEnte“. Das Logo sehen Java-Spieler mit Resource Pack.

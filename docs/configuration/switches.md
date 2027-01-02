@@ -28,6 +28,18 @@
 | `floatingText` | – | [Schwebender Text](../features/more.md#schwebender-text): Rezept, aufstellen, ändern | kein Rezept, aufgestellte sind unsichtbar, bleiben aber gespeichert |
 | `scoreboard` | – | [Seitenleiste](../features/more.md#seitenleiste) und `/sidebar` | wer sie ausgeblendet hat, bei dem bleibt sie es |
 
+## `sidebar`
+
+Was die [Seitenleiste](../features/more.md#seitenleiste) allen zeigt, die in den `/settings` nichts gewählt haben. Brauchen `scoreboard`, fehlende sind an.
+
+| Schalter | An |
+|---|---|
+| `server` | Servername und Versionen |
+| `world` | Welt, unterwegs auch die eigene Position |
+| `money` | Space Coins |
+| `mission` | aktive Missionen mit Stand und Weg |
+| `names` | Namen vor den Werten, zum Beispiel „Geld:“; aus: nur die Werte |
+
 ## `worlds`
 
 | Schalter | Braucht | An | Aus |
