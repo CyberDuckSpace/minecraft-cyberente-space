@@ -34,8 +34,8 @@ import java.util.Map;
  */
 final class TrainingHallBlueprint {
 
-    private static final int DIRECTION_X = 1;
-    private static final int DIRECTION_Z = -1;
+    static final int DIRECTION_X = 1;
+    static final int DIRECTION_Z = -1;
     private static final String COLOR = "cyan";
 
     private static final int SCREEN = 8;

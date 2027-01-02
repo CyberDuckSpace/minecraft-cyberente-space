@@ -8,7 +8,7 @@ Die Zeiten sind geschätzt, nicht gemessen.
 
 | Wer | Rechnung | Ergebnis |
 |---|---|---|
-| Neu, erster Abend (2 h) | 100 Startgeld, 10 am Tag, die ersten zwei Stufen der zwölf Missionen ohne Bedingung (815, davon 135 in Quakenburg) | rund 900 |
+| Neu, erster Abend (2 h) | 100 Startgeld, 100 fürs [Tutorial](features/worlds.md#tutorial), 10 am Tag, die ersten zwei Stufen der zwölf Missionen ohne Bedingung (815, davon 135 in Quakenburg) | rund 1000 |
 | Eingespielt, je Stunde | 5 letzte Stufen auf den Planeten zu je rund 12 Minuten mit Flug: im Schnitt 108 Coins und ein Coin-Item zu 48 | rund 780 |
 | Quakenburg, eine Runde | die letzte Stufe aller sechs Missionen in rund 15 Minuten, ohne die 219 für Waren vom Markt | rund 220 |
 | Verkaufen, je Tag | Erze, Ernte und die Items aus Missionen (rund 75 je letzter Stufe) | höchstens 3000 |

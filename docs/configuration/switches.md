@@ -33,6 +33,7 @@
 |---|---|---|---|
 | `spaceStation` | – | neue Welten mit der [Space Station](../features/worlds.md#space-station) und Schutz in vorhandenen, Flug dorthin. Wer den Server wechselt, kommt dort an | Schutz ruht (Schaden, Hunger, Bauen, Mobs, Zurückschleudern) |
 | `spaceStationHome` | `spaceStation` | Beitritt, Tod und `/spawn` führen in die [Space Station](../features/worlds.md#heimat-und-krankenstation), sobald eine geladen ist | sie führen wie in Minecraft in die Hauptwelt oder zum Bett |
+| `tutorial` | `spaceStation` | [Tutorial](../features/worlds.md#tutorial) beim ersten Beitritt und mit `/tutorial`, einmal mit Startpaket | laufende enden sofort, alle sind wieder wie vorher |
 | `moon` | – | [Mond](../features/worlds.md#mond) mit Schwerkraft und Flug dorthin | keine neuen Mondwelten; zurückfliegen geht |
 | `mars` | – | [Mars](../features/worlds.md#mars) mit Station, hohen Sprüngen, Flug und Missionen | wer dort ist, wechselt in den Survival-Modus |
 | `earth`, `end` | – | legt die [Welt](../features/worlds.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station | die Station bleibt geschützt, ohne Warp, Reiseziel und Missionen |

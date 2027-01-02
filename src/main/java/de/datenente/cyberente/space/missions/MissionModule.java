@@ -141,6 +141,7 @@ public final class MissionModule {
     private final PluginDatabase connection;
     private final MissionBoard board;
     private final LeaderPlaces leaderPlaces = new LeaderPlaces();
+    private final LeaderPosts posts;
     private final MissionCommand command;
     private final Missions missions;
     private final FailWatch failWatch;
@@ -200,6 +201,7 @@ public final class MissionModule {
         listen(desk.openRewards());
         parties(desk, database, runs, events);
         LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, services.markers(), this.leaderPlaces);
+        this.posts = posts;
         this.gear = gear;
         this.missions = new Missions(catalog, rules, places, this.board, events, desk, this.leaderPlaces, posts::open);
         this.rescued = kinds(planets, places, desk.counter(), gear);
@@ -363,6 +365,11 @@ public final class MissionModule {
         return this.leaderPlaces.in(area).stream()
                 .map(leader -> leader.name(this.services.messages()))
                 .toList();
+    }
+
+    /** The figures of the leaders. */
+    public LeaderPosts posts() {
+        return this.posts;
     }
 
     /** For other plugins. */

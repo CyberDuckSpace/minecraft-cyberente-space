@@ -68,6 +68,7 @@ final class ConfigLayout {
             .section("worlds")
             .add(Feature.SPACE_STATION, "spaceStation")
             .add(Feature.SPACE_STATION_HOME, "spaceStationHome")
+            .add(Feature.TUTORIAL, "tutorial")
             .add(Feature.MOON, "moon")
             .add(Feature.MARS, "mars")
             .add(Feature.EARTH, "earth")

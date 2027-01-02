@@ -106,7 +106,7 @@ Nach der ersten Station gebaut, auch in Stationen, die es schon gibt: Mit `space
 |---|---|---|
 | Handelshalle, gelb | Südwesten (-32/32) | Stände für die Bank (mit Tresor) und den Auktionator (mit Waren) |
 | Halle der Basen, blau | Nordwesten (-32/-32) | Erdkugel und Modelle der Planeten; am Tisch in der Mitte öffnet „Basen“ die Liste von [`/bases`](stations.md#menü-einer-basis) |
-| Ausbildungshalle, türkis | Nordosten (32/-32) | Bildschirme, Sitze und Bodenproben; noch nur der Raum, das Tutorial kommt später |
+| Ausbildungshalle, türkis | Nordosten (32/-32) | Bildschirme, Sitze und Bodenproben; hier übt man im [Tutorial](#tutorial) |
 | Äußerer Ring | Radius 63 | acht Aussichtsplätze mit Bänken und vier weitere Landeplätze (Mitte 69 Blöcke vom Spawn) |
 | Terrasse für Runden | Osten, zwischen Rennecke und Landeplatz | noch nur der Platz, „Bald: Runden mit Einsatz“; kommt mit der [Spielecke](#spielecke) |
 
@@ -120,6 +120,30 @@ Nach der ersten Station gebaut, auch in Stationen, die es schon gibt: Mit `space
 Mit `spaceStationHome` kommt niemand mehr von selbst in die Hauptwelt: Erster Beitritt, Beitritt mit letzter Position dort und `/spawn` führen in die Space Station; ein mitgenommenes Reittier bleibt in der Hauptwelt.
 Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Heilkapseln. Ist die Station die Hauptwelt, führt auch ohne diesen Schalter alles dorthin; er bestimmt dann nur, ob man nach dem Tod in der
 Krankenstation aufwacht, auch mit Bett.
+
+### Tutorial
+
+Mit `tutorial` zeigen die Leiter der Stationen in etwa fünf Minuten die Space Station (`tutorial/`, Plätze in `lobby/TutorialSpot`). Es beginnt von selbst beim ersten Beitritt auf diesem Server; wer schon
+gespielt hat, bekommt einmal einen Hinweis. Sonst `/tutorial` oder „Tutorial“ in `/menu`. Die Halte stehen in `TutorialStop`, ihre Texte unter `tutorial.`:
+
+| Halt | Wer | Was |
+|---|---|---|
+| Ankunft, Rundflug | Orion | Begrüßung, Kameraflug um die Station |
+| Das Menü | Orion | Aufgabe: im Menü auf „Tutorial“ klicken |
+| Der Raumanzug | Luna | Flug in die Ausbildungshalle, Aufgabe: den geliehenen Anzug anziehen (braucht `suit`) |
+| Fahrzeuge | Ares | Aufgabe: in das orange Auto steigen (braucht `cars`) |
+| Mond, Mars, Erde, Verdania | Luna, Ares, Gaia, Silva | vor den Modellen in der Halle der Basen, nur Welten, die an sind |
+| Abschluss | Orion | Startpaket und erste Mission |
+
+- **Überspringen und Abbrechen** wie bei [Fridolin](duck-town.md): Rechtsklick und Schlag auf die Figur, beides mit Nachfrage. Gemeinsames liegt in `tour/`. Jeder Halt ist ein Checkpoint; `/tutorial` macht dort
+  weiter oder zeigt alle zur Auswahl.
+- **Was fehlt, fällt aus:** Halte ohne fertige Halle, mit verbautem Platz oder abgeschalteter Funktion. Steht der Leiter schon dort, spricht er, sonst eine Figur, die nur dieser Spieler sieht.
+- **Aufgaben** warten höchstens zwei Minuten, dann geht es weiter.
+- **Kameraflug:** Zuschauermodus durch eine unsichtbare Anzeige (`CameraFlight`), ohne Mod. Schleichen beendet ihn. Auf Bedrock gibt es ihn nicht, dort wird kurz ausgeblendet.
+- **Zurück wie vorher:** Ort, Spielmodus und Fliegen stehen am Spieler (`BeforeTutorial`), auch nach Abmelden, Absturz oder Serverstopp spätestens beim nächsten Beitritt. Wer stirbt, weggeht oder in eine andere Welt
+  kommt, bleibt dort.
+- **Startpaket**, einmal je Spieler (`StarterPack`): Raumanzug aus Leder, 16 Brote und 100 Coins, wenn es Geld gibt. Ohne Platz wartet es. Dazu die Mission „Mondkristalle“, wenn Missionen an sind.
+- Höchstens acht Spieler gleichzeitig; wer dann beitritt, startet es später mit `/tutorial`.
 
 ## Spielecke
 
