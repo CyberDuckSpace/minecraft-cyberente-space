@@ -48,6 +48,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
@@ -388,7 +389,7 @@ final class TutorialChecks {
             other.teleport(TutorialSpot.MOON_MODEL.guest(lobby()));
             side(guest, "Mond", "geliehenen Bergbau-Laser", () -> {
                 isTrue(guest.act(() -> lent(guest)) == 1, "nothing is lent");
-                Interaction crystal = onlyFor(guest, TutorialPlaces.CRYSTAL).getFirst();
+                Entity crystal = onlyFor(guest, TutorialPlaces.CRYSTAL).getFirst();
                 isTrue(!other.act(() -> other.player().canSee(crystal)), "others can click it");
                 for (int i = 0; i < 5; i++) {
                     guest.act(() -> {
@@ -399,7 +400,7 @@ final class TutorialChecks {
                 }
             });
             side(guest, "Mars", "geliehenen Waffe", () -> {
-                for (Interaction target : onlyFor(guest, TutorialPlaces.TARGETS)) {
+                for (Entity target : onlyFor(guest, TutorialPlaces.TARGETS)) {
                     guest.act(() -> {
                         Location eyes = guest.player().getEyeLocation();
                         eyes.setDirection(target.getBoundingBox().getCenter().subtract(eyes.toVector()));
@@ -440,7 +441,7 @@ final class TutorialChecks {
     }
 
     private void click(TestPlayer guest, TutorialPlaces places) throws Exception {
-        for (Interaction thing : onlyFor(guest, places)) {
+        for (Entity thing : onlyFor(guest, places)) {
             guest.teleport(thing.getLocation().add(1, 0, 0));
             guest.act(() -> {
                 guest.rightClick(thing);
@@ -450,23 +451,25 @@ final class TutorialChecks {
         }
     }
 
-    private List<Interaction> onlyFor(TestPlayer guest, TutorialPlaces places) throws Exception {
+    private List<Entity> onlyFor(TestPlayer guest, TutorialPlaces places) throws Exception {
         eventually(() -> !privateOnes(places).isEmpty(), "nothing at " + places);
         Thread.sleep(500);
-        List<Interaction> found = privateOnes(places);
-        for (Interaction one : found) {
+        List<Entity> found = privateOnes(places);
+        for (Entity one : found) {
             isTrue(guest.act(() -> guest.player().canSee(one)), "he cannot click it at " + places);
         }
         return found;
     }
 
-    private List<Interaction> privateOnes(TutorialPlaces places) throws Exception {
-        List<Interaction> found = new ArrayList<>();
+    /** What takes the clicks: an interaction, or the carrier of a duck. */
+    private List<Entity> privateOnes(TutorialPlaces places) throws Exception {
+        List<Entity> found = new ArrayList<>();
         for (Location corner : places.in(lobby())) {
             Location middle = corner.add(0.5, 0.5, 0.5);
             found.addAll(this.server.at(
                     middle,
-                    () -> middle.getNearbyEntitiesByType(Interaction.class, 0.8).stream()
+                    () -> middle.getNearbyEntities(0.8, 0.8, 0.8).stream()
+                            .filter(one -> one instanceof Interaction || one instanceof Chicken)
                             .filter(one -> !one.isVisibleByDefault())
                             .toList()));
         }
