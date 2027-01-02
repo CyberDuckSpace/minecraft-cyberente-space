@@ -18,7 +18,7 @@ drei Stufen.
 
 | Teil | Modul | Stufe 1 / 2 / 3 |
 |---|---|---|
-| Helm | Nachtsicht | Mond und Mars / überall / auch gegen Dunkelheit |
+| Helm | Nachtsicht | Mond und Mars / überall / hebt auch die Dunkelheit auf, die der Wärter (Warden) macht |
 | | Scanner | Erze in 8/12/16 Blöcken leuchten 6/9/12 s nur für dich, auf Bedrock führen Partikel hin; alle 30/20/12 s |
 | | mehr Luft unter Wasser | 2× / 4× / 8× |
 | Oberteil | Rucksack | 9/18/27 Plätze, auf dem Rücken zu sehen |

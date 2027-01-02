@@ -33,7 +33,7 @@ import org.bukkit.Material;
 /** What can be built into a space suit, each in the levels 1 to {@link #MAX_LEVEL}. What they do: {@code suit.effects}. */
 public enum SuitModule {
     NIGHT_VISION(
-            SuitPiece.HELMET, Material.ENDER_EYE, "suit.module.night-vision.name", "suit.module.night-vision.levels"),
+            SuitPiece.HELMET, Material.ENDER_EYE, "suit.module.night-vision.name", "suit.module.night-vision.stages"),
     SCANNER(SuitPiece.HELMET, Material.SPYGLASS, "suit.module.scanner.name", "suit.module.scanner.levels"),
     AIR(SuitPiece.HELMET, Material.GLASS_BOTTLE, "suit.module.air.name", "suit.module.air.levels"),
     BACKPACK(SuitPiece.CHESTPLATE, Material.BUNDLE, "suit.module.backpack.name", "suit.module.backpack.levels"),

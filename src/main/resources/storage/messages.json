@@ -1760,10 +1760,10 @@
     "Du baust noch 50 % schneller ab"
   ],
   "suit.module.mining.name": "Schneller abbauen",
-  "suit.module.night-vision.levels": [
+  "suit.module.night-vision.stages": [
     "Auf Mond und Mars siehst du im Dunkeln",
     "Du siehst überall im Dunkeln",
-    "Du siehst überall im Dunkeln, auch beim Wärter"
+    "Du siehst überall im Dunkeln. Hebt auch die Dunkelheit auf, die der Wärter (Warden) in der Tiefe macht"
   ],
   "suit.module.night-vision.name": "Nachtsicht",
   "suit.module.scanner.levels": [
