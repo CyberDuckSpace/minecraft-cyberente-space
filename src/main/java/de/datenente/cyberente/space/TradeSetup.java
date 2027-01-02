@@ -144,6 +144,7 @@ final class TradeSetup {
                 features,
                 stations,
                 limits,
+                chests::enderChests,
                 tables);
         this.storage = module;
         return module;

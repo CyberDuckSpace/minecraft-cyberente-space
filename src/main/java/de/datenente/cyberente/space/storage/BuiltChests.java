@@ -25,11 +25,14 @@ package de.datenente.cyberente.space.storage;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.MarkedBlocks;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 
 /**
@@ -47,14 +50,21 @@ final class BuiltChests {
     private final TaskScheduler scheduler;
     private final StationBases bases;
     private final StorageChests chests;
+    private final Function<World, List<Block>> enderChests;
 
     /** The same for the loaded worlds, so nobody has to look again. */
     private final Set<Block> known = ConcurrentHashMap.newKeySet();
 
-    BuiltChests(TaskScheduler scheduler, StationBases bases, StorageChests chests) {
+    /** @param enderChests where else a station from before can have its ender chest, see StationStorage */
+    BuiltChests(
+            TaskScheduler scheduler,
+            StationBases bases,
+            StorageChests chests,
+            Function<World, List<Block>> enderChests) {
         this.scheduler = scheduler;
         this.bases = bases;
         this.chests = chests;
+        this.enderChests = enderChests;
     }
 
     void start() {
@@ -63,13 +73,28 @@ final class BuiltChests {
 
     /** On the global region. */
     private void check() {
-        Set<Block> places = Bukkit.getWorlds().stream()
-                .flatMap(world -> this.bases.chestPlaces(world).stream())
+        Set<Block> places = places(this.bases::chestPlaces);
+        // In some stations the first place for it was taken
+        Set<Block> others = places(this.enderChests);
+        others.removeAll(places);
+        this.known.removeIf(place -> !places.contains(place) && !others.contains(place));
+        waiting(places).forEach(place -> this.scheduler.runAt(place.getLocation(), () -> assign(place)));
+        waiting(others)
+                .forEach(place -> this.scheduler.runAt(place.getLocation(), () -> {
+                    if (place.getType() == Material.ENDER_CHEST) assign(place);
+                }));
+    }
+
+    private static Set<Block> places(Function<World, List<Block>> inWorld) {
+        return Bukkit.getWorlds().stream()
+                .flatMap(world -> inWorld.apply(world).stream())
                 .collect(Collectors.toSet());
-        this.known.retainAll(places);
-        places.stream()
+    }
+
+    private List<Block> waiting(Set<Block> places) {
+        return places.stream()
                 .filter(place -> !this.known.contains(place) && isLoaded(place))
-                .forEach(place -> this.scheduler.runAt(place.getLocation(), () -> assign(place)));
+                .toList();
     }
 
     /** On the region of the block. */

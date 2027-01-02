@@ -37,11 +37,14 @@ import de.datenente.cyberente.space.modes.SpaceMode;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
@@ -62,6 +65,7 @@ public final class StorageModule {
     /**
      * Opens the database, blocks until connected or failed.
      *
+     * @param enderChests where a station from before can have its ender chest
      * @param others entities of parts that move items into the storage or out of it: with {@link #connection} they do it in
      *     one transaction
      */
@@ -73,6 +77,7 @@ public final class StorageModule {
             Features features,
             StationBases bases,
             StorageConfig config,
+            Function<World, List<Block>> enderChests,
             List<Class<?>> others) {
         Logger logger = plugin.getLogger();
         BooleanSupplier enabled = features.when(Feature.STORAGE);
@@ -95,7 +100,7 @@ public final class StorageModule {
         listen(plugin, new StorageListener(messages, new ChestClicks(messages, bases), menu, this.desk, enabled));
         // Also while it is off: they stay what they are
         StorageChests chests = new StorageChests(bases);
-        new BuiltChests(scheduler, bases, chests).start();
+        new BuiltChests(scheduler, bases, chests, enderChests).start();
         listen(plugin, new ChestGuard(bases, chests));
         this.chestAdmin = new ChestAdmin(messages, bases, chests);
         // Also while it is off: something may be left from before
